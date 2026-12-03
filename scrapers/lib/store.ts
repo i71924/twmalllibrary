@@ -5,6 +5,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { Brand, Mall, type Unit } from '../../src/lib/schema.ts';
 import { decode } from './http.ts';
+import { coreKey } from './match.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
 const DATA = path.join(ROOT, 'data');
@@ -76,18 +77,28 @@ export function cleanName(raw: string) {
     .trim();
 }
 
-type BrandIndex = { byKey: Map<string, string>; ids: Set<string> };
+type BrandIndex = { byKey: Map<string, string>; byCore: Map<string, string>; ids: Set<string> };
 
 export function loadBrandIndex(): BrandIndex {
   const dir = path.join(DATA, 'brands');
   const byKey = new Map<string, string>();
+  // 去掉店型字尾、經營公司等之後的比對鍵；同一個鍵對到兩個品牌時不採用（無法判斷是哪一個）
+  const byCore = new Map<string, string>();
+  const coreClash = new Set<string>();
   const ids = new Set<string>();
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
     if (!f.endsWith('.yaml')) continue;
     const b = Brand.parse(readYaml(path.join(dir, f)));
     ids.add(b.id);
-    for (const n of [b.name, b.name_zh, ...b.aliases]) if (n) byKey.set(brandKey(n), b.id);
+    for (const n of [b.name, b.name_zh, ...b.aliases]) {
+      if (!n) continue;
+      byKey.set(brandKey(n), b.id);
+      const c = coreKey(n);
+      if (byCore.has(c) && byCore.get(c) !== b.id) coreClash.add(c);
+      else byCore.set(c, b.id);
+    }
   }
+  for (const c of coreClash) byCore.delete(c);
   for (const f of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
     if (!f.endsWith('.yaml')) continue;
     const b = Brand.parse(readYaml(path.join(dir, f)));
@@ -96,7 +107,7 @@ export function loadBrandIndex(): BrandIndex {
       if (k && !byKey.has(k)) byKey.set(k, b.id);
     }
   }
-  return { byKey, ids };
+  return { byKey, byCore, ids };
 }
 
 /** 找到既有品牌就回傳 id；找不到就建立一筆 pending 品牌。 */
@@ -105,6 +116,15 @@ export function resolveBrand(idx: BrandIndex, rawName: string): { id: string; cr
   const lk = latinKey(name);
   const hit = idx.byKey.get(brandKey(name)) ?? (lk ? idx.byKey.get(lk) : undefined);
   if (hit) return { id: hit, created: false };
+  // 去掉店型字尾（期間限定店、Outlet…）、經營公司（「品牌-公司」）後相同 → 同一品牌，把這個寫法加成別名
+  const core = idx.byCore.get(coreKey(name));
+  if (core) {
+    const file = path.join(DATA, 'brands', `${core}.yaml`);
+    const b = Brand.parse(readYaml(file));
+    if (!b.aliases.includes(name)) writeYaml(file, { ...b, aliases: [...b.aliases, name] });
+    idx.byKey.set(brandKey(name), core);
+    return { id: core, created: false };
+  }
   let id = slugify(name);
   for (let n = 2; idx.ids.has(id); n++) id = `${slugify(name)}-${n}`;
   writeYaml(path.join(DATA, 'brands', `${id}.yaml`), Brand.parse({ id, name, review: 'pending' }));
