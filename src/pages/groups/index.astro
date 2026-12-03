@@ -1,0 +1,42 @@
+---
+// 集團總覽：每個集團的營運公司數、商場數、櫃位數
+import Base from '../../layouts/Base.astro';
+import { db, openUnits, ownerOf } from '../../lib/data';
+
+const { malls, conglomerates, companies } = db();
+const rows = conglomerates
+  .map((g) => {
+    const ms = malls.filter((m) => ownerOf(m).conglomerate?.id === g.id);
+    return {
+      g,
+      malls: ms.filter((m) => m.status !== 'closed').length,
+      units: ms.reduce((n, m) => n + openUnits(m).length, 0),
+      companies: companies.filter((c) => c.conglomerate === g.id).length,
+      cities: new Set(ms.filter((m) => m.status !== 'closed').map((m) => m.city)).size,
+    };
+  })
+  .filter((r) => r.malls > 0)
+  .sort((a, b) => b.malls - a.malls || b.units - a.units);
+---
+
+<Base title="商場集團" description="台灣各大商場集團：旗下營運公司、商場與櫃位數一覽。">
+  <h1 class="mb-2 mt-8 text-3xl font-black">商場集團</h1>
+  <p class="mb-6 text-muted">共 {rows.length} 個集團。營運公司依經濟部商工登記核對。</p>
+  <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      rows.map((r) => (
+        <li>
+          <a href={`/groups/${r.g.id}/`} class="block rounded-3xl border border-line bg-card p-5 transition hover:border-brand">
+            <b class="block text-lg">{r.g.name}</b>
+            {r.g.name_en && <span class="text-xs text-muted">{r.g.name_en}</span>}
+            <span class="mt-3 grid grid-cols-3 gap-1 text-center">
+              <span class="rounded-xl bg-paper p-2"><b class="block text-xl font-black">{r.malls}</b><span class="text-xs text-muted">商場</span></span>
+              <span class="rounded-xl bg-paper p-2"><b class="block text-xl font-black">{r.companies}</b><span class="text-xs text-muted">營運公司</span></span>
+              <span class="rounded-xl bg-paper p-2"><b class="block text-xl font-black">{r.units.toLocaleString()}</b><span class="text-xs text-muted">櫃位</span></span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { Agent, Brand, CategoryNode, Group, Mall, type Unit } from './schema';
+import { Agent, Brand, CategoryNode, Company, Conglomerate, Group, Mall, type Unit } from './schema';
 
 const DATA = path.resolve(process.cwd(), 'data');
 
@@ -33,6 +33,13 @@ function build() {
   const malls = loadDir('malls', Mall).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
   const brands = loadDir('brands', Brand);
   const agents = loadDir('agents', Agent);
+  const conglomerates = loadDir('conglomerates', Conglomerate);
+  const companies = loadDir('companies', Company);
+  const conglomerateById = new Map(conglomerates.map((c) => [c.id, c]));
+  const companyById = new Map(companies.map((c) => [c.id, c]));
+  for (const c of companies)
+    if (c.conglomerate && !conglomerateById.has(c.conglomerate)) throw new Error(`公司 ${c.id} 指向不存在的集團 ${c.conglomerate}`);
+  for (const m of malls) if (m.company && !companyById.has(m.company)) throw new Error(`${m.id} 指向不存在的營運公司 ${m.company}`);
   const categories = (YAML.parse(fs.readFileSync(path.join(DATA, 'taxonomy/categories.yaml'), 'utf8')) as unknown[]).map(
     (c) => CategoryNode.parse(c),
   );
@@ -60,7 +67,7 @@ function build() {
     for (const ch of c.children) categoryName.set(ch.code, { name: ch.name, icon: c.icon });
   }
 
-  return { groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand };
+  return { groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand, companies, companyById, conglomerates, conglomerateById };
 }
 
 let cache: ReturnType<typeof build> | null = null;
@@ -134,3 +141,11 @@ export function categoryMix(mall: Mall) {
   const other = counts.get('') ?? 0;
   return { rows, other, total: units.length };
 }
+
+/** 商場的營運公司與集團（沒有資料時為 null） */
+export const ownerOf = (mall: Mall) => {
+  const { companyById, conglomerateById } = db();
+  const company = mall.company ? companyById.get(mall.company) ?? null : null;
+  const conglomerate = company?.conglomerate ? conglomerateById.get(company.conglomerate) ?? null : null;
+  return { company, conglomerate };
+};

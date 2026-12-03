@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import MallArt from '../../components/MallArt.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
-import { MALL_STATUS, MALL_TYPE, categoryMix, db, floorCount, openUnits } from '../../lib/data';
+import { MALL_STATUS, MALL_TYPE, categoryMix, db, floorCount, openUnits, ownerOf } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -22,13 +22,15 @@ const mix = categoryMix(mall);
 const pct = (n: number) => (n / mix.total) * 100;
 const pctText = (n: number) => (pct(n) < 1 ? '<1' : Math.round(pct(n)).toString());
 
-const info = [
+const { company, conglomerate } = ownerOf(mall);
+const info: { k: string; v: string | null | undefined; href?: string }[] = [
   { k: '地址', v: mall.address },
   { k: '電話', v: mall.phone },
   { k: '交通', v: mall.transit },
   { k: '開幕', v: mall.opened ? `${mall.opened.replace('-', ' 年 ')} 月` : null },
   { k: '停車', v: mall.parking.car ? `汽車 ${mall.parking.car} 格` : null },
-  { k: '營運', v: mall.operator },
+  { k: '營運公司', v: company?.name ?? mall.operator, href: company ? `/companies/${company.id}/` : undefined },
+  { k: '集團', v: conglomerate?.name, href: conglomerate ? `/groups/${conglomerate.id}/` : undefined },
 ];
 ---
 
@@ -50,10 +52,12 @@ const info = [
       <div class="rounded-3xl border border-line bg-card p-5 lg:col-span-2">
         <dl class="grid gap-3 sm:grid-cols-2">
           {
-            info.map(({ k, v }) => (
+            info.map(({ k, v, href }) => (
               <div>
                 <dt class="text-xs text-muted">{k}</dt>
-                <dd class="text-sm">{v ?? <span class="text-muted">資料補充中</span>}</dd>
+                <dd class="text-sm">
+                  {v ? href ? <a href={href} class="text-brand hover:underline">{v}</a> : v : <span class="text-muted">資料補充中</span>}
+                </dd>
               </div>
             ))
           }

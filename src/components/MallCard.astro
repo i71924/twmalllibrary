@@ -1,6 +1,6 @@
 ---
 import MallArt from './MallArt.astro';
-import { MALL_STATUS, MALL_TYPE, db, openUnits } from '../lib/data';
+import { MALL_STATUS, MALL_TYPE, db, openUnits, ownerOf } from '../lib/data';
 import type { Mall } from '../lib/schema';
 
 interface Props {
@@ -8,6 +8,23 @@ interface Props {
 }
 const { mall } = Astro.props;
 const group = db().groupById.get(mall.group);
+const { company, conglomerate } = ownerOf(mall);
+// 搜尋用：商場、地區、通路、營運公司（含簡稱、統編）、集團（含別名）
+const search = [
+  mall.name,
+  mall.short_name,
+  mall.city,
+  mall.district,
+  group?.name,
+  group?.name_en,
+  company?.name,
+  company?.short_name,
+  company?.tax_id,
+  ...(company?.aliases ?? []),
+  conglomerate?.name,
+  conglomerate?.name_en,
+  ...(conglomerate?.aliases ?? []),
+].filter(Boolean);
 ---
 
 <a
@@ -15,6 +32,8 @@ const group = db().groupById.get(mall.group);
   class="group block overflow-hidden rounded-3xl border border-line bg-card transition hover:-translate-y-0.5 hover:shadow-lg"
   data-city={mall.city}
   data-type={mall.type}
+  data-conglomerate={conglomerate?.id ?? ''}
+  data-search={JSON.stringify(search)}
 >
   <MallArt id={mall.id} type={mall.type} class="h-28 w-full" />
   <div class="space-y-1 p-4">
@@ -25,5 +44,12 @@ const group = db().groupById.get(mall.group);
     </div>
     <h3 class="font-bold group-hover:text-brand">{mall.name}</h3>
     <p class="text-sm text-muted">{group?.name}・{mall.status === 'planned' ? '尚未開幕' : `${openUnits(mall).length} 個櫃位`}</p>
+    {(company || conglomerate) && (
+      <p class="truncate text-xs text-muted">
+        {conglomerate && <span class="font-bold">{conglomerate.name}</span>}
+        {conglomerate && company && '・'}
+        {company && <span>{company.short_name ?? company.name}</span>}
+      </p>
+    )}
   </div>
 </a>

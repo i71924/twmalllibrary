@@ -13,6 +13,32 @@ export const Group = z.object({
   operator: z.string().optional(),
 });
 
+const Source = z.object({ url: z.string().url(), note: z.string().optional() });
+
+/** 集團（例如遠東集團、新光集團）：data/conglomerates/<id>.yaml */
+export const Conglomerate = z.object({
+  id: z.string(),
+  name: z.string(),
+  name_en: z.string().optional(),
+  aliases: z.array(z.string()).default([]), // 簡稱、英文、俗稱，搜尋用
+  website: z.string().url().optional(),
+  note: z.string().optional(),
+  sources: z.array(Source).default([]),
+});
+
+/** 營運公司（商場的經營者，依公司登記）：data/companies/<id>.yaml */
+export const Company = z.object({
+  id: z.string(),
+  name: z.string(), // 公司登記的完整名稱
+  short_name: z.string().optional(),
+  tax_id: z.string().regex(/^\d{8}$/).optional(), // 統一編號
+  conglomerate: z.string().nullable().default(null),
+  aliases: z.array(z.string()).default([]),
+  website: z.string().url().optional(),
+  note: z.string().optional(),
+  sources: z.array(Source).default([]),
+});
+
 export const Unit = z.object({
   uid: z.string(),
   name_raw: z.string().min(1),
@@ -59,6 +85,7 @@ export const Mall = z.object({
   hours: z.string().nullable().default(null),
   transit: z.string().nullable().default(null),
   operator: z.string().nullable().default(null),
+  company: z.string().nullable().default(null), // 營運公司 id（data/companies）
   buildings: z.array(Building),
   meta: z.object({
     source_url: z.string().url(),
@@ -102,4 +129,6 @@ export type Mall = z.infer<typeof Mall>;
 export type Unit = z.infer<typeof Unit>;
 export type Brand = z.infer<typeof Brand>;
 export type Agent = z.infer<typeof Agent>;
+export type Company = z.infer<typeof Company>;
+export type Conglomerate = z.infer<typeof Conglomerate>;
 export type CategoryNode = z.infer<typeof CategoryNode>;

@@ -1,0 +1,45 @@
+---
+// 營運公司頁：公司登記資料（統一編號）、所屬集團、營運的商場
+import Base from '../../layouts/Base.astro';
+import MallCard from '../../components/MallCard.astro';
+import { db } from '../../lib/data';
+import type { Company } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return db().companies.map((c) => ({ params: { id: c.id }, props: { c } }));
+}
+const { c } = Astro.props as { c: Company };
+const { malls, conglomerateById } = db();
+const g = c.conglomerate ? conglomerateById.get(c.conglomerate) : null;
+const own = malls.filter((m) => m.company === c.id);
+---
+
+<Base title={`${c.name}｜營運公司`} description={`${c.name}${c.tax_id ? `（統一編號 ${c.tax_id}）` : ''}營運的 ${own.length} 個商場。`}>
+  <nav class="mt-8 text-sm text-muted">
+    <a href="/groups/" class="hover:text-brand">商場集團</a>
+    {g && <> › <a href={`/groups/${g.id}/`} class="hover:text-brand">{g.name}</a></>}
+  </nav>
+  <h1 class="mt-2 text-3xl font-black">{c.name}</h1>
+  <dl class="mt-4 grid gap-3 rounded-3xl border border-line bg-card p-5 sm:grid-cols-3">
+    <div><dt class="text-xs text-muted">統一編號</dt><dd>{c.tax_id ?? '資料補充中'}</dd></div>
+    <div><dt class="text-xs text-muted">所屬集團</dt><dd>{g ? <a href={`/groups/${g.id}/`} class="text-brand">{g.name}</a> : '獨立經營'}</dd></div>
+    <div><dt class="text-xs text-muted">營運商場</dt><dd>{own.length} 個</dd></div>
+  </dl>
+  {c.note && <p class="mt-3 text-sm text-muted">{c.note}</p>}
+  {c.tax_id && (
+    <p class="mt-2 text-xs text-muted">
+      公司登記資料可在
+      <a href={`https://findbiz.nat.gov.tw/fts/query/QueryList/queryList.do?qryCond=${c.tax_id}&infoType=D&qryType=cmpyType&isAlive=all`} target="_blank" rel="noopener" class="underline">經濟部商工登記公示資料</a>
+      查詢。
+    </p>
+  )}
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{own.map((m) => <MallCard mall={m} />)}</div>
+  {
+    c.sources.length > 0 && (
+      <section class="mt-10 text-xs text-muted">
+        <h2 class="mb-1 font-bold">資料來源</h2>
+        <ul>{c.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener" class="underline">{s.note ?? s.url}</a></li>)}</ul>
+      </section>
+    )
+  }
+</Base>

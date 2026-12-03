@@ -1,16 +1,36 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
-import { CITY_ORDER, MALL_TYPE, db } from '../../lib/data';
+import { CITY_ORDER, MALL_TYPE, db, ownerOf } from '../../lib/data';
 
-const { malls } = db();
+const { malls, conglomerates } = db();
 const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c));
 const types = Object.entries(MALL_TYPE).filter(([t]) => malls.some((m) => m.type === t));
+// 集團依旗下商場數排序
+const groupCount = new Map<string, number>();
+for (const m of malls) {
+  const c = ownerOf(m).conglomerate;
+  if (c) groupCount.set(c.id, (groupCount.get(c.id) ?? 0) + 1);
+}
+const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => groupCount.get(b.id)! - groupCount.get(a.id)!);
 ---
 
-<Base title="全台商場" description="依縣市與類型瀏覽全台百貨公司、購物中心、Outlet。">
+<Base title="全台商場" description="依縣市、類型、營運公司與集團查詢全台百貨公司、購物中心、Outlet。">
   <h1 class="mb-2 mt-8 text-3xl font-black">全台商場</h1>
-  <p class="mb-6 text-muted">共 <b id="count">{malls.length}</b> 個商場・<a href="/compare/" class="text-brand">比較兩個商場 →</a></p>
+  <p class="mb-4 text-muted">
+    共 <b id="count">{malls.length}</b> 個商場・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較兩個商場 →</a>
+  </p>
+
+  <label class="mb-4 block">
+    <span class="sr-only">搜尋商場、營運公司、集團</span>
+    <input
+      id="q"
+      type="search"
+      autocomplete="off"
+      placeholder="搜尋商場、營運公司、集團…（例如：遠百、SKM、三井、統編）"
+      class="w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
+    />
+  </label>
 
   <div class="mb-6 space-y-3">
     <div class="flex flex-wrap gap-2" data-filter="city">
@@ -21,8 +41,21 @@ const types = Object.entries(MALL_TYPE).filter(([t]) => malls.some((m) => m.type
       <button data-v="" class="chip is-on">全部類型</button>
       {types.map(([t, label]) => <button data-v={t} class="chip">{label}</button>)}
     </div>
+    {
+      groups.length > 0 && (
+        <div class="flex flex-wrap gap-2" data-filter="conglomerate">
+          <button data-v="" class="chip is-on">全部集團</button>
+          {groups.map((c) => (
+            <button data-v={c.id} class="chip">
+              {c.name} <span class="opacity-70">{groupCount.get(c.id)}</span>
+            </button>
+          ))}
+        </div>
+      )
+    }
   </div>
 
+  <p id="empty" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted" hidden>找不到符合的商場，換個關鍵字試試。</p>
   <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{malls.map((m) => <MallCard mall={m} />)}</div>
 </Base>
 
@@ -37,20 +70,56 @@ const types = Object.entries(MALL_TYPE).filter(([t]) => malls.some((m) => m.type
 </style>
 
 <script>
-  const state: Record<string, string> = { city: new URLSearchParams(location.search).get('city') ?? '', type: '' };
-  const cards = [...document.querySelectorAll<HTMLElement>('#grid > a')];
+  import { score } from '../../lib/fuzzy';
+
+  const params = new URLSearchParams(location.search);
+  const state: Record<string, string> = {
+    city: params.get('city') ?? '',
+    type: params.get('type') ?? '',
+    conglomerate: params.get('group') ?? '',
+  };
+  const input = document.getElementById('q') as HTMLInputElement;
+  input.value = params.get('q') ?? '';
+  const grid = document.getElementById('grid')!;
+  const cards = [...grid.querySelectorAll<HTMLElement>(':scope > a')].map((el, i) => ({
+    el,
+    i,
+    hay: JSON.parse(el.dataset.search ?? '[]') as string[],
+  }));
+
   function apply() {
-    let n = 0;
-    for (const c of cards) {
-      const show = (!state.city || c.dataset.city === state.city) && (!state.type || c.dataset.type === state.type);
-      c.hidden = !show;
-      if (show) n++;
+    const q = input.value.trim();
+    const shown = cards
+      .map((c) => ({
+        ...c,
+        s:
+          (!state.city || c.el.dataset.city === state.city) &&
+          (!state.type || c.el.dataset.type === state.type) &&
+          (!state.conglomerate || c.el.dataset.conglomerate === state.conglomerate)
+            ? score(q, c.hay)
+            : 0,
+      }))
+      .filter((c) => c.s > 0);
+    // 有關鍵字時，越相關的排越前面；沒有關鍵字時維持原本順序
+    if (q) shown.sort((a, b) => b.s - a.s || a.i - b.i);
+    for (const c of cards) c.el.hidden = true;
+    for (const c of shown) {
+      c.el.hidden = false;
+      grid.append(c.el);
     }
-    document.getElementById('count')!.textContent = String(n);
+    document.getElementById('count')!.textContent = String(shown.length);
+    document.getElementById('empty')!.hidden = shown.length > 0;
     document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) =>
       g.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('is-on', b.dataset.v === state[g.dataset.filter!])),
     );
+    // 網址記住搜尋條件，可以分享
+    const u = new URL(location.href);
+    u.search = new URLSearchParams(
+      Object.entries({ q, city: state.city, type: state.type, group: state.conglomerate }).filter(([, v]) => v),
+    ).toString();
+    history.replaceState(null, '', u);
   }
+  input.addEventListener('input', apply);
   document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) =>
     g.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
