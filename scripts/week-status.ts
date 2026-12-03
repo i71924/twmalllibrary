@@ -1,7 +1,7 @@
 // 本週每組的更新狀態：哪幾組還需要（在本機）補跑。
 // 「本週」從台灣時間週日 00:00 起算。一組算完成，只要符合其一：
 //   1. 已合併：這組所有營業中商場的 last_checked 都在本週
-//   2. 待審：有本週開的週更 PR（分支 weekly/<日期>-<組別>），且標題沒有 ⚠
+//   2. 待審：本週的週更 PR（分支 weekly/<本週日>，見 scripts/weekly-pr.ts）已有這組的報告，且沒有 ⚠
 // 用法：npx tsx scripts/week-status.ts [--auto] [--json] [--table]
 //   --auto：排程自動補跑用。週日 05:00 前（雲端 02:00 才開跑）一律不回報，避免和雲端重複
 //   輸出：需要補跑的組別，以空白分隔（沒有就輸出空字串）
@@ -27,23 +27,25 @@ const malls = fs
   .map((f) => Mall.parse(YAML.parse(fs.readFileSync(path.join(ROOT, 'data/malls', f), 'utf8'))))
   .filter((m) => m.status === 'open');
 
-type Pr = { headRefName: string; title: string; url: string };
-const prs: Pr[] = JSON.parse(
-  execFileSync('gh', ['pr', 'list', '--state', 'open', '--label', 'weekly-update', '--limit', '100', '--json', 'headRefName,title,url'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  }),
+// 本週 PR 裡各組的摘要（一週一個 PR）
+const inPr: { group: string; problem: boolean }[] = JSON.parse(
+  execFileSync('npx', ['tsx', 'scripts/weekly-pr.ts', 'status'], { cwd: ROOT, encoding: 'utf8' }),
 );
+const prUrl = (() => {
+  try {
+    const branch = execFileSync('npx', ['tsx', 'scripts/weekly-pr.ts', 'branch'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    return execFileSync('gh', ['pr', 'view', branch, '--json', 'url', '-q', '.url'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+})();
 
 const status = Object.entries(JOBS).map(([group, job]) => {
   const own = malls.filter((m) => job.hosts.includes(new URL(m.meta.source_url).host));
   const merged = own.length > 0 && own.every((m) => m.meta.last_checked >= weekStart);
-  const pr = prs.find((p) => {
-    const m = p.headRefName.match(/^weekly\/(\d{4}-\d{2}-\d{2})-(.+)$/);
-    return m && m[2] === group && m[1] >= weekStart && !p.title.includes('⚠');
-  });
+  const pr = inPr.find((s) => s.group === group && !s.problem) ? prUrl : null;
   const state = merged ? '已合併' : pr ? '待審 PR' : '未完成';
-  return { group, title: job.title, state, url: pr?.url ?? null, need: !merged && !pr };
+  return { group, title: job.title, state, url: pr, need: !merged && !pr };
 });
 
 if (process.argv.includes('--table')) {

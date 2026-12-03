@@ -264,6 +264,20 @@ const out = process.env.REPORT_FILE ?? path.join(ROOT, 'raw', `weekly-${job}.md`
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, report);
 fs.writeFileSync(out.replace(/\.md$/, '-new-brands.txt'), newBrands.join('\n'));
+// 給 scripts/weekly-pr.ts 彙整成「一週一個 PR」用的摘要
+fs.writeFileSync(
+  out.replace(/\.md$/, '.json'),
+  JSON.stringify({
+    group: job,
+    title: conf.title,
+    date: d,
+    changed,
+    problem: failures.length + broken.length > 0,
+    counts: { added: added.length, renamed: renamed.length, moved: moved.length, closed: closed.length, pending: pending.length },
+    review: [...failures.map((f) => `- ⚠ ${f}`), ...broken.map((b) => b.replace(/^- /, '- ⚠ ')), ...review],
+    newBrands,
+  }),
+);
 if (process.env.GITHUB_OUTPUT)
   fs.appendFileSync(
     process.env.GITHUB_OUTPUT,
