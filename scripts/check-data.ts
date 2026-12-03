@@ -49,6 +49,7 @@ const KNOWN_DISTINCT = [
   ['OTTO 奧圖', 'OTTO服飾'],
   ['九州麵処モリちゃん', '博多鉄板屋台モリちゃん'],
   ['魚君さかなくん海鮮丼專門店', '魚君さかなくん鮮魚專門居酒屋'],
+  ['OASIS', 'OASIS馬琳糖'], // 飲水設備 vs 高雄甜點（PR #283 拆開）
 ].map((v) => [...v].sort().join('／'));
 const dupes = [...byLatin.values()].filter((v) => v.length > 1 && !KNOWN_DISTINCT.includes([...v].sort().join('／')));
 const multi = [...used.values()].filter((s) => s.size > 1).length;
