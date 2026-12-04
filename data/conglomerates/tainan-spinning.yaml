@@ -1,0 +1,13 @@
+id: tainan-spinning
+name: 南紡集團
+name_en: Tainan Spinning
+aliases:
+  - "臺南紡織"
+  - "台南紡織"
+  - "南紡"
+  - "台南幫"
+website: https://www.tsrd.com.tw/
+note: "南紡購物中心由臺南紡織投資的南紡流通事業經營。"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/53472035"
+    note: "董監事代表法人：臺南紡織股份有限公司（統編 68919301，臺南幫）"

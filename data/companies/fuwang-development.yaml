@@ -1,0 +1,11 @@
+id: fuwang-development
+name: 富旺國際開發股份有限公司
+short_name: 富旺國際開發
+tax_id: '97447647'
+conglomerate: fuwang
+aliases: []
+sources:
+  - url: "https://www.ctee.com.tw/news/20260527701972-430503"
+    note: "富旺 F PLAZA 由富旺國際開發"
+  - url: "https://company.g0v.ronny.tw/api/show/97447647"
+    note: "富旺國際開發股份有限公司（統一編號 97447647）"

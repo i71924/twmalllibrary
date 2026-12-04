@@ -1,0 +1,12 @@
+id: asia-east-department-store
+name: 亞東百貨股份有限公司
+short_name: 亞東百貨
+tax_id: '83416573'
+conglomerate: far-eastern
+aliases:
+  - "遠企"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/83416573"
+    note: "亞東百貨股份有限公司，公司所在地：臺北市大安區敦化南路2段203號地下2樓至地上5樓及209號1樓（即遠企購物中心位址），董事長徐雪芳、董事徐旭東，所代表法人：遠東百貨股份有限公司"
+  - url: "https://www.themall.com.tw/"
+    note: "© Copyright 2015 FEDS All rights reserved."

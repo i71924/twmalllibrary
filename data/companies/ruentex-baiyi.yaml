@@ -1,0 +1,11 @@
+id: ruentex-baiyi
+name: 潤泰百益股份有限公司
+short_name: 潤泰百益
+tax_id: '28480557'
+conglomerate: ruentex
+aliases: []
+sources:
+  - url: "https://www.citylink.tw/songshan/"
+    note: "CITYLINK 松山壹號店、松山貳號店官網頁尾：潤泰百益股份有限公司"
+  - url: "https://company.g0v.ronny.tw/api/show/28480557"
+    note: "潤泰百益股份有限公司（統一編號 28480557）"

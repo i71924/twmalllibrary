@@ -1,0 +1,13 @@
+id: breeze-plaza
+name: 微風廣場實業股份有限公司
+short_name: 微風廣場實業
+tax_id: '89477962'
+conglomerate: breeze
+aliases:
+  - "微風廣場"
+  - "Breeze Center"
+sources:
+  - url: "https://ec.ltn.com.tw/article/breakingnews/5613482"
+    note: "黑松揭露持股24.46%的「微風廣場實業股份有限公司」，主要涵蓋微風復興本館、台大/中研院商場及基隆東岸商場等業務。"
+  - url: "https://company.g0v.ronny.tw/api/show/89477962"
+    note: "微風廣場實業股份有限公司，公司所在地：臺北市松山區復興南路1段39號，董事代表法人：長僑投資開發股份有限公司"

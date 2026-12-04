@@ -1,0 +1,12 @@
+id: ruentex-construction
+name: 潤泰建設股份有限公司
+short_name: 潤泰建設
+tax_id: '80290038'
+conglomerate: ruentex
+aliases: []
+note: "原名力勝開發股份有限公司，2025-08 更名為潤泰建設。"
+sources:
+  - url: "https://www.citylink.tw/sanchong/"
+    note: "CITYLINK 三重店官網頁尾：潤泰建設股份有限公司；內湖店頁尾為舊名「力勝開發股份有限公司」"
+  - url: "https://company.g0v.ronny.tw/api/show/80290038"
+    note: "潤泰建設股份有限公司（統一編號 80290038）"

@@ -1,0 +1,13 @@
+id: tsrd
+name: 南紡流通事業股份有限公司
+short_name: 南紡流通
+tax_id: '53472035'
+conglomerate: tainan-spinning
+aliases:
+  - "南紡購物中心"
+  - "T.S. Mall"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/53472035"
+    note: "南紡流通事業股份有限公司，公司所在地：臺南市東區東光里中華東路一段366號…（即南紡購物中心地址），代表人侯博明，董監事代表法人：臺南紡織股份有限公司"
+  - url: "https://www.tsrd.com.tw/"
+    note: "南紡購物中心 版權所有 ©2020 T.S.Mall. All Rights Reserved. 地址：701 台南市東區中華東路一段366號"

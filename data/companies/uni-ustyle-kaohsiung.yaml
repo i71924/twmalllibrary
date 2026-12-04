@@ -1,0 +1,11 @@
+id: uni-ustyle-kaohsiung
+name: 統一時代股份有限公司
+short_name: 統一時代
+tax_id: '75537308'
+conglomerate: uni-president
+aliases: []
+sources:
+  - url: "https://www.dreammall.com.tw/"
+    note: "公司登記地址為高雄市前鎮區中華五路789號地下2樓（夢時代）"
+  - url: "https://company.g0v.ronny.tw/api/show/75537308"
+    note: "統一時代股份有限公司（統一編號 75537308）"

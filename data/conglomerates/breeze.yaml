@@ -1,0 +1,10 @@
+id: breeze
+name: 微風集團
+name_en: Breeze Group
+aliases:
+  - "微風"
+  - "Breeze"
+website: https://www.breeze.com.tw/
+sources:
+  - url: "https://ec.ltn.com.tw/article/breakingnews/5613482"
+    note: "微風集團（廖家）；微風廣場實業股東為長僑投資開發，黑松持股24.46%（自由時報）"

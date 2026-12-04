@@ -1,0 +1,12 @@
+id: hanshin-boutique
+name: 漢神名店百貨股份有限公司
+short_name: 漢神名店百貨
+tax_id: '23827290'
+conglomerate: hanshin
+aliases:
+  - "漢神百貨"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/23827290"
+    note: "漢神名店百貨股份有限公司，公司所在地：高雄市前金區成功一路266-1號1樓、266號3樓…（即漢神百貨地址），代表人侯嘉騏，董監事代表法人：漢神購物中心股份有限公司"
+  - url: "https://www.hanshin.com.tw/"
+    note: "Copyright © 2019 Hanshin Department Store Co.,Ltd. All Rights Reserved."

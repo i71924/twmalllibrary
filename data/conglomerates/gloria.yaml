@@ -1,0 +1,12 @@
+id: gloria
+name: 華泰集團
+name_en: Gloria Group
+aliases:
+  - "華泰"
+  - "華泰大飯店"
+  - "GLORIA"
+website: https://www.gloriaoutlets.com/
+note: "華泰名品城由華泰大飯店集團投資。"
+sources:
+  - url: "https://www.gloriaoutlets.com/chi/privacy/"
+    note: "董監事代表法人：華泰大飯店企業股份有限公司"

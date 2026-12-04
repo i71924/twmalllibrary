@@ -13,5 +13,14 @@ export const JOBS: Record<string, Job> = {
   feds: { scripts: ['feds'], hosts: ['www.feds.com.tw'], title: '遠東百貨' },
   mitsui: { scripts: ['mitsui'], hosts: ['www.mitsui-shopping-park.com.tw'], title: '三井' },
   gloria: { scripts: ['gloria'], hosts: ['www.gloriaoutlets.com'], title: '華泰名品城' },
+  citylink: { scripts: ['citylink'], hosts: ['www.citylink.tw'], title: 'CITYLINK' },
+  landmarkplaza: {
+    scripts: ['landmarkplaza'],
+    hosts: ['xiaokuaixi.landmarkplaza.com.tw', 'bade.landmarkplaza.com.tw', 'taoyuan.landmarkplaza.com.tw'],
+    title: '置地廣場',
+  },
+  dreammall: { scripts: ['dreammall'], hosts: ['www.dreammall.com.tw'], title: '夢時代' },
+  // 迷誠品一般請求會回 403，先在本機跑
+  eslite: { scripts: ['eslite'], hosts: ['meet.eslite.com', 'parklane.com.tw'], title: '誠品生活＋勤美誠品', local: true },
 };
 

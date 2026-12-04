@@ -1,0 +1,15 @@
+id: feds
+name: 遠東百貨股份有限公司
+short_name: 遠東百貨
+tax_id: '03521905'
+conglomerate: far-eastern
+aliases:
+  - "遠百"
+  - "FEDS"
+  - "Far Eastern Department Stores"
+  - "大遠百"
+sources:
+  - url: "https://www.feds.com.tw/tw/About"
+    note: "公司名稱：遠東百貨股份有限公司 統一編號：03521905"
+  - url: "https://www.feds.com.tw/tw/About/PIPP"
+    note: "遠東百貨股份有限公司(以下稱遠東百貨)所建置經營的官方網站"

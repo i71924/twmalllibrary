@@ -1,0 +1,16 @@
+id: hanshin
+name: 漢神集團
+name_en: Hanshin Group
+aliases:
+  - "漢神"
+  - "國揚集團"
+  - "國揚"
+website: https://www.hanshin.com.tw/
+note: "漢神百貨、漢神巨蛋、漢神洲際屬國揚集團（侯家）。"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/23827290"
+    note: "侯西峰家族；漢神名店百貨董監事代表法人為漢神購物中心股份有限公司"
+  - url: "https://company.g0v.ronny.tw/api/show/97290286"
+    note: "侯西峰家族；董事長侯嘉騏為國揚集團執行長"
+  - url: "https://udn.com/news/story/7270/9434732"
+    note: "國揚集團與台灣人壽策略合作投資；侯西峰家族"

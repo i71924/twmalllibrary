@@ -1,0 +1,11 @@
+id: ruentex-xuzhan
+name: 潤泰旭展股份有限公司
+short_name: 潤泰旭展
+tax_id: '28449085'
+conglomerate: ruentex
+aliases: []
+sources:
+  - url: "https://www.citylink.tw/"
+    note: "CITYLINK 南港店官網頁尾：潤泰旭展股份有限公司"
+  - url: "https://company.g0v.ronny.tw/api/show/28449085"
+    note: "潤泰旭展股份有限公司（統一編號 28449085）"

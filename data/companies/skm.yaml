@@ -1,0 +1,17 @@
+id: skm
+name: 新光三越百貨股份有限公司
+short_name: 新光三越
+tax_id: '23525871'
+conglomerate: shin-kong
+aliases:
+  - "SKM"
+  - "Shin Kong Mitsukoshi"
+sources:
+  - url: "https://www.skm.com.tw/PrivacyStatement"
+    note: "係由「新光三越百貨百貨股份有限公司」（以下稱本公司）所經營"
+  - url: "https://company.g0v.ronny.tw/api/show/23525871"
+    note: "新光三越百貨股份有限公司，董監事代表法人含日商 ISETAN MITSUKOSHI HOLDINGS LTD.、新和資本、東興投資等"
+  - url: "https://www.skmpark.com/CooprationFunc/AboutUsInfo?LangCode=zhtw"
+    note: "2022年開啟旗下首家Lifestyle Outlets-SKM Park"
+  - url: "https://www.skmpark.com/"
+    note: "© skmpark Taiwan. All rights reserved."

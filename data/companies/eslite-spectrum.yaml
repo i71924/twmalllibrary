@@ -1,0 +1,11 @@
+id: eslite-spectrum
+name: 誠品生活股份有限公司
+short_name: 誠品生活
+tax_id: '27952966'
+conglomerate: eslite
+aliases: []
+sources:
+  - url: "https://meet.eslite.com/"
+    note: "誠品生活各店門市頁"
+  - url: "https://company.g0v.ronny.tw/api/show/27952966"
+    note: "誠品生活股份有限公司（統一編號 27952966）"

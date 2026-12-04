@@ -1,0 +1,10 @@
+id: eslite
+name: 誠品集團
+name_en: eslite
+aliases:
+  - "誠品"
+  - "eslite"
+website: https://meet.eslite.com/
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/27952966"
+    note: "誠品生活股份有限公司，代表人吳旻潔"

@@ -1,0 +1,12 @@
+id: zhubei-new-century
+name: 竹北新世紀購物中心股份有限公司
+short_name: 竹北新世紀購物中心
+tax_id: '42571044'
+conglomerate: far-eastern
+aliases:
+  - "遠百竹北"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/42571044"
+    note: "竹北新世紀購物中心股份有限公司，公司所在地：新竹縣竹北市莊敬北路18號（即遠百竹北地址），所營事業含百貨公司業，董監事代表法人：遠百新世紀開發股份有限公司"
+  - url: "https://www.feds.com.tw/tw/About/PIPP"
+    note: "將您的資料提供給關係企業(遠傳電信股份有限公司、鼎鼎聯合行銷股份有限公司、竹北新世紀購物中心股份有限公司"

@@ -1,0 +1,13 @@
+id: kuang-san-sogo
+name: 廣三崇光國際開發股份有限公司
+short_name: 廣三崇光
+tax_id: '12798207'
+conglomerate: null
+aliases:
+  - "廣三SOGO"
+  - "廣三"
+sources:
+  - url: "https://company.g0v.ronny.tw/api/show/12798207"
+    note: "廣三崇光國際開發股份有限公司，公司所在地：臺中市西區臺灣大道二段459號地下一層至16樓（即廣三SOGO地址），代表人原島榮一"
+  - url: "https://www.kssogo.com.tw/"
+    note: "版權所有 © KSSOGO TAICHUNG All rights reserved."

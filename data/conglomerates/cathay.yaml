@@ -1,0 +1,15 @@
+id: cathay
+name: 國泰金控
+name_en: Cathay Financial Holdings
+aliases:
+  - "國泰"
+  - "國泰人壽"
+  - "國壽"
+  - "Cathay"
+website: https://www.cathayholdings.com/
+note: "置地廣場是國泰人壽的商用不動產品牌。"
+sources:
+  - url: "https://sc2100.com/category/%E6%96%B0%E5%95%86%E5%A0%B4%E9%96%8B%E6%A5%AD%E6%83%85%E5%A0%B1/"
+    note: "置地生活廣場小檜溪：國泰人壽如何在桃園新興住宅區打造社區型商場？"
+  - url: "https://company.g0v.ronny.tw/api/show/03374707"
+    note: "國泰人壽保險股份有限公司"

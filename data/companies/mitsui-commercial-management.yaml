@@ -1,0 +1,15 @@
+id: mitsui-commercial-management
+name: 台灣三井不動產商業管理股份有限公司
+short_name: 三井商業管理
+tax_id: '50882725'
+conglomerate: mitsui-fudosan
+aliases:
+  - "三井"
+  - "Mitsui Shopping Park"
+  - "LaLaport"
+  - "MITSUI OUTLET PARK"
+sources:
+  - url: "https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/privacy-usage.html"
+    note: "台灣三井不動產商業管理股份有限公司（下稱本公司）受三新奧特萊斯股份有限公司、三新二奧特萊斯股份有限公司、台灣三井不動產股份有限公司台中港分公司、三南奧特萊斯股份有限公司、三中東區啦"
+  - url: "https://company.g0v.ronny.tw/api/show/50882725"
+    note: "台灣三井不動產商業管理股份有限公司，董監事代表法人：台灣三井不動產股份有限公司"

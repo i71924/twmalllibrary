@@ -1,0 +1,16 @@
+id: mitsui-fudosan
+name: 三井不動產集團
+name_en: Mitsui Fudosan
+aliases:
+  - "三井"
+  - "三井不動產"
+  - "LaLaport"
+  - "啦啦寶都"
+  - "MITSUI OUTLET PARK"
+website: https://www.mitsui-shopping-park.com.tw/
+note: "各館由台灣三井不動產商業管理受託營運，所有權屬各館開發公司。"
+sources:
+  - url: "https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/privacy-usage.html"
+    note: "三井不動產集團；台灣三井不動產商業管理由台灣三井不動產 100% 持有（董監事皆代表之），台灣三井不動產股東為日商三井不動產株式會社"
+  - url: "https://company.g0v.ronny.tw/api/show/90430895"
+    note: "三井不動產集團；台灣三井不動產商業管理由台灣三井不動產 100% 持有（董監事皆代表之），台灣三井不動產股東為日商三井不動產株式會社"

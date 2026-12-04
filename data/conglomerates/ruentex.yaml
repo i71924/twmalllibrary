@@ -1,0 +1,14 @@
+id: ruentex
+name: 潤泰集團
+name_en: Ruentex Group
+aliases:
+  - "潤泰"
+  - "潤泰新"
+  - "Ruentex"
+website: https://www.ruentex.com.tw/
+note: "CITYLINK 由潤泰新（潤泰創新國際）體系的子公司營運；各店官網頁尾列出營運公司。"
+sources:
+  - url: "https://www.ctee.com.tw/news/20251220700505-430503"
+    note: "潤泰集團旗下潤泰新（9945）旗下CITYLINK三重捷運站店20日開幕"
+  - url: "https://company.g0v.ronny.tw/api/show/12139612"
+    note: "潤泰創新國際股份有限公司，代表人簡滄圳"

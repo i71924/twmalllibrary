@@ -1,0 +1,12 @@
+id: cathay-life
+name: 國泰人壽保險股份有限公司
+short_name: 國泰人壽
+tax_id: '03374707'
+conglomerate: cathay
+aliases: []
+note: "置地廣場官網頁尾只寫 Landmark Plaza，未列法人；依新聞歸為國泰人壽。"
+sources:
+  - url: "https://www.marieclaire.com.tw/lifestyle/whats-hot/96767"
+    note: "置地生活廣場小檜溪由國泰人壽開發，置地廣場為國泰人壽商用不動產品牌"
+  - url: "https://company.g0v.ronny.tw/api/show/03374707"
+    note: "國泰人壽保險股份有限公司（統一編號 03374707）"

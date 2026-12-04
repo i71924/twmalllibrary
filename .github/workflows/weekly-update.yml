@@ -37,7 +37,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       # skm、sogo 的官網一律擋 GitHub 機房的 IP（403），只在本機跑。
       # feds、mitsui 在雲端時好時壞；失敗時本機的自動補跑（scripts/sync.sh）會在這週內補上。
-      GROUPS_CLOUD: breeze hanshin tsrd kssogo themall feds mitsui gloria
+      GROUPS_CLOUD: breeze hanshin tsrd kssogo themall feds mitsui gloria citylink landmarkplaza dreammall
     steps:
       - uses: actions/checkout@v4
         with:

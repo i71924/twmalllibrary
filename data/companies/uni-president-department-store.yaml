@@ -1,0 +1,12 @@
+id: uni-president-department-store
+name: 統一百華股份有限公司
+short_name: 統一百華
+tax_id: '27999646'
+conglomerate: uni-president
+aliases: []
+note: "DREAM PLAZA 與台北店共用官網，依此歸為統一百華。"
+sources:
+  - url: "https://www.uni-ustyle.com.tw/"
+    note: "統一時代百貨台北店官網頁尾：Uni-President Department Store Corp."
+  - url: "https://company.g0v.ronny.tw/api/show/27999646"
+    note: "統一百華股份有限公司（統一編號 27999646）"

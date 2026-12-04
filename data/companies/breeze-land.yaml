@@ -1,0 +1,13 @@
+id: breeze-land
+name: 微風置地股份有限公司
+short_name: 微風置地
+tax_id: '53342505'
+conglomerate: breeze
+aliases:
+  - "微風信義"
+  - "微風南山"
+sources:
+  - url: "https://ec.ltn.com.tw/article/breakingnews/5613482"
+    note: "微風大舉進軍信義區的「微風置地」，主要涵蓋信義、南山、松高、南京館，而先前營運台北車站的是「微風場站開發」，分屬各自獨立的法人。"
+  - url: "https://company.g0v.ronny.tw/api/show/53342505"
+    note: "微風置地股份有限公司，公司所在地：臺北市信義區忠孝東路5段68號6樓，董監事代表法人：微風廣場實業股份有限公司"

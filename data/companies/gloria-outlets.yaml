@@ -1,0 +1,12 @@
+id: gloria-outlets
+name: 華泰名品城企業股份有限公司
+short_name: 華泰名品城
+tax_id: '90562298'
+conglomerate: gloria
+aliases:
+  - "GLORIA OUTLETS"
+sources:
+  - url: "https://www.gloriaoutlets.com/chi/privacy/"
+    note: "GLORIA OUTLETS華泰名品城官網（以下簡稱本網站），係由華泰名品城企業股份有限公司（以下簡稱本公司）"
+  - url: "https://company.g0v.ronny.tw/api/show/90562298"
+    note: "華泰名品城企業股份有限公司，公司所在地：桃園市中壢區青埔里春德路159、169、189號"
