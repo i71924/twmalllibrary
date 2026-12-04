@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
-import { db } from '../lib/data';
+import { MALL_TYPE, db, fmtDate } from '../lib/data';
 
 // 每個案場最早的 first_seen 是首次建檔日；之後才出現的櫃位算「新進」。
 // 公開網站只顯示近 3 個月（SPEC 第 8 節）。
@@ -19,12 +19,82 @@ for (const mall of malls) {
   }
 }
 added.sort((a, b) => b.date.localeCompare(a.date));
+
+// 商場異動：新收錄、歇業、籌備中（即將開幕）。商場變動少，顯示近一年。
+// 最早的收錄日是首次建檔，不算「新收錄」。
+const mallCutoff = new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+const firstListed = malls.reduce((m, x) => (x.listed_on && x.listed_on < m ? x.listed_on : m), '9999');
+type MallEvent = { mall: (typeof malls)[number]; kind: string; tone: string; date: string; when: string };
+const mallEvents: MallEvent[] = [];
+for (const mall of malls) {
+  if (mall.closed_on && mall.closed_on >= mallCutoff)
+    mallEvents.push({ mall, kind: '歇業', tone: 'bg-paper text-muted', date: mall.closed_on, when: fmtDate(mall.closed_on) });
+  if (mall.status !== 'planned' && mall.listed_on && mall.listed_on > firstListed && mall.listed_on >= mallCutoff)
+    mallEvents.push({
+      mall,
+      kind: '新收錄',
+      tone: 'bg-brand-soft text-brand',
+      date: mall.listed_on,
+      when: `${fmtDate(mall.listed_on)}收錄`,
+    });
+}
+mallEvents.sort((a, b) => b.date.localeCompare(a.date) || a.mall.name.localeCompare(b.mall.name, 'zh-Hant'));
+// 籌備中的商場不列在上面，另外列出預計開幕時間
+const upcoming = malls
+  .filter((m) => m.status === 'planned')
+  .sort((a, b) => (a.opened ?? '9999').localeCompare(b.opened ?? '9999'));
 closed.sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Base title="本週異動" description="全台商場最新進櫃與撤櫃品牌，每週更新。">
   <h1 class="mb-2 mt-8 text-3xl font-black">最新異動</h1>
-  <p class="mb-8 text-muted">每週日自動檢查各商場官網，經人工審核後更新。這裡顯示近 3 個月的異動。</p>
+  <p class="mb-8 text-muted">每週日自動檢查各商場官網，經人工審核後更新。品牌顯示近 3 個月的異動，商場顯示近一年。</p>
+
+  <section class="mb-10">
+    <h2 class="mb-3 text-xl font-black">
+      🏬 商場異動 <span class="text-base font-normal text-muted">{mallEvents.length}</span>
+    </h2>
+    {
+      mallEvents.length === 0 ? (
+        <p class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">近一年沒有商場異動。</p>
+      ) : (
+        <ul class="grid gap-2 sm:grid-cols-2">
+          {mallEvents.map((e) => (
+            <li>
+              <a href={`/malls/${e.mall.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 hover:border-brand">
+                <span class={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${e.tone}`}>{e.kind}</span>
+                <span class="min-w-0 flex-1">
+                  <b class="block truncate text-sm">{e.mall.name}</b>
+                  <span class="text-xs text-muted">{e.mall.city}{e.mall.district}・{MALL_TYPE[e.mall.type]}</span>
+                </span>
+                <span class="shrink-0 text-xs text-muted">{e.when}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    {
+      upcoming.length > 0 && (
+        <>
+          <h3 class="mb-2 mt-6 font-bold">🗓 即將開幕</h3>
+          <ul class="grid gap-2 sm:grid-cols-2">
+            {upcoming.map((m) => (
+              <li>
+                <a href={`/malls/${m.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 hover:border-brand">
+                  <span class="min-w-0 flex-1">
+                    <b class="block truncate text-sm">{m.name}</b>
+                    <span class="text-xs text-muted">{m.city}{m.district}・{MALL_TYPE[m.type]}</span>
+                  </span>
+                  <span class="shrink-0 text-xs text-muted">{m.opened ? `預計 ${m.opened.replace('-', ' 年 ')} 月` : '開幕時間未定'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </section>
 
   {
     [

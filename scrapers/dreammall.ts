@@ -31,9 +31,11 @@ function parseRows(html: string): Row[] {
       floor: (col(item, /class="floor">([\s\S]*?)<\/div>/) ?? '').toUpperCase().replace(/^(B\d+)F$/, '$1'),
       floorName: col(item, /class="floorName">([\s\S]*?)<\/div>/),
       name: col(item, /class="brandName[^"]*">([\s\S]*?)<\/div>/) ?? '',
-      unitNo: col(item, /listBrandNum[\s\S]*?class="rwdContent[^"]*">([\s\S]*?)<\/div>/),
+      // 官網偶爾把電話填在櫃號欄，這種不當櫃號
+      unitNo: col(item, /listBrandNum[\s\S]*?class="rwdContent[^"]*">([\s\S]*?)<\/div>/)?.replace(/^\(?0\d[\d()-]{6,}$/, '') || null,
     }))
-    .filter((r) => r.name && r.floor);
+    // 服務台、戶外廣場（表演空間）、挑空中庭不是櫃位
+    .filter((r) => r.name && r.floor && !/顧客服務中心|服務台/.test(r.name) && !/^.{0,4}廣場$|^蛋型空間$/.test(r.name));
 }
 
 run(async () => {

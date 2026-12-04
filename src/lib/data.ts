@@ -149,3 +149,9 @@ export const ownerOf = (mall: Mall) => {
   const conglomerate = company?.conglomerate ? conglomerateById.get(company.conglomerate) ?? null : null;
   return { company, conglomerate };
 };
+
+/** 2026-10-31 → 2026 年 10 月 31 日 */
+export const fmtDate = (d: string) => {
+  const [y, m, dd] = d.split('-');
+  return `${y} 年 ${Number(m)} 月 ${Number(dd)} 日`;
+};

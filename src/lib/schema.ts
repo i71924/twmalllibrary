@@ -78,6 +78,8 @@ export const Mall = z.object({
   phone: z.string().nullable().default(null),
   website: z.string().url(),
   opened: yearMonth.nullable().default(null),
+  listed_on: date.nullable().default(null), // 收錄進本站的日期（/updates 的「新收錄商場」）
+  closed_on: date.nullable().default(null), // 歇業日（status: closed 時填）
   floor_area_ping: z.number().nullable().default(null),
   parking: z
     .object({ car: z.number().nullable(), motorcycle: z.number().nullable(), fee_note: z.string().nullable() })

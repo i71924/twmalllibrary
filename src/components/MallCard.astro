@@ -43,7 +43,7 @@ const search = [
       {mall.status !== 'open' && <span class="rounded-full bg-brand-soft px-2 py-0.5 font-bold text-brand">{MALL_STATUS[mall.status]}</span>}
     </div>
     <h3 class="font-bold group-hover:text-brand">{mall.name}</h3>
-    <p class="text-sm text-muted">{group?.name}・{mall.status === 'planned' ? '尚未開幕' : `${openUnits(mall).length} 個櫃位`}</p>
+    <p class="text-sm text-muted">{group?.name}・{mall.status === 'planned' ? '尚未開幕' : mall.status === 'closed' ? `${mall.closed_on ?? ''} 歇業` : `${openUnits(mall).length} 個櫃位`}</p>
     {(company || conglomerate) && (
       <p class="truncate text-xs text-muted">
         {conglomerate && <span class="font-bold">{conglomerate.name}</span>}

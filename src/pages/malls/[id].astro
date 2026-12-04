@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import MallArt from '../../components/MallArt.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
-import { MALL_STATUS, MALL_TYPE, categoryMix, db, floorCount, openUnits, ownerOf } from '../../lib/data';
+import { MALL_STATUS, MALL_TYPE, categoryMix, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -12,9 +12,12 @@ export function getStaticPaths() {
 const { mall } = Astro.props as { mall: Mall };
 const { brandById, groupById, categoryName, locationsByBrand } = db();
 const group = groupById.get(mall.group);
-const units = openUnits(mall);
+// 歇業的商場顯示歇業當天還在的櫃位（留作紀錄）；其他商場只顯示營業中的櫃位
+const visible = (u: Mall['buildings'][number]['floors'][number]['units'][number]) =>
+  !u.closed_on || (mall.status === 'closed' && u.closed_on === mall.closed_on);
+const units = mall.buildings.flatMap((b) => b.floors.flatMap((f) => f.units.filter(visible)));
 const floors = mall.buildings.flatMap((b) =>
-  b.floors.filter((f) => f.units.some((u) => !u.closed_on)).map((f) => ({ ...f, building: b, key: `${b.id}-${f.id}` })),
+  b.floors.filter((f) => f.units.some(visible)).map((f) => ({ ...f, building: b, key: `${b.id}-${f.id}` })),
 );
 const multiBuilding = mall.buildings.length > 1;
 const hours = mall.hours?.replace(/\n{2,}/g, '\n');
@@ -28,6 +31,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
   { k: '電話', v: mall.phone },
   { k: '交通', v: mall.transit },
   { k: '開幕', v: mall.opened ? `${mall.opened.replace('-', ' 年 ')} 月` : null },
+  ...(mall.closed_on ? [{ k: '歇業', v: fmtDate(mall.closed_on) }] : []),
   { k: '停車', v: mall.parking.car ? `汽車 ${mall.parking.car} 格` : null },
   { k: '營運公司', v: company?.name ?? mall.operator, href: company ? `/companies/${company.id}/` : undefined },
   { k: '集團', v: conglomerate?.name, href: conglomerate ? `/groups/${conglomerate.id}/` : undefined },
@@ -48,6 +52,14 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
       </div>
     </section>
 
+    {
+      mall.status === 'closed' && (
+        <p class="mb-6 rounded-2xl border border-line bg-brand-soft p-4 text-sm">
+          <b>這個商場已經歇業{mall.closed_on && `（${fmtDate(mall.closed_on)}）`}。</b>以下是歇業前的樓層與品牌紀錄，僅供參考。
+        </p>
+      )
+    }
+
     <section class="mb-8 grid gap-4 lg:grid-cols-3">
       <div class="rounded-3xl border border-line bg-card p-5 lg:col-span-2">
         <dl class="grid gap-3 sm:grid-cols-2">
@@ -64,7 +76,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
         </dl>
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           <a href={mall.website} target="_blank" rel="noopener" class="text-brand">官方網站 ↗</a>
-          {units.length > 0 && <a href={`/compare/?a=${mall.id}`} class="text-brand">和其他商場比較 →</a>}
+          {units.length > 0 && mall.status !== 'closed' && <a href={`/compare/?a=${mall.id}`} class="text-brand">和其他商場比較 →</a>}
           {mall.geo && (
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${mall.geo.join(',')}`} target="_blank" rel="noopener" class="text-brand">
               Google 地圖導航 ↗
@@ -148,7 +160,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
             {f.theme && <p class="mb-3 font-bold text-muted">{f.theme}</p>}
             <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {f.units
-                .filter((u) => !u.closed_on)
+                .filter(visible)
                 .map((u) => {
                   const brand = brandById.get(u.brands[0])!;
                   const cat = brand.category ? categoryName.get(brand.category) : null;

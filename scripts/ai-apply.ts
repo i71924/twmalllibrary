@@ -191,6 +191,11 @@ for (const d of accepted.filter((x) => x.field === 'category')) {
     continue;
   }
   const b = entry.b;
+  // 兩個 AI 都判定「不是品牌」（suggested 是 null）時沒有分類可寫，留給人工處理櫃位
+  if (d.value == null) {
+    skipped.push({ d, text: '判定不是品牌，沒有分類可寫（請檢查櫃位）' });
+    continue;
+  }
   const code = String(d.value);
   if (b.category === code) {
     skipped.push({ d, text: '已經是這個分類' });

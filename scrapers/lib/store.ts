@@ -216,6 +216,8 @@ export function mergeMall(scraped: ScrapedMall, idx: BrandIndex) {
   const mall = Mall.parse({
     ...scraped.base,
     ...kept,
+    // 第一次擷取到的日期就是收錄日
+    listed_on: prev?.listed_on ?? d,
     buildings,
     meta: {
       source_url: scraped.sourceUrl,
