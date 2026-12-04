@@ -1,0 +1,9 @@
+id: niceplaza
+name: 耐斯廣場股份有限公司
+short_name: 耐斯廣場
+tax_id: '42588333'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/42588333
+  note: 耐斯廣場股份有限公司（統一編號 42588333），登記地址 嘉義市忠孝路600號地下一層、1至5樓、10樓、17樓及新生路836號

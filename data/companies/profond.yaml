@@ -1,0 +1,9 @@
+id: profond
+name: 澎坊股份有限公司
+short_name: 澎坊
+tax_id: '29079933'
+conglomerate: everrich
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/29079933
+  note: 澎坊股份有限公司（統一編號 29079933），登記地址 澎湖縣馬公市光復里同和路158號

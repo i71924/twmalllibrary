@@ -1,0 +1,9 @@
+id: eda-dev
+name: 義大開發股份有限公司
+short_name: 義大開發
+tax_id: '84448481'
+conglomerate: eda
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/84448481
+  note: 義大開發股份有限公司（統一編號 84448481），登記地址 高雄市大樹區學城路一段5號3樓

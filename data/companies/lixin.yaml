@@ -1,0 +1,9 @@
+id: lixin
+name: 麗鑫綜合百貨股份有限公司
+short_name: 麗鑫綜合百貨
+tax_id: '42877256'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/42877256
+  note: 麗鑫綜合百貨股份有限公司（統一編號 42877256），登記地址 臺中市后里區福容路201號

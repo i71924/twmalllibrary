@@ -22,5 +22,36 @@ export const JOBS: Record<string, Job> = {
   dreammall: { scripts: ['dreammall'], hosts: ['www.dreammall.com.tw'], title: '夢時代' },
   // 迷誠品一般請求會回 403，先在本機跑
   eslite: { scripts: ['eslite'], hosts: ['meet.eslite.com', 'parklane.com.tw'], title: '誠品生活＋勤美誠品', local: true },
+  // 獨立商場（2026-12 新增）：scrapers/indie.ts 依序跑 scrapers/indie/ 各站；新增站時要把官網網域加在這裡
+  indie: {
+    scripts: ['indie'],
+    hosts: [
+      'dccsquare.com.tw',
+      'j-mall.tw',
+      'jindong-shoppingmall.com.tw',
+      'noke.jutretail.com.tw',
+      'parklanes.com.tw',
+      'www.att4fun.com.tw',
+      'www.dayeh-takashimaya.com.tw',
+      'www.dols.com.tw',
+      'www.edamall.com.tw',
+      'www.esky-mall.com.tw',
+      'www.focusquare.com.tw',
+      'www.iplaza.com.tw',
+      'www.jcpark.com.tw',
+      'www.lihpaooutlet.com.tw',
+      'www.lunaplaza.com.tw',
+      'www.m-square.com.tw',
+      'www.metrowalk.com.tw',
+      'www.niceplaza.com.tw',
+      'www.qsquare.com.tw',
+      'www.syntrend.com.tw',
+      'www.taimall.com.tw',
+      'www.taipeimall.com.tw',
+      'www.talee.com.tw',
+      'www.tigercity.com.tw',
+      'www.twglobalmall.com',
+    ],
+    title: '獨立商場',
+  },
 };
-

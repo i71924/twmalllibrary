@@ -1,0 +1,9 @@
+id: everrich
+name: 昇恒昌股份有限公司
+short_name: 昇恆昌
+tax_id: '89400818'
+conglomerate: everrich
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/89400818
+  note: 昇恒昌股份有限公司（統一編號 89400818），登記地址 臺北市內湖區石潭里金莊路129號

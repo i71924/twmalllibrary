@@ -1,0 +1,9 @@
+id: showtime-shulin
+name: 樹林秀泰廣場股份有限公司
+short_name: 樹林秀泰廣場
+tax_id: '66618477'
+conglomerate: showtime
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/66618477
+  note: 樹林秀泰廣場股份有限公司（統一編號 66618477），登記地址 新北市樹林區樹新路40之6號

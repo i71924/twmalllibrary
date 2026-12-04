@@ -1,0 +1,9 @@
+id: yuxing
+name: 玉星企業股份有限公司
+short_name: 玉星企業
+tax_id: '24261102'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/24261102
+  note: 玉星企業股份有限公司（統一編號 24261102），登記地址 宜蘭縣宜蘭市民權路二段38巷6號

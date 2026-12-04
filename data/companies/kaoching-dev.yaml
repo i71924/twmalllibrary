@@ -1,0 +1,9 @@
+id: kaoching-dev
+name: 高青開發股份有限公司
+short_name: 高青開發
+tax_id: '23530229'
+conglomerate: kaoching
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/23530229
+  note: 高青開發股份有限公司（統一編號 23530229），登記地址 臺南市中西區中山路166號

@@ -1,0 +1,9 @@
+id: tonlin
+name: 統領百貨股份有限公司
+short_name: 統領百貨
+tax_id: '20937863'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/20937863
+  note: 統領百貨股份有限公司（統一編號 20937863），登記地址 臺北市大安區忠孝東路四段197號10樓之6

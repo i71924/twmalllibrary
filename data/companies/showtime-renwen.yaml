@@ -1,0 +1,9 @@
+id: showtime-renwen
+name: 秀泰人文股份有限公司
+short_name: 秀泰人文
+tax_id: '24774031'
+conglomerate: showtime
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/24774031
+  note: 秀泰人文股份有限公司（統一編號 24774031），登記地址 臺中市南屯區文心南路289號

@@ -1,0 +1,9 @@
+id: mingyao
+name: 明曜百貨股份有限公司
+short_name: 明曜百貨
+tax_id: '22444507'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/22444507
+  note: 明曜百貨股份有限公司（統一編號 22444507），登記地址 臺北市大安區忠孝東路4段200號1至14樓及地下1樓

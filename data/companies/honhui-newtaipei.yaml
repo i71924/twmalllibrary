@@ -1,0 +1,9 @@
+id: honhui-newtaipei
+name: 宏匯新北股份有限公司
+short_name: 宏匯新北
+tax_id: '24721268'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/24721268
+  note: 宏匯新北股份有限公司（統一編號 24721268），登記地址 新北市新莊區新北大道4段3號12樓

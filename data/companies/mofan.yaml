@@ -1,0 +1,9 @@
+id: mofan
+name: 墨凡股份有限公司
+short_name: 墨凡
+tax_id: '54630005'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/54630005
+  note: 墨凡股份有限公司（統一編號 54630005），登記地址 高雄市新興區中山一路240號12樓之1

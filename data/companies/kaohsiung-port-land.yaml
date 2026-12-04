@@ -1,0 +1,9 @@
+id: kaohsiung-port-land
+name: 高雄港區土地開發股份有限公司
+short_name: 高港土開
+tax_id: '59229311'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/59229311
+  note: 高雄港區土地開發股份有限公司（統一編號 59229311），登記地址 高雄市鹽埕區大勇路11號4樓

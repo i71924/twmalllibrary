@@ -1,0 +1,9 @@
+id: fengdong
+name: 豐東興業股份有限公司
+short_name: 豐東興業
+tax_id: '70768666'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/70768666
+  note: 豐東興業股份有限公司（統一編號 70768666），登記地址 新北市永和區保生路2號地下1層， 地下1層之1，保生路2號2、3、4、5樓，2樓

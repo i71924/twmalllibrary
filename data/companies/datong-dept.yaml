@@ -1,0 +1,9 @@
+id: datong-dept
+name: 大統百貨企業股份有限公司
+short_name: 大統百貨
+tax_id: '83396274'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/83396274
+  note: 大統百貨企業股份有限公司（統一編號 83396274），登記地址 高雄市前金區五福三路59號10樓

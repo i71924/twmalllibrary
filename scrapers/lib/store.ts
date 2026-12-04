@@ -77,7 +77,7 @@ export function cleanName(raw: string) {
     .trim();
 }
 
-type BrandIndex = { byKey: Map<string, string>; byCore: Map<string, string>; ids: Set<string> };
+export type BrandIndex = { byKey: Map<string, string>; byCore: Map<string, string>; ids: Set<string> };
 
 export function loadBrandIndex(): BrandIndex {
   const dir = path.join(DATA, 'brands');
@@ -235,4 +235,67 @@ export function parseAddress(address: string) {
   const rest = a.slice(city.length);
   const district = rest.match(/^(.{1,3}?區)/)?.[1] ?? rest.match(/^(.{1,3}?[鄉鎮市])(?!場)/)?.[1] ?? null;
   return { city, district };
+}
+
+/** 樓層字串 → 樓層 id：「1F」「B2」「B1F」「1-5F」（跨樓層取最低樓）「2樓」「地下1樓」「RF」「GF」 */
+export function floorId(raw: string): string | null {
+  const s = raw.trim().toUpperCase().replace(/\s+/g, '').replace(/^L(\d)/, '$1');
+  const zh = '一二三四五六七八九十';
+  const n = (x: string) => (/^\d+$/.test(x) ? +x : zh.indexOf(x) + 1);
+  let m = s.match(/^(?:B|地下)(\d+|[一二三四五六七八九十])(?:F|樓)?/);
+  if (m) return `B${n(m[1])}`;
+  m = s.match(/^(\d+|[一二三四五六七八九十])(?:-\d+)?(?:F|樓|FL)/);
+  if (m) return `${n(m[1])}F`;
+  if (/^(RF|R|頂樓)/.test(s)) return 'RF';
+  if (/^GF/.test(s)) return 'GF';
+  if (/^LB/.test(s)) return 'LB'; // 大廳層（義大世界：B1 與 1F 之間）
+  if (/^\d+$/.test(s)) return `${+s}F`;
+  return null;
+}
+
+const floorOrder = (f: string) => (f === 'GF' ? 0.5 : f === 'LB' ? 0 : f === 'RF' ? 999 : /^B(\d+)/.test(f) ? -parseInt(f.slice(1)) : parseInt(f));
+
+export type FlatShop = { floor: string; name: string; unit_no?: string | null; source_category?: string | null; building?: string };
+
+/**
+ * 已建好基本資料的商場（data/malls/<id>.yaml）：把攤平的櫃位清單依館棟、樓層整理後寫回。
+ * buildings：館棟 id → 名稱（不給就全部放在 main）；themes：樓層 id → 樓層主題。
+ */
+export function saveShops(
+  mallId: string,
+  sourceUrl: string,
+  shops: FlatShop[],
+  idx: BrandIndex,
+  opts: { buildings?: Record<string, string>; themes?: Record<string, string> } = {},
+) {
+  const file = path.join(DATA, 'malls', `${mallId}.yaml`);
+  const prev = Mall.parse(readYaml(file));
+  const { buildings: _b, meta: _m, ...base } = prev;
+  const byB = new Map<string, Map<string, Map<string, ScrapedFloor['shops'][number]>>>();
+  for (const s of shops) {
+    const name = s.name.replace(/\s+/g, ' ').trim();
+    if (!name || !s.floor) continue;
+    const b = s.building ?? 'main';
+    if (!byB.has(b)) byB.set(b, new Map());
+    const fl = byB.get(b)!;
+    if (!fl.has(s.floor)) fl.set(s.floor, new Map());
+    const k = brandKey(name);
+    if (!fl.get(s.floor)!.has(k)) fl.get(s.floor)!.set(k, { name, unit_no: s.unit_no ?? null, source_category: s.source_category ?? null });
+  }
+  const names = opts.buildings ?? { main: prev.short_name ?? prev.name };
+  const buildings = [...byB.entries()].map(([id, fl]) => ({
+    id,
+    name: names[id] ?? id,
+    floors: [...fl.entries()]
+      .sort((a, b) => floorOrder(a[0]) - floorOrder(b[0]))
+      .map(([fid, m]) => ({ id: fid, label: fid, theme: opts.themes?.[fid] ?? null, shops: [...m.values()] })),
+  }));
+  const n = buildings.reduce((k, b) => k + b.floors.reduce((j, f) => j + f.shops.length, 0), 0);
+  if (!n) throw new Error(`${prev.name}：沒有擷取到任何櫃位`);
+  if (DRY)
+    for (const b of buildings)
+      for (const f of b.floors) console.log(`  ${b.id} ${f.id}（${f.shops.length}）${f.shops.slice(0, 6).map((x) => x.name + (x.source_category ? `〔${x.source_category}〕` : '')).join('、')}`);
+  const added = mergeMall({ base, sourceUrl, buildings }, idx);
+  console.log(`${prev.name}: ${n} 個櫃位，新增 ${added}`);
+  return added;
 }

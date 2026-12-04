@@ -1,0 +1,9 @@
+id: fengyang
+name: 豐洋興業股份有限公司
+short_name: 豐洋興業
+tax_id: '23532768'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/23532768
+  note: 豐洋興業股份有限公司（統一編號 23532768），登記地址 臺北市信義區光復南路495號

@@ -1,0 +1,9 @@
+id: showtime-plaza
+name: 秀泰廣場股份有限公司
+short_name: 秀泰廣場
+tax_id: '42655515'
+conglomerate: showtime
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/42655515
+  note: 秀泰廣場股份有限公司（統一編號 42655515），登記地址 臺中市東區南京路66、76號

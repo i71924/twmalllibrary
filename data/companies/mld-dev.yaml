@@ -1,0 +1,9 @@
+id: mld-dev
+name: 都會生活開發股份有限公司
+short_name: 都會生活開發
+tax_id: '53197354'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/53197354
+  note: 都會生活開發股份有限公司（統一編號 53197354），登記地址 高雄市新興區林森一路165號1樓

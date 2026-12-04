@@ -1,0 +1,9 @@
+id: taipei-financial-center
+name: 台北金融大樓股份有限公司
+short_name: 台北金融大樓
+tax_id: '16095410'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/16095410
+  note: 台北金融大樓股份有限公司（統一編號 16095410），登記地址 臺北市信義區市府路45號B1-5F、B1之1、4F之1及6F之1、信義路5段7號

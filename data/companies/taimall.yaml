@@ -1,0 +1,9 @@
+id: taimall
+name: 台茂商場經營管理顧問股份有限公司
+short_name: 台茂
+tax_id: '24211954'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/24211954
+  note: 台茂商場經營管理顧問股份有限公司（統一編號 24211954），登記地址 桃園市蘆竹區南崁路1段112號1樓

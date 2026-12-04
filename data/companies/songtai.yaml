@@ -1,0 +1,9 @@
+id: songtai
+name: 松泰資產管理股份有限公司
+short_name: 松泰資產管理
+tax_id: '54522293'
+conglomerate: showtime
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/54522293
+  note: 松泰資產管理股份有限公司（統一編號 54522293），登記地址 嘉義市西區國華里文化路299號

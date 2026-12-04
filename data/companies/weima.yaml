@@ -1,0 +1,9 @@
+id: weima
+name: 威瑪百貨股份有限公司
+short_name: 威瑪百貨
+tax_id: '27830710'
+conglomerate: null
+aliases: []
+sources:
+- url: https://company.g0v.ronny.tw/api/show/27830710
+  note: 威瑪百貨股份有限公司（統一編號 27830710），登記地址 新北市蘆洲區長榮路8號
