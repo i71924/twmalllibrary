@@ -32,6 +32,13 @@ const SITES: Record<string, () => Promise<{ default: Site }>> = {
   edamall: () => import('./indie/edamall.ts'),
   syntrend: () => import('./indie/syntrend.ts'),
   jcpark: () => import('./indie/jcpark.ts'),
+  ifg: () => import('./indie/ifg.ts'),
+  chungyo: () => import('./indie/chungyo.ts'),
+  pacific: () => import('./indie/pacific.ts'),
+  tonlin: () => import('./indie/tonlin.ts'),
+  honhui: () => import('./indie/honhui.ts'),
+  yuloncity: () => import('./indie/yuloncity.ts'),
+  taipei101: () => import('./indie/taipei101.ts'),
 };
 
 run(async () => {

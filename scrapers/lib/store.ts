@@ -248,12 +248,14 @@ export function floorId(raw: string): string | null {
   if (m) return `${n(m[1])}F`;
   if (/^(RF|R|頂樓)/.test(s)) return 'RF';
   if (/^GF/.test(s)) return 'GF';
-  if (/^LB/.test(s)) return 'LB'; // 大廳層（義大世界：B1 與 1F 之間）
+  if (/^LB/.test(s)) return 'LB';
+  m = s.match(/^M(\d)F?$/); // 夾層（中友 M2F）
+  if (m) return `M${m[1]}F`; // 大廳層（義大世界：B1 與 1F 之間）
   if (/^\d+$/.test(s)) return `${+s}F`;
   return null;
 }
 
-const floorOrder = (f: string) => (f === 'GF' ? 0.5 : f === 'LB' ? 0 : f === 'RF' ? 999 : /^B(\d+)/.test(f) ? -parseInt(f.slice(1)) : parseInt(f));
+const floorOrder = (f: string) => (f === 'GF' ? 0.5 : f === 'LB' ? 0 : /^M\d/.test(f) ? parseInt(f.slice(1)) - 0.5 : f === 'RF' ? 999 : /^B(\d+)/.test(f) ? -parseInt(f.slice(1)) : parseInt(f));
 
 export type FlatShop = { floor: string; name: string; unit_no?: string | null; source_category?: string | null; building?: string };
 
