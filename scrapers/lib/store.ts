@@ -148,6 +148,9 @@ export type ScrapedMall = {
 };
 
 /** 合併擷取結果到 data/malls/<id>.yaml，回傳本次新增的櫃位數。 */
+// 官網把設施、狀態或導覽項目列成櫃位的，不是品牌（2026-12 品牌查核報告列出的資料異常）
+const NON_BRAND = /^(停用|撤櫃|商店導覽|服務台|臨時補登台|販促活動帳台|聯合服務中心|顧客服務中心|台北地下街\s*服務中心.*|YOUNG CLUB.*哺集乳室.*|威秀商場)$/i;
+
 export function mergeMall(scraped: ScrapedMall, idx: BrandIndex) {
   const file = path.join(DATA, 'malls', `${scraped.base.id}.yaml`);
   const prev = fs.existsSync(file) ? Mall.parse(readYaml(file)) : null;
@@ -173,6 +176,7 @@ export function mergeMall(scraped: ScrapedMall, idx: BrandIndex) {
       const units: Unit[] = [];
       for (const s of f.shops) {
         if (!cleanName(s.name ?? '')) continue; // 官網偶爾有空白店名
+        if (NON_BRAND.test(cleanName(s.name))) continue;
         const key = `${b.id}|${f.id}|${brandKey(s.name)}`;
         if (seen.has(key)) continue;
         seen.add(key);
