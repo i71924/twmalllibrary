@@ -179,10 +179,13 @@ export function findQuote(page: Page, quote: string): 'visible' | 'source' | nul
 
 // ---------- 網域可信等級 ----------
 
-export type Tier = 'official' | 'brand-domain' | 'gov' | 'news' | 'blocked' | 'unknown';
-export const TRUSTED: Tier[] = ['official', 'brand-domain', 'gov', 'news'];
+// official：品牌或代理商官網（sources.yaml 的 official、data/brands 的 website）
+// mall：商場／購物中心官網（data/malls、data/groups 的網站）——櫃位介紹可以當證據，但不是品牌自己的官網
+export type Tier = 'official' | 'mall' | 'brand-domain' | 'gov' | 'news' | 'blocked' | 'unknown';
+export const TRUSTED: Tier[] = ['official', 'mall', 'brand-domain', 'gov', 'news'];
 export const TIER_LABEL: Record<Tier, string> = {
-  official: '官方網站',
+  official: '品牌／代理商官網',
+  mall: '商場官網',
   'brand-domain': '品牌官網（網域含品牌名）',
   gov: '政府／公開資料',
   news: '主要新聞媒體',
@@ -190,12 +193,16 @@ export const TIER_LABEL: Record<Tier, string> = {
   unknown: '不在白名單',
 };
 
-type Sources = { official: string[]; gov: string[]; news: string[]; blocked: string[] };
+export type Sources = { official: string[]; mall: string[]; brandSites: string[]; gov: string[]; news: string[]; blocked: string[] };
 
-export function loadSources(extraOfficial: string[]): Sources {
+/**
+ * 讀白名單。mall、brandSites 是從資料庫收集來的網域（商場官網、品牌已填的 website）。
+ * 資料庫裡偶爾會把新聞稿網址填成網站，所以判定時 blocked／gov／news 優先於這兩種（見 tierOf）。
+ */
+export function loadSources(extra: { mall?: string[]; brandSites?: string[] } = {}): Sources {
   const y = YAML.parse(fs.readFileSync(path.join(ROOT, 'data/ai/sources.yaml'), 'utf8')) ?? {};
   const list = (k: string) => ((y[k] ?? []) as string[]).map((d) => d.toLowerCase().replace(/^www\./, ''));
-  return { official: [...list('official'), ...extraOfficial], gov: list('gov'), news: list('news'), blocked: list('blocked') };
+  return { official: list('official'), mall: [...list('mall'), ...(extra.mall ?? [])], brandSites: extra.brandSites ?? [], gov: list('gov'), news: list('news'), blocked: list('blocked') };
 }
 
 export const hostOf = (u: string) => {
@@ -223,10 +230,14 @@ export function brandLatinKeys(names: string[]) {
 export function tierOf(url: string, src: Sources, brandKeys: string[] = []): Tier {
   const host = hostOf(url);
   if (!host) return 'unknown';
+  // 順序：不採用 → 政府 → 新聞 → 白名單官網 → 商場官網 → 資料庫裡的品牌網站 → 網域含品牌名
+  // 新聞、政府要在「資料庫收集來的網域」之前判斷，免得某筆資料把新聞稿網址填成網站，新聞網域就被當成官網
   if (src.blocked.some((d) => under(host, d))) return 'blocked';
-  if (src.official.some((d) => under(host, d))) return 'official';
   if (host.endsWith('.gov.tw') || src.gov.some((d) => under(host, d))) return 'gov';
   if (src.news.some((d) => under(host, d))) return 'news';
+  if (src.official.some((d) => under(host, d))) return 'official';
+  if (src.mall.some((d) => under(host, d))) return 'mall';
+  if (src.brandSites.some((d) => under(host, d))) return 'official';
   const labels = host.split('.').filter((l) => !GENERIC.has(l)).map((l) => l.replace(/-/g, ''));
   for (const k of brandKeys)
     for (const l of labels)

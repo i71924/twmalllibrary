@@ -18,7 +18,8 @@
     "ai:apply": "tsx scripts/ai-apply.ts",
     "ai:batch": "tsx scripts/ai-batch.ts",
     "ai:review": "tsx scripts/ai-review.ts",
-    "ai:merge-batch": "tsx scripts/ai-merge-batch.ts"
+    "ai:merge-batch": "tsx scripts/ai-merge-batch.ts",
+    "test": "tsx --test scripts/test/*.test.ts"
   },
   "devDependencies": {
     "pagefind": "^1.5.2",

@@ -5,6 +5,8 @@
 //   3. 證據網域在白名單（商場官網、品牌官網、政府、主要媒體；見 data/ai/sources.yaml）
 //   4. 證據跟這個品牌有關、建議的值（代理商名稱、電話…）出現在原文裡
 //   5. 至少兩個不同的 AI 結論一致，而且都標 high
+//   6. 引文要講的是這個品牌（不能是同頁別的品牌、母公司、促銷文案）；通過的證據之間不能互相矛盾；
+//      疑似和既有品牌重複、或和別的品牌引用同一段原文的，改走合併（scripts/lib/verify-rules.ts）
 // 全部通過 → 自動通過（之後可自動寫入資料）；其餘 → 待確認，並寫明原因。
 // 用法：npx tsx scripts/ai-verify.ts <JSON 檔或資料夾>... [--min-sources 2] [--no-browser] [--refresh]
 // 輸出：raw/ai-verify/<日期>/report.md（給人看）、result.json（給之後的寫入程式用）
@@ -29,6 +31,7 @@ import {
   unsafeUrl,
   type Tier,
 } from './lib/evidence.ts';
+import { contradiction, dupFinder, mentions, otherBrandFinder, quoteRelevance } from './lib/verify-rules.ts';
 
 // ---------- 參數 ----------
 const argv = process.argv.slice(2);
@@ -83,15 +86,14 @@ const groups = yamls('groups');
 const leafCodes = new Set(
   (readYaml(path.join(DATA, 'taxonomy/categories.yaml')) as unknown[]).flatMap((c) => CategoryNode.parse(c).children.map((ch) => ch.code)),
 );
-const officialDomains = [
-  ...[...malls.values()].flatMap((m) => [m.website, m.meta?.source_url]),
-  ...groups.map((g) => g.website),
-  ...[...brands.values()].map((b) => b.website),
-]
-  .filter(Boolean)
-  .map((u) => hostOf(u as string))
-  .filter(Boolean);
-const sources = loadSources([...new Set(officialDomains)]);
+const domains = (urls: unknown[]) => [...new Set(urls.filter(Boolean).map((u) => hostOf(u as string)).filter(Boolean))];
+// 商場官網和品牌官網分開標；新聞網域即使被填成某筆資料的網站，也不會被當成官網（見 tierOf）
+const sources = loadSources({
+  mall: domains([...[...malls.values()].flatMap((m) => [m.website, m.meta?.source_url]), ...groups.map((g) => g.website)]),
+  brandSites: domains([...brands.values()].map((b) => b.website)),
+});
+const named = [...brands.values()].map((b) => ({ id: b.id, names: [b.name, ...b.aliases], category: b.category }));
+const findDups = dupFinder(named);
 
 const findBrand = (s: string) => (brands.has(s) ? s : brandByKey.get(brandKey(s)));
 
@@ -202,6 +204,7 @@ type Ev = {
 async function checkEvidence(it: Item, brandIds: string[]): Promise<Ev[]> {
   const names = brandIds.flatMap((id) => [brands.get(id)!.name, ...brands.get(id)!.aliases]);
   const keys = brandLatinKeys(names);
+  const others = otherBrandFinder(named, brandIds);
   const out: Ev[] = [];
   for (const e of it.finding.evidence) {
     const ev: Ev = { source: it.source, url: e.url, quote: e.quote, host: hostOf(e.url), tier: 'unknown', found: null, status: '', issue: null };
@@ -234,24 +237,20 @@ async function checkEvidence(it: Item, brandIds: string[]): Promise<Ev[]> {
     ev.page = page.visible;
     ev.pageSrc = page.source;
     ev.found = findQuote(page, e.quote);
-    if (!ev.found) ev.issue = '原文不在網頁上';
+    // 一般抓取只拿到 JS 空殼（Angular／Vue 網站）：不能說「原文在網頁上」已確認，要用瀏覽器看過
+    const shell = page.via === 'fetch' && page.visible.length < 200;
+    if (!ev.found) ev.issue = shell ? '網頁是 JS 空殼，需要用瀏覽器確認' : '原文不在網頁上';
+    else if (shell && ev.found === 'source') ev.issue = '網頁是 JS 空殼、原文只在原始碼，需要用瀏覽器確認';
     else if (e.quote.length > MAX_QUOTE) ev.issue = `引述超過 ${MAX_QUOTE} 字`;
     else if (!TRUSTED.includes(ev.tier)) ev.issue = `${ev.host} 不在白名單`;
+    // 引文要講的是這個品牌（只檢查品牌分類；合併、商場資料另有規則）
+    if (!ev.issue && it.task === 'brand-category' && names.length) {
+      const rel = quoteRelevance(ev.found === 'visible' ? page.visible : page.source, e.quote, names, others, ev.tier === 'brand-domain');
+      if (!rel.ok) ev.issue = rel.reason;
+    }
   }
   return out;
 }
-
-/** 名稱切成可比對的片段：英數段（≥2 字）與中日韓文段（≥2 字），全部出現在網頁上才算提到這個名稱 */
-const nameTokens = (n: string) =>
-  (n.replace(/臺/g, '台').normalize('NFKC').match(/[\p{L}\p{N}]+/gu) ?? [])
-    .flatMap((w) => w.match(/[A-Za-z0-9]+|[^A-Za-z0-9]+/g) ?? [])
-    .map(norm)
-    // 樓層字（2F、B1）是擷取時帶進來的，官網上不會有
-    .filter((t) => t.length >= 2 && !/^(b?\d+f|b\d+)$/.test(t));
-const mentions = (page: string, n: string) => {
-  const t = nameTokens(n);
-  return t.length > 0 && t.every((x) => page.includes(x));
-};
 
 // ---------- 分組、判定 ----------
 type Decision = {
@@ -332,6 +331,20 @@ async function main() {
     // 2、3. 證據
     if (!evidence.length) reasons.push('沒有附證據');
     else if (!good.length) reasons.push(`沒有通過檢查的證據：${[...new Set(evidence.map((e) => e.issue))].join('；')}`);
+    else {
+      // 每個給出答案的 AI 都要有自己通過的證據（不能一個有證據、另一個只是附和）
+      const noEv = answers.filter((it) => !good.some((e) => e.source === it.source));
+      if (noEv.length) reasons.push(`${noEv.map((it) => it.source).join('、')} 沒有通過檢查的證據：${[...new Set(evidence.filter((e) => noEv.some((it) => it.source === e.source)).map((e) => e.issue ?? '沒有附證據'))].join('；') || '沒有附證據'}`);
+      // 通過的證據不能在關鍵事實上互相矛盾（例：同一品牌一頁寫女性上班族、一頁寫男性上班族）
+      const c = contradiction(good);
+      if (c) reasons.push(c);
+    }
+    // 6. 疑似重複：應該先合併，不要各寫各的分類
+    if (task === 'brand-category' && r.brandIds.length === 1 && distinct.size === 1) {
+      const id = r.brandIds[0];
+      const dups = findDups(id, [brands.get(id)!.name, ...brands.get(id)!.aliases], finding.suggested == null ? null : String(finding.suggested));
+      if (dups.length) reasons.push(`疑似和既有品牌重複，應先合併：${dups.map((d) => `${d.name}（${d.why}）`).join('、')}`);
+    }
 
     // 4. 證據內容是否支持這個建議
     if (good.length) {
@@ -367,6 +380,25 @@ async function main() {
   }
   process.stdout.write('\r'.padEnd(80) + '\r');
   await closeBrowser();
+
+  // 兩個不同品牌引用同一網址的同一段原文：多半是同一品牌的兩種寫法，改走合併
+  const byQuote = new Map<string, Decision[]>();
+  for (const d of decisions.filter((d) => d.task === 'brand-category'))
+    for (const e of d.evidence.filter((e) => !e.issue)) {
+      const k = `${e.url}|${norm(e.quote)}`;
+      const list = byQuote.get(k) ?? [];
+      if (!list.includes(d)) list.push(d);
+      byQuote.set(k, list);
+    }
+  for (const list of byQuote.values()) {
+    const targets = new Set(list.map((d) => d.target));
+    if (targets.size < 2) continue;
+    for (const d of list) {
+      const why = `和 ${list.filter((x) => x.target !== d.target).map((x) => x.label).join('、')} 引用同一段原文，疑似同一品牌，應先合併`;
+      if (!d.reasons.includes(why)) d.reasons.push(why);
+      d.status = 'pending';
+    }
+  }
 
   // ---------- 輸出 ----------
   const outDir = path.join(ROOT, 'raw/ai-verify', today());
@@ -425,7 +457,7 @@ function report(ds: Decision[]) {
     L.push('');
   }
   if (unknownHosts.size) {
-    L.push('## 不在白名單、但原文確實存在的網域', '', '如果是可靠的官方網站，可以加進 `data/ai/sources.yaml` 的 official，下次就會被接受。', '');
+    L.push('## 不在白名單、但原文確實存在的網域', '', '如果是品牌或代理商官網，可以加進 `data/ai/sources.yaml` 的 official；商場官網加進 mall。下次就會被接受。', '');
     for (const [h, c] of [...unknownHosts].sort((a, b) => b[1] - a[1])) L.push(`- ${h}（${c} 次）`);
     L.push('');
   }

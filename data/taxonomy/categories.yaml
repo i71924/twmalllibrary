@@ -1,11 +1,11 @@
-# 業種分類 v0.1（見 SPEC.md 第 4 節）
+# 業種分類 v0.2（見 SPEC.md 第 4 節；2026-12-05 依品牌查核報告新增 13 類）
 # code: 大類.中類，小類之後依實際資料再加
 - code: food
   name: 餐飲
   icon: 🍽️
   children:
     - { code: food.restaurant, name: 正餐 }
-    - { code: food.casual, name: 簡餐速食 }
+    - { code: food.casual, name: 簡餐速食 } # 櫃台點餐、快速出餐；商場官網列在美食街／美食廣場／美食小吃的攤位歸此（店名有牛排、鍋物、日本料理也一樣）
     - { code: food.cafe, name: 咖啡輕食 }
     - { code: food.dessert, name: 甜點烘焙 }
     - { code: food.drink, name: 手搖飲品 }
@@ -18,7 +18,7 @@
     - { code: fashion.luxury, name: 國際精品 }
     - { code: fashion.designer, name: 設計師品牌 }
     - { code: fashion.apparel, name: 服飾 }
-    - { code: fashion.underwear, name: 內睡衣 }
+    - { code: fashion.underwear, name: 內睡衣 } # 內衣、睡衣、襪子、孕婦內衣（孕婦內衣不歸婦嬰用品）
     - { code: fashion.shoes, name: 鞋 }
     - { code: fashion.bags, name: 包袋皮件 }
     - { code: fashion.accessory, name: 飾品配件 }
@@ -37,6 +37,7 @@
     - { code: beauty.fragrance, name: 香氛 }
     - { code: beauty.drugstore, name: 藥妝 }
     - { code: beauty.salon, name: 美髮美甲美容 }
+    - { code: beauty.health, name: 保健・健康器材 } # 販售按摩椅、健身器材、保健食品（FUJI、輝葉、OSIM）；提供按摩服務的歸 service.massage
 - code: sports
   name: 運動戶外
   icon: 👟
@@ -44,6 +45,7 @@
     - { code: sports.sportswear, name: 運動品牌 }
     - { code: sports.outdoor, name: 戶外 }
     - { code: sports.gym, name: 健身 }
+    - { code: sports.golf, name: 高爾夫 } # 高爾夫服飾與球具
 - code: kids
   name: 兒童親子
   icon: 🧸
@@ -52,6 +54,7 @@
     - { code: kids.toys, name: 玩具 }
     - { code: kids.baby, name: 婦嬰用品 }
     - { code: kids.edu, name: 才藝教育 }
+    - { code: kids.play, name: 親子樂園 } # 收費的兒童室內遊樂場
 - code: home
   name: 生活家居
   icon: 🛋️
@@ -62,6 +65,8 @@
     - { code: home.lifestyle, name: 生活雜貨 }
     - { code: home.stationery, name: 文具 }
     - { code: home.books, name: 書店 }
+    - { code: home.florist, name: 花藝植栽 }
+    - { code: home.music, name: 樂器 }
 - code: tech
   name: 3C 家電
   icon: 📱
@@ -76,6 +81,8 @@
     - { code: grocery.supermarket, name: 超市 }
     - { code: grocery.gourmet, name: 食品名店 }
     - { code: grocery.souvenir, name: 伴手禮 }
+    - { code: grocery.convenience, name: 便利商店 }
+    - { code: grocery.liquor, name: 酒類 }
 - code: entertainment
   name: 娛樂休閒
   icon: 🎬
@@ -84,6 +91,7 @@
     - { code: entertainment.arcade, name: 遊樂場 }
     - { code: entertainment.exhibition, name: 展演 }
     - { code: entertainment.ktv, name: KTV }
+    - { code: entertainment.hobby, name: 動漫・IP 周邊・扭蛋 } # 扭蛋店、動漫與 IP 官方商店、卡牌
 - code: service
   name: 生活服務
   icon: 🧾
@@ -93,4 +101,9 @@
     - { code: service.pharmacy, name: 藥局 }
     - { code: service.laundry, name: 修改洗衣 }
     - { code: service.pet, name: 寵物 }
+    - { code: service.massage, name: 按摩紓壓 } # 提供按摩、伸展、岩盤浴服務（伊甸視障按摩、Dr.Stretch、福湯岩盤浴）；賣按摩椅的不歸此
+    - { code: service.photo, name: 攝影寫真・拍貼 }
+    - { code: service.auto, name: 汽機車展示・汽車美容 } # 汽機車展示間、車展、汽車美容、充電／換電據點（TESLA、Gogoro）；機車安全帽、3C 車用品不歸此
+    - { code: service.course, name: 成人課程・DIY 教室 }
+    - { code: service.hotel, name: 住宿 } # 商場內的飯店、住宿（品牌數少）
     - { code: service.other, name: 其他 }

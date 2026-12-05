@@ -2,12 +2,18 @@
 # 網域比對包含子網域：寫 udn.com 也會接受 money.udn.com。
 #
 # 自動視為「官方」、不必寫在這裡的：
-#   - data/malls、data/groups 裡的商場／集團官網網域
+#   - data/malls、data/groups 裡的商場／集團官網網域（標「商場官網」）
 #   - data/brands 裡已填的品牌官網（website）
 #   - 網域名稱含品牌英文名的網站（例如 UNIQLO → uniqlo.com）
 #   - 政府網站（.gov.tw）
 
-# 官方網站（品牌名稱和網域不像的，例如「無印良品」→ muji.com）
+# 商場官網（data/malls、data/groups 沒收錄、但櫃位介紹可當證據的）。報告標「商場官網」，和品牌官網分開
+mall:
+  - edamall.com.tw # 義大世界購物廣場
+  - taimall.com.tw # 台茂購物中心
+  - lihpaooutlet.com.tw # 麗寶 Outlet Mall
+
+# 品牌或代理商官網（品牌名稱和網域不像的，例如「無印良品」→ muji.com）
 official:
   - muji.com
   - gseven.com.tw # 集雅社
@@ -15,7 +21,6 @@ official:
   - chain-way.com.tw # KINLOCH ANDERSON 台灣代理商官網
   - munsin.com.tw # Munsingwear、le coq sportif golf 台灣代理商官網
   - magy.com.tw # DIANA 女鞋官網
-  - edamall.com.tw # 義大世界購物廣場（未收錄的商場官網）
   - wacoal.com.tw # 台灣華歌爾（含 La Vie Aisee、SAVVY、Salute）
   - wacoal.jp # 日本華歌爾
   - triumphshop.com.tw # 黛安芬台灣（含 sloggi）
@@ -64,8 +69,6 @@ official:
   - justdiamond.com.tw # JUST DIAMOND
   - ilovermk.com.tw # RMK 台灣
   - keewah.com.tw # 奇華餅家
-  - taimall.com.tw # 台茂購物中心（未收錄的商場官網）
-  - lihpaooutlet.com.tw # 麗寶 Outlet Mall（未收錄的商場官網）
   - 7-11.com.tw # 統一超商 7-ELEVEN（品牌名與網域寫法不同）
   - tomsworld.com.tw # 湯姆熊
 

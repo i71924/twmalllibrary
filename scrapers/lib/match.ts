@@ -22,7 +22,7 @@ export function coreName(name: string) {
 export const coreKey = (name: string) => brandKey(coreName(name));
 
 // 常見的中文業種詞：只有這些字相同時不算相近（「1010湘食堂」和「御盤de食堂」不是同一家）
-const GENERIC_HAN = new Set('食堂 牛排 生活 百貨 咖啡 餐廳 廚房 珠寶 飾品 服飾 精品 茶飲 甜點 烘焙 麵包 火鍋 燒肉 拉麵 小館 家居 寢具 美學 選物 文創 玩具 眼鏡 鞋業 皮件 國際 台灣 日本 韓國 義式 法式 美式 港式 泰式 鐵板 女鞋 男鞋 童鞋 女包 女裝 男裝 童裝 休閒服 休閒館 西服 襯衫 內衣 泳裝 按摩椅 冰淇淋 漢堡 可麗餅 咖啡館 洋菓子 健康 生活館 家具 寢飾 茶館 料理 食品 藥妝 美妝'.split(' '));
+const GENERIC_HAN = new Set('食堂 牛排 生活 百貨 咖啡 餐廳 廚房 珠寶 飾品 服飾 精品 茶飲 甜點 烘焙 麵包 火鍋 燒肉 拉麵 小館 家居 寢具 美學 選物 文創 玩具 眼鏡 鞋業 皮件 國際 台灣 日本 韓國 義式 法式 美式 港式 泰式 鐵板 鐵板燒 女鞋 男鞋 童鞋 女包 女裝 男裝 童裝 休閒服 休閒館 西服 襯衫 內衣 泳裝 按摩椅 冰淇淋 漢堡 可麗餅 咖啡館 洋菓子 健康 生活館 家具 寢飾 茶館 料理 食品 藥妝 美妝'.split(' '));
 const hanRuns = (s: string) => (coreName(s).match(/\p{Script=Han}{2,}/gu) ?? []).map((x) => x.replace(/的/g, '')).filter((x) => x.length >= 2);
 /** 英文部分拆成單字（去重音、大寫）：「ABC-MART GRAND STAGE」→ ABC、MART、GRAND、STAGE */
 const latinWords = (s: string) =>
