@@ -42,6 +42,7 @@ if [[ -z "${SYNC_REEXEC:-}" ]]; then
   # 執行期間不讓電腦閒置睡眠（睡眠會中斷擷取與 Claude 分類）；本程式結束 caffeinate 就跟著結束
   command -v caffeinate >/dev/null && { caffeinate -i -w $$ & }
 fi
+mkdir -p "$LOCK" # macOS 的 bash 3.2 在 exec 時也會執行 EXIT trap，以新版重跑時鎖已被刪，這裡補回
 echo $$ > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
 
