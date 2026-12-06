@@ -57,7 +57,7 @@ if [[ ! -f "$batch/claude.json" || ! -f "$batch/claude-2.json" ]]; then
     why="這台電腦的 Claude 登入過期了：打開「終端機」輸入 claude，照畫面登入一次即可"
   fi
   printf -- '- 👀 本週新品牌（%s 個）還沒分類：%s。修好後下次同步會自動補跑。\n' "$(wc -l < raw/weekly-new-brands.txt | tr -d ' ')" "$why" > raw/weekly-ai.md
-  npx tsx scripts/weekly-pr.ts section ai raw/weekly-ai.md || true
+  WEEK_BRANCH="$branch" npx tsx scripts/weekly-pr.ts section ai raw/weekly-ai.md || true
   rm -rf "$batch" # 讓下次還能挑到這些品牌（錯誤紀錄已複製到 raw/weekly-logs）
   exit 0
 fi
@@ -74,4 +74,4 @@ if [[ -n "$(git status --porcelain -- data)" ]]; then
   git commit -q -m "本週新品牌分類（$(basename "$batch")）"
   git push -q origin "HEAD:refs/heads/$branch" || { git fetch -q origin "$branch"; git rebase -q FETCH_HEAD; git push -q origin "HEAD:refs/heads/$branch"; }
 fi
-npx tsx scripts/weekly-pr.ts section ai raw/weekly-ai.md
+WEEK_BRANCH="$branch" npx tsx scripts/weekly-pr.ts section ai raw/weekly-ai.md

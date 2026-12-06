@@ -26,6 +26,25 @@ while [[ $# -gt 0 ]]; do
 done
 say() { [[ $AUTO -eq 1 ]] || echo "$@"; }
 
+# 0. 同一時間只跑一個同步：每小時的排程和手動同步撞在一起時，後來的會把分支切回 main、
+#    讓前一個的新品牌分類寫錯分支（2026-12-06 發生過）。以新版重跑（exec）時 PID 不變，沿用同一把鎖。
+LOCK=raw/.sync.lock
+mkdir -p raw
+if [[ -z "${SYNC_REEXEC:-}" ]]; then
+  if ! mkdir "$LOCK" 2>/dev/null; then
+    pid=$(cat "$LOCK/pid" 2>/dev/null || true)
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+      say "另一個同步正在執行（PID $pid），這次不執行。"
+      exit 0
+    fi
+    rm -rf "$LOCK" && mkdir "$LOCK" # 上次異常結束留下的鎖
+  fi
+  # 執行期間不讓電腦閒置睡眠（睡眠會中斷擷取與 Claude 分類）；本程式結束 caffeinate 就跟著結束
+  command -v caffeinate >/dev/null && { caffeinate -i -w $$ & }
+fi
+echo $$ > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT
+
 # 1. 網路：排程模式最多等 30 秒（沒網路就下個小時再說）；手動模式等 2 分鐘
 tries=$([[ $AUTO -eq 1 ]] && echo 3 || echo 12)
 for i in $(seq 1 "$tries"); do
