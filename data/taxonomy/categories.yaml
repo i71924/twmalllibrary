@@ -10,7 +10,7 @@
     - { code: food.dessert, name: 甜點烘焙 }
     - { code: food.drink, name: 手搖飲品 }
     - { code: food.foodcourt, name: 美食街 }
-    - { code: food.bar, name: 酒吧 }
+    - { code: food.bar, name: 酒吧夜店 }
 - code: fashion
   name: 時尚服飾
   icon: 👗

@@ -76,7 +76,7 @@ export const Mall = z.object({
   address: z.string(),
   geo: z.tuple([z.number(), z.number()]).nullable().default(null),
   phone: z.string().nullable().default(null),
-  website: z.string().url(),
+  website: z.string().url().nullable(), // 籌備中沒有官網、已歇業官網頁已移除時填 null
   opened: yearMonth.nullable().default(null),
   listed_on: date.nullable().default(null), // 收錄進本站的日期（/updates 的「新收錄商場」）
   closed_on: date.nullable().default(null), // 歇業日（status: closed 時填）

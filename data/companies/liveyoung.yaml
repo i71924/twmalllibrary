@@ -1,0 +1,11 @@
+id: liveyoung
+name: 麗陽股份有限公司
+short_name: 麗陽
+tax_id: "28357634"
+conglomerate: null
+aliases: []
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/28357634
+    note: 麗陽股份有限公司（統一編號 28357634），登記地址 臺北市內湖區內湖路1段246號3樓
+  - url: https://liveyoung.com.tw/
+    note: 麗陽商場官網頁尾署名麗陽股份有限公司

@@ -1,0 +1,9 @@
+id: taiwan-mitsui-fudosan
+name: 台灣三井不動產股份有限公司
+short_name: 台灣三井不動產
+tax_id: "42846058"
+conglomerate: mitsui-fudosan
+aliases: []
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/42846058
+    note: 台灣三井不動產股份有限公司（統一編號 42846058），登記地址 臺北市中正區忠孝西路1段66號21樓

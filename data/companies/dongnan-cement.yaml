@@ -1,0 +1,9 @@
+id: dongnan-cement
+name: 東南水泥股份有限公司
+short_name: 東南水泥
+tax_id: "83078600"
+conglomerate: null
+aliases: []
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/83078600
+    note: 東南水泥股份有限公司（統一編號 83078600），登記地址 高雄市前金區五福三路21號4樓之1
