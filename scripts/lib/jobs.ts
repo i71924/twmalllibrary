@@ -41,6 +41,8 @@ export const JOBS: Record<string, Job> = {
       'www.bellavita.com.tw',
       'www.s-outlet.com.tw',
       'www.hayashi.com.tw',
+      'www.6plaza.com.tw',
+      'www.ss-plaza.com.tw',
       'www.iplaza.com.tw',
       'www.jcpark.com.tw',
       'www.lihpaooutlet.com.tw',

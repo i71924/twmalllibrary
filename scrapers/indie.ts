@@ -43,6 +43,8 @@ const SITES: Record<string, () => Promise<{ default: Site }>> = {
   bellavita: () => import('./indie/bellavita.ts'),
   's-outlet': () => import('./indie/s-outlet.ts'),
   hayashi: () => import('./indie/hayashi.ts'),
+  '6plaza': () => import('./indie/6plaza.ts'),
+  'ss-plaza': () => import('./indie/ss-plaza.ts'),
 };
 
 run(async () => {

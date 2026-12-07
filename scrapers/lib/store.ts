@@ -42,9 +42,9 @@ export function brandKey(name: string) {
     .toUpperCase();
 }
 
-// 只有這些普通英文字時不能當比對鍵（曾把「新馬辣Plus+」誤歸到「迷客夏Plus」、「樂天皇朝 Signature」誤歸到「點點心Signature」；「合．shabu」誤歸到「Shabu家」）
+// 只有這些普通英文字時不能當比對鍵（曾把「新馬辣Plus+」誤歸到「迷客夏Plus」、「樂天皇朝 Signature」誤歸到「點點心Signature」；「合．shabu」誤歸到「Shabu家」、「野豬MINI」誤歸到「高麗園」）
 const GENERIC_LATIN = new Set(
-  'PLUS SIGNATURE CAFE COFFEE SHOP STORE SELECT HOME KIDS BABY STUDIO LIFE STYLE OUTLET COLLECTION KITCHEN BAR TEA MARKET CLUB HOUSE LAB GOLF SPORT SPORTS BEAUTY DESIGN TAIWAN TOKYO PARIS NEW THE SHABU BUFFET BISTRO'.split(' '),
+  'PLUS SIGNATURE CAFE COFFEE SHOP STORE SELECT HOME KIDS BABY STUDIO LIFE STYLE OUTLET COLLECTION KITCHEN BAR TEA MARKET CLUB HOUSE LAB GOLF SPORT SPORTS BEAUTY DESIGN TAIWAN TOKYO PARIS NEW THE SHABU BUFFET BISTRO MINI EXPRESS PREMIUM'.split(' '),
 );
 
 /** 中英並列的名稱（如「UNIQLO 優衣庫」）只取英文部分當第二個比對鍵；英文少於 3 個字母或只是普通英文字不採用，避免誤併。 */
