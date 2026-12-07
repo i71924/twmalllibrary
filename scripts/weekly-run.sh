@@ -51,6 +51,12 @@ for g in "$@"; do
     echo "（試跑：報告在 $report，資料已還原）"
     continue
   fi
+  # 提交前確認櫃位都指到存在的品牌；不正常就整組不提交、不更新 PR（下次同步會再補跑這組）
+  if ! npx tsx scripts/check-refs.ts; then
+    git checkout -q -- data && git clean -fdq -- data
+    echo "⚠ $g：有櫃位指向不存在的品牌，這組本次不提交（下次同步再試）"
+    continue
+  fi
   if [[ -n "$(git status --porcelain -- data)" ]]; then
     git add data
     git commit -q -m "$(grep -m1 '^title=' "$out" | cut -d= -f2-)"
