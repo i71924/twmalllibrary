@@ -32,6 +32,8 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
   { k: '交通', v: mall.transit },
   { k: '開幕', v: mall.opened ? `${mall.opened.replace('-', ' 年 ')} 月` : null },
   ...(mall.closed_on ? [{ k: '歇業', v: fmtDate(mall.closed_on) }] : []),
+  // 營業面積：資料存坪數，顯示約略值
+  { k: '營業面積', v: mall.floor_area_ping ? `約 ${mall.floor_area_ping.toLocaleString('zh-TW')} 坪` : null },
   { k: '停車', v: mall.parking.car ? `汽車 ${mall.parking.car} 格` : null },
   { k: '營運公司', v: company?.name ?? mall.operator, href: company ? `/companies/${company.id}/` : undefined },
   { k: '集團', v: conglomerate?.name, href: conglomerate ? `/groups/${conglomerate.id}/` : undefined },
