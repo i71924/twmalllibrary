@@ -2,6 +2,8 @@
 // 「本週」從台灣時間週日 00:00 起算。一組算完成，只要符合其一：
 //   1. 已合併：這組所有營業中商場的 last_checked 都在本週
 //   2. 待審：本週的週更 PR（分支 weekly/<本週日>，見 scripts/weekly-pr.ts）已有這組的報告，且沒有 ⚠
+//   3. 今天已跑過：報告有 ⚠ 的組別一天只重跑一次。獨立商場的環球（人機驗證）、ATT 4 FUN（憑證過期）
+//      每次都會失敗，不限制的話排程每小時都會重跑整組、重複打擾所有商場官網
 // 用法：npx tsx scripts/week-status.ts [--auto] [--json] [--table]
 //   --auto：排程自動補跑用。週日 05:00 前（雲端 02:00 才開跑）一律不回報，避免和雲端重複
 //   輸出：需要補跑的組別，以空白分隔（沒有就輸出空字串）
@@ -28,7 +30,7 @@ const malls = fs
   .filter((m) => m.status === 'open');
 
 // 本週 PR 裡各組的摘要（一週一個 PR）
-const inPr: { group: string; problem: boolean }[] = JSON.parse(
+const inPr: { group: string; problem: boolean; date?: string }[] = JSON.parse(
   execFileSync('npx', ['tsx', 'scripts/weekly-pr.ts', 'status'], { cwd: ROOT, encoding: 'utf8' }),
 );
 const prUrl = (() => {
@@ -43,7 +45,8 @@ const prUrl = (() => {
 const status = Object.entries(JOBS).map(([group, job]) => {
   const own = malls.filter((m) => job.hosts.includes(new URL(m.meta.source_url).host));
   const merged = own.length > 0 && own.every((m) => m.meta.last_checked >= weekStart);
-  const pr = inPr.find((s) => s.group === group && !s.problem) ? prUrl : null;
+  const todayTpe = nowTpe.toISOString().slice(0, 10);
+  const pr = inPr.find((s) => s.group === group && (!s.problem || s.date === todayTpe)) ? prUrl : null;
   const state = merged ? '已合併' : pr ? '待審 PR' : '未完成';
   return { group, title: job.title, state, url: pr, need: !merged && !pr };
 });
