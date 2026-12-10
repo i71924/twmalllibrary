@@ -45,6 +45,15 @@ const SITES: Record<string, () => Promise<{ default: Site }>> = {
   hayashi: () => import('./indie/hayashi.ts'),
   '6plaza': () => import('./indie/6plaza.ts'),
   'ss-plaza': () => import('./indie/ss-plaza.ts'),
+  g11: () => import('./indie/g11.ts'),
+  jingguan: () => import('./indie/jingguan.ts'),
+  newparadiso: () => import('./indie/newparadiso.ts'),
+  mofan: () => import('./indie/mofan.ts'),
+  chunplace: () => import('./indie/chunplace.ts'),
+  beyond: () => import('./indie/beyond.ts'),
+  'qsquare-xbt': () => import('./indie/qsquare-xbt.ts'),
+  'shine-square': () => import('./indie/shine-square.ts'),
+  edora: () => import('./indie/edora.ts'),
 };
 
 run(async () => {

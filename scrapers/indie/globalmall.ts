@@ -18,11 +18,15 @@ const STORES: [number, string, string][] = [
 export default {
   hosts: ['www.twglobalmall.com'],
   async scrape(idx) {
+    // GM=2,3 只跑指定分店；GM_GAP=毫秒 調整每頁間隔（被擋時放慢重跑，不破解 challenge）
+    const only = process.env.GM?.split(',').map(Number);
+    const gap = Number(process.env.GM_GAP ?? 6000);
     for (const [sn, mallId, label] of STORES) {
+      if (only && !only.includes(sn)) continue;
       const shops: FlatShop[] = [];
       const themes: Record<string, string> = {};
       for (let page = 1; page < 30; page++) {
-        const res = await get(`https://www.twglobalmall.com/brand_list/${sn}?page=${page}`, {}, 6000);
+        const res = await get(`https://www.twglobalmall.com/brand_list/${sn}?page=${page}`, {}, gap);
         if (res.status === 202) throw new Error('官網回 AWS WAF challenge（請求太密被擋），稍後再跑');
         const html = await res.text();
         const cards = html.split('<div class="div_brand_card">').slice(1);
