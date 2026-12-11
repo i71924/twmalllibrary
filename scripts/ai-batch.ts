@@ -3,6 +3,7 @@
 // 用法：npx tsx scripts/ai-batch.ts [--size 50]
 //       npx tsx scripts/ai-batch.ts --retry [--min 2]：第二輪，只挑「出過一次、還沒分類」的品牌（--min：至少幾個櫃位）
 //       npx tsx scripts/ai-batch.ts --ids <檔案>：只挑檔案裡列、還沒出過的品牌 id（一行一個；週更新品牌分類用）
+//       加 --force：清單裡的品牌出過也照出、沒有營業中櫃位也出（全面重查未分類品牌用）
 // 輸出：raw/ai/<日期>-<序號>/prompt.md（整份貼給 AI）、brands.txt（這批的品牌 id）
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,8 @@ import { DATA, loadBrands, loadMalls } from './lib/brands.ts';
 const argv = process.argv.slice(2);
 const SIZE = Number(argv[argv.indexOf('--size') + 1]) || 50;
 const RETRY = argv.includes('--retry');
+// --force（搭配 --ids）：清單裡的品牌不管出過幾次、有沒有營業中櫃位都出（全面重查未分類品牌用）
+const FORCE = argv.includes('--force');
 const MIN = argv.includes('--min') ? Number(argv[argv.indexOf('--min') + 1]) : 1;
 const IDS = argv.includes('--ids')
   ? new Set(fs.readFileSync(argv[argv.indexOf('--ids') + 1], 'utf8').split('\n').map((x) => x.trim()).filter(Boolean))
@@ -50,12 +53,14 @@ for (const { m } of malls)
 const asked = new Map<string, number>(); // 品牌 id → 出過幾次
 const batches = fs.existsSync(AI_DIR) ? fs.readdirSync(AI_DIR).filter((d) => fs.existsSync(path.join(AI_DIR, d, 'brands.txt'))) : [];
 for (const d of batches) for (const id of fs.readFileSync(path.join(AI_DIR, d, 'brands.txt'), 'utf8').split('\n')) if (id) asked.set(id, (asked.get(id) ?? 0) + 1);
+// --force 時，今天已經出過的不重複（一次產生好幾批）
+const askedToday = new Set(batches.filter((d) => d.startsWith(today())).flatMap((d) => fs.readFileSync(path.join(AI_DIR, d, 'brands.txt'), 'utf8').split('\n')));
 // 一般模式：沒出過的；第二輪：剛好出過一次的（第二輪也沒結果就不再出）
-const eligible = (id: string) => (IDS ? IDS.has(id) && !asked.has(id) : RETRY ? asked.get(id) === 1 : !asked.has(id));
+const eligible = (id: string) => (IDS ? IDS.has(id) && (FORCE ? !askedToday.has(id) : !asked.has(id)) : RETRY ? asked.get(id) === 1 : !asked.has(id));
 
 const pick = [...brands.values()]
   .map((e) => e.b)
-  .filter((b) => b.review === 'pending' && !b.category && eligible(b.id) && !NOT_BRAND.test(b.name.trim()) && (locs.get(b.id) ?? 0) >= Math.max(1, MIN))
+  .filter((b) => b.review === 'pending' && !b.category && eligible(b.id) && !NOT_BRAND.test(b.name.trim()) && (FORCE || (locs.get(b.id) ?? 0) >= Math.max(1, MIN)))
   .sort((a, b) => (locs.get(b.id) ?? 0) - (locs.get(a.id) ?? 0) || a.id.localeCompare(b.id))
   .slice(0, SIZE);
 if (!pick.length) {
