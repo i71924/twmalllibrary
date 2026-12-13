@@ -51,3 +51,26 @@ export function renameUnitBrands(malls: MallEntry[], rename: Map<string, string>
   }
   return changed;
 }
+
+/**
+ * 記錄品牌合併的轉址（被併掉的 id → 保留的 id），寫在 data/redirects.yaml。
+ * 建置時 scripts/gen-redirects.ts 會把它轉成 Cloudflare 的 _redirects（301），
+ * 舊的品牌網址（例如別人分享出去的連結）才不會變成找不到頁面。
+ * 連續合併（A→B、之後 B→C）會一併改成 A→C。
+ */
+export function recordRedirects(rename: Map<string, string>) {
+  if (!rename.size) return;
+  const file = path.join(DATA, 'redirects.yaml');
+  const doc = (fs.existsSync(file) ? (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) : {}) as { brands?: Record<string, string> };
+  const map = { ...(doc.brands ?? {}) };
+  for (const [from, to] of rename) if (from !== to) map[from] = to;
+  const final = (id: string, seen = new Set<string>()): string => (map[id] && !seen.has(id) ? final(map[id], seen.add(id)) : id);
+  for (const k of Object.keys(map)) map[k] = final(map[k]);
+  for (const k of Object.keys(map)) if (map[k] === k) delete map[k];
+  const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
+  fs.writeFileSync(
+    file,
+    '# 品牌合併後的舊網址轉址（被併掉的品牌 id → 保留的品牌 id）。由合併程式自動寫入，建置時轉成 _redirects。\n' +
+      YAML.stringify({ brands: sorted }, { lineWidth: 0 }),
+  );
+}

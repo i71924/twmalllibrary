@@ -1,24 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
-import { MALL_TYPE, db, fmtDate } from '../lib/data';
+import { MALL_TYPE, db, fmtDate, unitEvents } from '../lib/data';
 
-// 每個案場最早的 first_seen 是首次建檔日；之後才出現的櫃位算「新進」。
+// 櫃位異動分類規則見 lib/data.ts 的 unitEvents（首次收錄不算新進、整層撤櫃合併成一筆）。
 // 公開網站只顯示近 3 個月（SPEC 第 8 節）。
 const { malls, brandById } = db();
-const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-const added: { mall: (typeof malls)[number]; floor: string; name: string; brandId: string; date: string }[] = [];
-const closed: typeof added = [];
-for (const mall of malls) {
-  const all = mall.buildings.flatMap((b) => b.floors.flatMap((f) => f.units.map((u) => ({ u, f }))));
-  const baseline = all.reduce((m, { u }) => (u.first_seen < m ? u.first_seen : m), '9999');
-  for (const { u, f } of all) {
-    const row = { mall, floor: f.label, name: u.name_raw, brandId: u.brands[0], date: u.first_seen };
-    if (u.first_seen > baseline && u.first_seen >= cutoff) added.push(row);
-    if (u.closed_on && u.closed_on >= cutoff) closed.push({ ...row, date: u.closed_on });
-  }
-}
-added.sort((a, b) => b.date.localeCompare(a.date));
+const { added, closed, floorClosures, initial } = unitEvents(90);
+const initialUnits = initial.reduce((n, x) => n + x.n, 0);
 
 // 商場異動：新收錄、歇業、籌備中（即將開幕）。商場變動少，顯示近一年。
 // 最早的收錄日是首次建檔，不算「新收錄」。
@@ -43,12 +32,14 @@ mallEvents.sort((a, b) => b.date.localeCompare(a.date) || a.mall.name.localeComp
 const upcoming = malls
   .filter((m) => m.status === 'planned')
   .sort((a, b) => (a.opened ?? '9999').localeCompare(b.opened ?? '9999'));
-closed.sort((a, b) => b.date.localeCompare(a.date));
 ---
 
 <Base title="本週異動" description="全台商場最新進櫃與撤櫃品牌，每週更新。">
   <h1 class="mb-2 mt-8 text-3xl font-black">最新異動</h1>
-  <p class="mb-8 text-muted">每週日自動檢查各商場官網，經人工審核後更新。品牌顯示近 3 個月的異動，商場顯示近一年。</p>
+  <p class="mb-8 text-muted">
+    每週日自動檢查各商場官網，經人工審核後更新。品牌顯示近 3 個月的異動，商場顯示近一年。
+    「新進」只算真的新進駐的櫃位；本站第一次收錄的商場或樓層列在最下面的「首次收錄」，不算新進。撤櫃要連續兩週在官網找不到才算。
+  </p>
 
   <section class="mb-10">
     <h2 class="mb-3 text-xl font-black">
@@ -98,17 +89,34 @@ closed.sort((a, b) => b.date.localeCompare(a.date));
 
   {
     [
-      { title: '🎉 新進品牌', rows: added },
-      { title: '👋 撤櫃品牌', rows: closed },
-    ].map(({ title, rows }) => (
+      { title: '🎉 新進品牌', rows: added, floors: [] as typeof floorClosures },
+      { title: '👋 撤櫃品牌', rows: closed, floors: floorClosures },
+    ].map(({ title, rows, floors }) => (
       <section class="mb-10">
         <h2 class="mb-3 text-xl font-black">
-          {title} <span class="text-base font-normal text-muted">{rows.length}</span>
+          {title} <span class="text-base font-normal text-muted">{rows.length + floors.reduce((n, f) => n + f.rows.length, 0)}</span>
         </h2>
-        {rows.length === 0 ? (
-          <p class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
-            目前還沒有異動紀錄。首次建檔完成後，每週的變化會出現在這裡。
-          </p>
+        {floors.length > 0 && (
+          <ul class="mb-3 grid gap-2">
+            {floors.map((f) => (
+              <li>
+                <details class="rounded-2xl border border-line bg-card p-3">
+                  <summary class="flex cursor-pointer items-center gap-3">
+                    <span class="shrink-0 rounded-full bg-paper px-2 py-0.5 text-xs font-bold">整層撤櫃</span>
+                    <span class="min-w-0 flex-1">
+                      <b class="block truncate text-sm">{f.mall.name}・{f.floor}</b>
+                      <span class="text-xs text-muted">同一天 {f.rows.length} 櫃撤櫃，可能是樓層改裝</span>
+                    </span>
+                    <span class="text-xs text-muted">{f.date}</span>
+                  </summary>
+                  <p class="mt-2 text-sm text-muted">{f.rows.map((r) => r.name).join('、')}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+        {rows.length === 0 && floors.length === 0 ? (
+          <p class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">近 3 個月沒有異動。</p>
         ) : (
           <ul class="grid gap-2 sm:grid-cols-2">
             {rows.map((r) => (
@@ -127,5 +135,31 @@ closed.sort((a, b) => b.date.localeCompare(a.date));
         )}
       </section>
     ))
+  }
+
+  {
+    initial.length > 0 && (
+      <section class="mb-10">
+        <details class="rounded-3xl border border-line bg-card p-5">
+          <summary class="cursor-pointer text-lg font-black">
+            📥 首次收錄 <span class="text-base font-normal text-muted">{initial.length} 批・{initialUnits.toLocaleString()} 個櫃位</span>
+          </summary>
+          <p class="my-2 text-sm text-muted">本站第一次收錄這些商場或樓層的櫃位，不是新開幕，也不算進上面的「新進品牌」。</p>
+          <ul class="grid gap-2 sm:grid-cols-2">
+            {initial.map((x) => (
+              <li>
+                <a href={`/malls/${x.mall.id}/`} class="flex items-center gap-3 rounded-2xl border border-line p-3 hover:border-brand">
+                  <span class="min-w-0 flex-1">
+                    <b class="block truncate text-sm">{x.mall.name}</b>
+                    <span class="text-xs text-muted">收錄 {x.n} 個櫃位</span>
+                  </span>
+                  <span class="text-xs text-muted">{x.date}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </section>
+    )
   }
 </Base>

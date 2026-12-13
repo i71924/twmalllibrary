@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
-import { CITY_ORDER, MALL_TYPE, db, ownerOf } from '../../lib/data';
+import { CITY_ORDER, MALL_TYPE, db, ownerOf, siteStats } from '../../lib/data';
 
 const { malls, conglomerates } = db();
 const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c));
@@ -12,13 +12,14 @@ for (const m of malls) {
   const c = ownerOf(m).conglomerate;
   if (c) groupCount.set(c.id, (groupCount.get(c.id) ?? 0) + 1);
 }
+const stats = siteStats();
 const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => groupCount.get(b.id)! - groupCount.get(a.id)!);
 ---
 
 <Base title="全台商場" description="依縣市、類型、營運公司與集團查詢全台百貨公司、購物中心、Outlet。">
   <h1 class="mb-2 mt-8 text-3xl font-black">全台商場</h1>
   <p class="mb-4 text-muted">
-    共 <b id="count">{malls.length}</b> 個商場・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較兩個商場 →</a>
+    顯示 <b id="count">{malls.length}</b> 個・營業中 {stats.malls} 個（已收錄櫃位 {stats.mallsListed}、<a href="/about/#coverage" class="underline">櫃位尚未收錄</a> {stats.mallsPending}），籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed}・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較兩個商場 →</a>
   </p>
 
   <label class="mb-4 block">
@@ -36,6 +37,13 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
     <div class="flex flex-wrap gap-2" data-filter="city">
       <button data-v="" class="chip is-on">全部縣市</button>
       {cities.map((c) => <button data-v={c} class="chip">{c}</button>)}
+    </div>
+    <div class="flex flex-wrap gap-2" data-filter="coverage">
+      <button data-v="" class="chip is-on">全部狀態</button>
+      <button data-v="listed" class="chip">已收錄櫃位 <span class="opacity-70">{stats.mallsListed}</span></button>
+      <button data-v="pending" class="chip">櫃位尚未收錄 <span class="opacity-70">{stats.mallsPending}</span></button>
+      <button data-v="planned" class="chip">籌備中 <span class="opacity-70">{stats.mallsPlanned}</span></button>
+      <button data-v="closed" class="chip">已歇業 <span class="opacity-70">{stats.mallsClosed}</span></button>
     </div>
     <div class="flex flex-wrap gap-2" data-filter="type">
       <button data-v="" class="chip is-on">全部類型</button>
@@ -77,6 +85,7 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
     city: params.get('city') ?? '',
     type: params.get('type') ?? '',
     conglomerate: params.get('group') ?? '',
+    coverage: params.get('coverage') ?? '',
   };
   const input = document.getElementById('q') as HTMLInputElement;
   input.value = params.get('q') ?? '';
@@ -95,7 +104,8 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
         s:
           (!state.city || c.el.dataset.city === state.city) &&
           (!state.type || c.el.dataset.type === state.type) &&
-          (!state.conglomerate || c.el.dataset.conglomerate === state.conglomerate)
+          (!state.conglomerate || c.el.dataset.conglomerate === state.conglomerate) &&
+          (!state.coverage || c.el.dataset.coverage === state.coverage)
             ? score(q, c.hay)
             : 0,
       }))
@@ -115,7 +125,7 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
     // 網址記住搜尋條件，可以分享
     const u = new URL(location.href);
     u.search = new URLSearchParams(
-      Object.entries({ q, city: state.city, type: state.type, group: state.conglomerate }).filter(([, v]) => v),
+      Object.entries({ q, city: state.city, type: state.type, group: state.conglomerate, coverage: state.coverage }).filter(([, v]) => v),
     ).toString();
     history.replaceState(null, '', u);
   }

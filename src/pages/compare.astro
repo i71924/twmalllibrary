@@ -2,17 +2,21 @@
 // 商場比較：選兩個商場，並排看櫃位數、業種組成，以及共同／各自獨有的品牌。
 // 網址參數 ?a=<商場id>&b=<商場id>，可以直接分享。
 import Base from '../layouts/Base.astro';
-import { CITY_ORDER, db } from '../lib/data';
+import Share from '../components/Share.astro';
+import { CITY_ORDER, coverageOf, db } from '../lib/data';
 
 const { malls } = db();
-const open = malls.filter((m) => m.status === 'open' && m.buildings.some((b) => b.floors.some((f) => f.units.some((u) => !u.closed_on))));
+const open = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'listed');
+// 櫃位尚未收錄的商場不能比較，但網址帶到時要說明原因（不能讓人誤以為 0 櫃位）
+const pending = Object.fromEntries(malls.filter((m) => coverageOf(m) === 'pending').map((m) => [m.id, m.name]));
 const cities = [...new Set(open.map((m) => m.city))].sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
 const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city === c) }));
 ---
 
 <Base title="商場比較" description="選兩個商場並排比較：櫃位數、業種組成，以及兩邊都有和各自獨有的品牌。">
   <h1 class="mb-2 mt-8 text-3xl font-black">商場比較</h1>
-  <p class="mb-6 text-muted">選兩個商場，看看它們的業種比例，以及哪些品牌兩邊都有、哪些只有一邊有。</p>
+  <p class="mb-3 text-muted">選兩個商場，看看它們的業種比例，以及哪些品牌兩邊都有、哪些只有一邊有。</p>
+  <Share title="商場比較" class="mb-6" />
 
   <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
     {
@@ -39,6 +43,8 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
     }
   </div>
 
+  <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 {open.length} 個商場；另有 {Object.keys(pending).length} 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。</p>
+  <script type="application/json" id="pending" set:html={JSON.stringify(pending)} />
   <p id="hint" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選兩個不同的商場。</p>
   <p id="loading" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
 
@@ -91,6 +97,8 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
   let cat = '';
 
   const params = new URLSearchParams(location.search);
+  const pending = JSON.parse($('pending').textContent!) as Record<string, string>;
+  const pendingAsked = [params.get('a'), params.get('b')].filter((x): x is string => !!x && x in pending);
   selA.value = params.get('a') ?? '';
   selB.value = params.get('b') ?? '';
 
@@ -110,7 +118,11 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
     history.replaceState(null, '', url);
     const ready = a && b && a !== b;
     $('hint').hidden = !!ready;
-    $('hint').textContent = a && a === b ? '請選兩個不同的商場。' : '請在上方選兩個不同的商場。';
+    $('hint').textContent = a && a === b
+      ? '請選兩個不同的商場。'
+      : pendingAsked.length && !a && !b
+        ? `${pendingAsked.map((id) => pending[id]).join('、')}的櫃位尚未收錄，暫時無法比較（不代表沒有店家）。請改選其他商場。`
+        : '請在上方選兩個不同的商場。';
     $('result').hidden = true;
     if (!ready) return;
 

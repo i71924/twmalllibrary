@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Brand } from '../src/lib/schema.ts';
 import { brandKey, slugify } from '../scrapers/lib/store.ts';
-import { DATA, loadBrands, loadMalls, writeYaml } from './lib/brands.ts';
+import { DATA, loadBrands, loadMalls, recordRedirects, writeYaml } from './lib/brands.ts';
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry');
@@ -45,6 +45,7 @@ const stillUsed = (id: string) => malls.some(({ m: mm }) => mm.buildings.some((b
 for (const id of from.split('、'))
   if (id !== toId && !stillUsed(id) && !DRY) {
     fs.rmSync(brands.get(id)!.file);
+    recordRedirects(new Map([[id, toId]]));
     console.log(`品牌 ${id} 已沒有櫃位，刪除`);
   }
 console.log(`${m.name}｜${u.name_raw}（${uid}）：${from} → ${toId}${created ? '（新建品牌）' : ''}${DRY ? '（試算）' : ''}`);

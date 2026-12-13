@@ -2,7 +2,7 @@
 // 集團頁：旗下營運公司（附統一編號）與各公司營運的商場
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
-import { db, openUnits, ownerOf } from '../../lib/data';
+import { coverageOf, db, openUnits, ownerOf } from '../../lib/data';
 import type { Conglomerate } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -11,7 +11,8 @@ export function getStaticPaths() {
 const { g } = Astro.props as { g: Conglomerate };
 const { malls, companies } = db();
 const own = malls.filter((m) => ownerOf(m).conglomerate?.id === g.id);
-const active = own.filter((m) => m.status !== 'closed');
+const active = own.filter((m) => m.status === 'open' || m.status === 'renovating');
+const pendingN = active.filter((m) => coverageOf(m) === 'pending').length;
 const units = active.reduce((n, m) => n + openUnits(m).length, 0);
 const cos = companies
   .filter((c) => c.conglomerate === g.id)
@@ -20,16 +21,17 @@ const cos = companies
 const cities = [...new Set(active.map((m) => m.city))];
 ---
 
-<Base title={`${g.name}｜商場集團`} description={`${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場、${units.toLocaleString()} 個櫃位。`}>
+<Base title={`${g.name}｜商場集團`} description={`${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場${pendingN === active.length ? '' : `、${units.toLocaleString()} 個櫃位`}。`}>
   <nav class="mt-8 text-sm text-muted"><a href="/groups/" class="hover:text-brand">商場集團</a></nav>
   <h1 class="mt-2 text-3xl font-black">{g.name}</h1>
   {g.name_en && <p class="text-muted">{g.name_en}</p>}
   <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
     <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{active.length}</b><span class="text-xs text-muted">營業中商場</span></div>
     <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cos.length}</b><span class="text-xs text-muted">營運公司</span></div>
-    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{units.toLocaleString()}</b><span class="text-xs text-muted">櫃位</span></div>
+    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{pendingN === active.length ? '—' : units.toLocaleString()}</b><span class="text-xs text-muted">{pendingN === active.length ? '櫃位尚未收錄' : '櫃位'}</span></div>
     <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cities.length}</b><span class="text-xs text-muted">縣市</span></div>
   </div>
+  {pendingN > 0 && <p class="mt-2 text-xs text-muted">櫃位數不含 {pendingN} 個櫃位尚未收錄的商場。</p>}
   {g.note && <p class="mt-4 text-sm text-muted">{g.note}</p>}
   <p class="mt-2 text-sm">
     {g.website && <a href={g.website} target="_blank" rel="noopener" class="text-brand">集團官網 ↗</a>}

@@ -11,7 +11,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { Brand, CategoryNode } from '../src/lib/schema.ts';
 import { ROOT, brandKey, today } from '../scrapers/lib/store.ts';
-import { DATA, loadBrands, loadMalls, locationCounts, renameUnitBrands, writeYaml } from './lib/brands.ts';
+import { DATA, loadBrands, loadMalls, locationCounts, recordRedirects, renameUnitBrands, writeYaml } from './lib/brands.ts';
 import { TIER_LABEL, type Tier } from './lib/evidence.ts';
 
 const argv = process.argv.slice(2);
@@ -238,6 +238,7 @@ if (!DRY) {
   }
   for (const file of removed.values()) fs.rmSync(file, { force: true });
   for (const { file, m } of changedMalls) writeYaml(file, m);
+  recordRedirects(new Map([...rename.keys()].map((id) => [id, finalId(id)])));
 }
 
 // 保險：每個櫃位指向的品牌都要存在，否則網站建置會失敗；有問題就停下、不開 PR

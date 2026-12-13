@@ -5,8 +5,10 @@ import { lastChecked } from '../lib/data';
 interface Props {
   title: string;
   description?: string;
+  /** 分享預覽圖路徑（例如 /og/<商場id>.png）；沒給用全站通用圖 */
+  image?: string;
 }
-const { title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。' } = Astro.props;
+const { title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png' } = Astro.props;
 const fullTitle = title === '首頁' ? '台灣商場一站查' : `${title}｜台灣商場一站查`;
 const nav = [
   { href: '/malls/', label: '商場' },
@@ -26,6 +28,17 @@ const path = Astro.url.pathname;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="台灣商場一站查" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -65,7 +78,7 @@ const path = Astro.url.pathname;
       <div class="mx-auto grid max-w-6xl gap-2 px-4 py-8 text-sm text-muted sm:grid-cols-2">
         <p>
           資料最後檢查：{lastChecked()}・資料來自各商場官網，每週更新<br />
-          <a href="/about/" class="underline">資料說明與授權（CC BY-NC 4.0）</a>
+          <a href="/about/" class="underline">資料說明與引用授權</a>・<a href="/report/" class="underline">回報錯誤</a>
         </p>
         <p class="sm:text-right">© 台灣商場一站查・非各商場官方網站</p>
       </div>

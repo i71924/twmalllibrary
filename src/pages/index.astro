@@ -3,16 +3,16 @@ import Base from '../layouts/Base.astro';
 import MallCard from '../components/MallCard.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
 import Search from '../components/Search.astro';
-import { CITY_ORDER, db, openUnits } from '../lib/data';
+import { CITY_ORDER, db, openUnits, siteStats } from '../lib/data';
 
 const { malls, brands, locationsByBrand, categories } = db();
-const unitCount = malls.reduce((n, m) => n + openUnits(m).length, 0);
+const stats = siteStats();
 const topBrands = brands
   .map((b) => ({ b, n: new Set(locationsByBrand.get(b.id)?.map((l) => l.mall.id)).size }))
   .filter((x) => x.n > 1)
   .sort((a, b) => b.n - a.n || a.b.name.localeCompare(b.b.name))
   .slice(0, 12);
-const cities = CITY_ORDER.map((c) => ({ c, n: malls.filter((m) => m.city === c).length })).filter((x) => x.n > 0);
+const cities = CITY_ORDER.map((c) => ({ c, n: malls.filter((m) => m.city === c && m.status !== 'closed' && m.status !== 'planned').length })).filter((x) => x.n > 0);
 const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).length).slice(0, 6);
 ---
 
@@ -24,10 +24,11 @@ const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).le
       <p class="mx-auto mt-3 max-w-xl text-muted">一次查遍全台百貨、購物中心與 Outlet 的樓層和品牌。</p>
       <div class="mx-auto mt-6 max-w-2xl text-left"><Search /></div>
       <div class="mt-6 flex justify-center gap-6 text-sm">
-        <div><b class="block text-2xl font-black">{malls.length}</b><span class="text-muted">個商場</span></div>
-        <div><b class="block text-2xl font-black">{brands.length.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
-        <div><b class="block text-2xl font-black">{unitCount.toLocaleString()}</b><span class="text-muted">個櫃位</span></div>
+        <div><b class="block text-2xl font-black">{stats.malls}</b><span class="text-muted">個營業中商場</span></div>
+        <div><b class="block text-2xl font-black">{stats.brands.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
+        <div><b class="block text-2xl font-black">{stats.units.toLocaleString()}</b><span class="text-muted">個櫃位</span></div>
       </div>
+      <p class="mt-2 text-xs text-muted">其中 {stats.mallsListed} 個商場已收錄櫃位（{stats.coverage}%）・<a href="/about/#coverage" class="underline">收錄範圍說明</a></p>
     </div>
   </section>
 

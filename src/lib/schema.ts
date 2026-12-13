@@ -88,6 +88,8 @@ export const Mall = z.object({
   transit: z.string().nullable().default(null),
   operator: z.string().nullable().default(null),
   company: z.string().nullable().default(null), // 營運公司 id（data/companies）
+  // 櫃位尚未收錄的原因（官網只有圖片、有人機驗證…），網站上取代「0 個櫃位」顯示
+  coverage_note: z.string().nullable().default(null),
   buildings: z.array(Building),
   meta: z.object({
     source_url: z.string().url(),

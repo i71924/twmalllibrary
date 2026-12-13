@@ -1,0 +1,56 @@
+---
+// 分享按鈕：手機有系統分享就用系統分享，另外提供 LINE、Facebook、複製連結。
+// url 不給就用目前頁面（比較頁會帶 ?a=&b=，所以在瀏覽器端讀實際網址）。
+interface Props {
+  title: string;
+  class?: string;
+}
+const { title, class: cls = '' } = Astro.props;
+---
+
+<div class:list={['share flex flex-wrap items-center gap-1.5 text-sm', cls]} data-title={title}>
+  <span class="text-xs text-muted">分享</span>
+  <button type="button" data-share="native" class="share-btn" hidden>📤 分享</button>
+  <a data-share="line" class="share-btn" target="_blank" rel="noopener">LINE</a>
+  <a data-share="fb" class="share-btn" target="_blank" rel="noopener">Facebook</a>
+  <button type="button" data-share="copy" class="share-btn">🔗 複製連結</button>
+</div>
+
+<style>
+  @reference "../styles/global.css";
+  .share-btn {
+    @apply cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold transition hover:border-brand hover:text-brand;
+  }
+</style>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.share')) {
+    const title = box.dataset.title ?? document.title;
+    const url = () => location.href;
+    const line = box.querySelector<HTMLAnchorElement>('[data-share=line]')!;
+    const fb = box.querySelector<HTMLAnchorElement>('[data-share=fb]')!;
+    const refresh = () => {
+      line.href = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url())}`;
+      fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url())}`;
+    };
+    refresh();
+    // 比較頁換商場時網址會變，點之前再更新一次
+    line.addEventListener('pointerdown', refresh);
+    fb.addEventListener('pointerdown', refresh);
+    const native = box.querySelector<HTMLButtonElement>('[data-share=native]')!;
+    if (navigator.share) {
+      native.hidden = false;
+      native.onclick = () => navigator.share({ title, url: url() }).catch(() => {});
+    }
+    const copy = box.querySelector<HTMLButtonElement>('[data-share=copy]')!;
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(url());
+        copy.textContent = '✓ 已複製';
+      } catch {
+        prompt('複製這個連結：', url());
+      }
+      setTimeout(() => (copy.textContent = '🔗 複製連結'), 1800);
+    };
+  }
+</script>

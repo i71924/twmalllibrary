@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { Brand } from '../src/lib/schema.ts';
 import { brandKey, cleanName, latinKey } from '../scrapers/lib/store.ts';
-import { loadBrands, loadMalls, locationCounts, renameUnitBrands, writeYaml } from './lib/brands.ts';
+import { loadBrands, loadMalls, locationCounts, recordRedirects, renameUnitBrands, writeYaml } from './lib/brands.ts';
 
 const DRY = process.argv.includes('--dry');
 const write = (f: string, o: unknown) => !DRY && writeYaml(f, o);
@@ -61,6 +61,7 @@ for (const { b, file } of brands.values()) {
 }
 // 改寫櫃位的品牌參照與原始名稱
 renameUnitBrands(malls, rename);
+if (!DRY) recordRedirects(rename);
 for (const { file, m } of malls) {
   for (const b of m.buildings) for (const fl of b.floors) for (const u of fl.units) u.name_raw = cleanName(u.name_raw);
   write(file, m);

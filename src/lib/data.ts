@@ -76,6 +76,45 @@ export const db = () => (cache ??= build());
 export const openUnits = (mall: Mall) =>
   mall.buildings.flatMap((b) => b.floors.flatMap((f) => f.units.filter((u) => !u.closed_on)));
 
+/**
+ * 櫃位收錄狀態：listed＝已收錄櫃位；pending＝營業中但櫃位尚未收錄（不要顯示成「0 個櫃位」，
+ * 招商人員會誤讀成空置）；planned／closed＝籌備中、已歇業（含整修中算 listed／pending 同營業中）。
+ */
+export type Coverage = 'listed' | 'pending' | 'planned' | 'closed';
+export const coverageOf = (mall: Mall): Coverage =>
+  mall.status === 'planned' ? 'planned' : mall.status === 'closed' ? 'closed' : openUnits(mall).length > 0 ? 'listed' : 'pending';
+
+export const COVERAGE_DEFAULT_NOTE = '官網沒有可擷取的櫃位清單，本站暫時只收錄商場基本資料。';
+
+/**
+ * 全站統計口徑（首頁、商場列表、集團、資料說明等處一律從這裡取數字）：
+ * - 商場：營業中（含整修中）的才算「商場」，籌備中、已歇業另計
+ * - 櫃位：營業中商場裡營業中的櫃位
+ * - 品牌：至少有一個營業中櫃位的品牌
+ * - 集團、營運公司：至少有一個營業中商場的才算
+ */
+export function siteStats() {
+  const { malls, brands, locationsByBrand, conglomerates, companies } = db();
+  const active = malls.filter((m) => m.status === 'open' || m.status === 'renovating');
+  const listed = active.filter((m) => coverageOf(m) === 'listed');
+  const activeCompanies = new Set(active.map((m) => m.company).filter(Boolean) as string[]);
+  const activeCong = new Set(
+    companies.filter((c) => activeCompanies.has(c.id) && c.conglomerate).map((c) => c.conglomerate as string),
+  );
+  return {
+    malls: active.length,
+    mallsListed: listed.length,
+    mallsPending: active.length - listed.length,
+    mallsPlanned: malls.filter((m) => m.status === 'planned').length,
+    mallsClosed: malls.filter((m) => m.status === 'closed').length,
+    units: active.reduce((n, m) => n + openUnits(m).length, 0),
+    brands: brands.filter((b) => locationsByBrand.get(b.id)?.some((l) => l.mall.status !== 'closed')).length,
+    conglomerates: conglomerates.filter((c) => activeCong.has(c.id)).length,
+    companies: activeCompanies.size,
+    coverage: active.length ? Math.round((listed.length / active.length) * 100) : 0,
+  };
+}
+
 export const floorCount = (mall: Mall) =>
   mall.buildings.reduce((n, b) => n + b.floors.filter((f) => f.units.length > 0).length, 0);
 
@@ -155,3 +194,57 @@ export const fmtDate = (d: string) => {
   const [y, m, dd] = d.split('-');
   return `${y} 年 ${Number(m)} 月 ${Number(dd)} 日`;
 };
+
+/**
+ * 櫃位異動事件分類（/updates/ 用）。原則：只有「真的新進駐、真的撤櫃」算異動，
+ * 本站第一次收錄（新商場建檔、擷取程式新增館棟或樓層）是「首次收錄」，不能灌進新進。
+ * - 首次收錄：商場最早的 first_seen 當天、收錄日（listed_on）當天以前，或同一天一次出現
+ *   ≥ 20 個且 ≥ 當時櫃位 30% 的新櫃位（擷取範圍擴大，不是一次開這麼多店）。
+ * - 整層撤櫃：同一樓層同一天撤櫃 ≥ 10 櫃且占該樓層一半以上（多半是改裝），合併成一筆。
+ * - 商場歇業當天的撤櫃不列（商場異動已有一筆「歇業」）。
+ */
+export type UnitRow = { mall: Mall; floor: string; name: string; brandId: string; date: string };
+export type FloorClosure = { mall: Mall; floor: string; date: string; rows: UnitRow[] };
+
+export function unitEvents(sinceDays = 90) {
+  const cutoff = new Date(Date.now() - sinceDays * 864e5).toISOString().slice(0, 10);
+  const added: UnitRow[] = [];
+  const closed: UnitRow[] = [];
+  const floorClosures: FloorClosure[] = [];
+  const initial: { mall: Mall; date: string; n: number }[] = [];
+  for (const mall of db().malls) {
+    const all = mall.buildings.flatMap((b) =>
+      b.floors.flatMap((f) => f.units.map((u) => ({ u, floor: mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label, fkey: `${b.id}|${f.id}` }))),
+    );
+    const baseline = all.reduce((m, { u }) => (u.first_seen < m ? u.first_seen : m), '9999');
+    const newByDate = new Map<string, number>();
+    for (const { u } of all) newByDate.set(u.first_seen, (newByDate.get(u.first_seen) ?? 0) + 1);
+    const isBulk = (date: string) => {
+      if (date === baseline || (mall.listed_on && date <= mall.listed_on)) return true;
+      const n = newByDate.get(date) ?? 0;
+      const before = all.filter(({ u }) => u.first_seen < date && (!u.closed_on || u.closed_on >= date)).length;
+      return n >= 20 && n >= before * 0.3;
+    };
+    const bulkDates = new Map<string, boolean>();
+    for (const d of newByDate.keys()) bulkDates.set(d, isBulk(d));
+    for (const [d, n] of newByDate) if (bulkDates.get(d) && d >= cutoff) initial.push({ mall, date: d, n });
+
+    const closedByFloor = new Map<string, UnitRow[]>();
+    for (const { u, floor, fkey } of all) {
+      const row = { mall, floor, name: u.name_raw, brandId: u.brands[0], date: u.first_seen };
+      if (u.first_seen >= cutoff && !bulkDates.get(u.first_seen)) added.push(row);
+      if (u.closed_on && u.closed_on >= cutoff && !(mall.status === 'closed' && u.closed_on === mall.closed_on)) {
+        const k = `${fkey}|${u.closed_on}`;
+        closedByFloor.set(k, [...(closedByFloor.get(k) ?? []), { ...row, date: u.closed_on }]);
+      }
+    }
+    for (const [k, rows] of closedByFloor) {
+      const [bid, fid, date] = k.split('|');
+      const floorSize = all.filter(({ u, fkey }) => fkey === `${bid}|${fid}` && u.first_seen < date && (!u.closed_on || u.closed_on >= date)).length;
+      if (rows.length >= 10 && rows.length >= floorSize * 0.5) floorClosures.push({ mall, floor: rows[0].floor, date, rows });
+      else closed.push(...rows);
+    }
+  }
+  const byDate = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
+  return { added: added.sort(byDate), closed: closed.sort(byDate), floorClosures: floorClosures.sort(byDate), initial: initial.sort(byDate) };
+}

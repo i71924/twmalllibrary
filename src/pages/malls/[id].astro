@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import MallArt from '../../components/MallArt.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
-import { MALL_STATUS, MALL_TYPE, categoryMix, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
+import Share from '../../components/Share.astro';
+import { COVERAGE_DEFAULT_NOTE, MALL_STATUS, MALL_TYPE, categoryMix, coverageOf, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -19,6 +20,7 @@ const units = mall.buildings.flatMap((b) => b.floors.flatMap((f) => f.units.filt
 const floors = mall.buildings.flatMap((b) =>
   b.floors.filter((f) => f.units.some(visible)).map((f) => ({ ...f, building: b, key: `${b.id}-${f.id}` })),
 );
+const cov = coverageOf(mall);
 const multiBuilding = mall.buildings.length > 1;
 const hours = mall.hours?.replace(/\n{2,}/g, '\n');
 const mix = categoryMix(mall);
@@ -40,7 +42,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
 ];
 ---
 
-<Base title={mall.name} description={`${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
+<Base title={mall.name} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
   {mall.geo && <LeafletHead slot="head" />}
   <article data-pagefind-body data-pagefind-meta={`title:${mall.name}`}>
     <span hidden data-pagefind-filter={`類型:${MALL_TYPE[mall.type]}`}></span>
@@ -85,6 +87,10 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
             </a>
           )}
         </div>
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <Share title={mall.name} />
+          <a href={`/report/?target=${encodeURIComponent(mall.name)}&page=${encodeURIComponent(`/malls/${mall.id}/`)}`} class="text-xs text-muted underline hover:text-brand">回報錯誤</a>
+        </div>
         {mall.geo && (
           <div
             id="mini-map"
@@ -100,8 +106,14 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
         <h2 class="mb-2 text-xs text-muted">營業時間</h2>
         <p class="whitespace-pre-line text-sm">{hours ?? '資料補充中'}</p>
         <div class="mt-4 grid grid-cols-2 gap-2 text-center">
-          <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{units.length}</b><span class="text-xs text-muted">櫃位</span></div>
-          <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{floorCount(mall)}</b><span class="text-xs text-muted">樓層</span></div>
+          {cov === 'pending' ? (
+            <div class="col-span-2 rounded-2xl border border-dashed border-line p-3 text-sm"><b class="block">櫃位尚未收錄</b><span class="text-xs text-muted">不代表沒有店家，見下方說明</span></div>
+          ) : (
+            <>
+              <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{units.length}</b><span class="text-xs text-muted">櫃位</span></div>
+              <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{floorCount(mall)}</b><span class="text-xs text-muted">樓層</span></div>
+            </>
+          )}
         </div>
         <p class="mt-3 text-xs text-muted">最後確認：{mall.meta.last_checked}</p>
       </div>
@@ -143,7 +155,13 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
       {
         floors.length === 0 && (
           <p class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
-            {mall.status === 'planned' ? '這個商場還在籌備中，開幕後會收錄樓層與品牌。' : '官網目前沒有提供櫃位資料。'}
+            {mall.status === 'planned' ? '這個商場還在籌備中，開幕後會收錄樓層與品牌。' : (
+              <>
+                <b class="block text-ink">櫃位尚未收錄</b>
+                {mall.coverage_note ?? COVERAGE_DEFAULT_NOTE}這不代表商場空置，實際店家請以<a href={mall.website ?? mall.meta.source_url} class="text-brand underline" target="_blank" rel="noopener">商場官網</a>為準。
+                <a href="/about/#coverage" class="underline">收錄範圍說明</a>
+              </>
+            )}
           </p>
         )
       }

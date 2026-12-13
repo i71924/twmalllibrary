@@ -1,0 +1,104 @@
+---
+// 回報錯誤：從商場／品牌頁的「回報錯誤」進來時，網址帶 ?target=<名稱>&page=<路徑>&type=<預設類型>，
+// 使用者只要選類型、（可省略）寫一句話就能送出。送到 /api/report（worker/index.ts）開 GitHub issue。
+import Base from '../layouts/Base.astro';
+
+const types = [
+  ['closed', '店已經撤櫃／不在了'],
+  ['floor', '樓層或位置不對'],
+  ['missing', '缺少店家'],
+  ['category', '業種分類不對'],
+  ['duplicate', '重複或名稱錯誤'],
+  ['mall', '商場資料有誤（地址、時間、電話…）'],
+  ['other', '其他／合作洽詢'],
+];
+---
+
+<Base title="回報錯誤" description="發現資料有錯？告訴我們，每週更新時會查證修正。">
+  <div class="mx-auto mt-8 max-w-xl">
+    <h1 class="mb-2 text-3xl font-black">回報錯誤</h1>
+    <p class="mb-6 text-muted">發現資料有錯，或想洽詢合作、資料使用，都可以在這裡告訴我們。每週更新時會查證修正。</p>
+
+    <form id="f" class="space-y-5 rounded-3xl border border-line bg-card p-6">
+      <p id="target-box" class="rounded-2xl bg-paper p-3 text-sm" hidden>回報對象：<b id="target"></b></p>
+
+      <fieldset>
+        <legend class="mb-2 text-sm font-bold">① 哪裡有問題？</legend>
+        <div class="flex flex-wrap gap-2">
+          {
+            types.map(([v, label]) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="type" value={v} class="peer sr-only" required />
+                <span class="block rounded-full border border-line px-3 py-1.5 text-sm transition peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+                  {label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-bold">② 補充說明 <span class="font-normal text-muted">（可省略）</span></span>
+        <textarea name="message" rows="3" maxlength="1000" placeholder="例如：這家店 11 月已經撤櫃，現在是另一家咖啡店" class="w-full rounded-2xl border border-line bg-paper px-4 py-3 outline-none focus:border-brand"></textarea>
+      </label>
+
+      <details class="text-sm">
+        <summary class="cursor-pointer text-muted">想收到回覆？留下聯絡方式（不公開，可省略）</summary>
+        <input name="contact" maxlength="100" placeholder="Email 或電話" class="mt-2 w-full rounded-2xl border border-line bg-paper px-4 py-2 outline-none focus:border-brand" />
+      </details>
+
+      <!-- 防機器人：真人看不到這一欄 -->
+      <input name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+      <button class="w-full rounded-full bg-brand px-4 py-3 font-bold text-white hover:opacity-90 disabled:opacity-50">送出</button>
+      <p id="msg" class="text-center text-sm" role="status"></p>
+    </form>
+  </div>
+</Base>
+
+<script>
+  const start = Date.now();
+  const params = new URLSearchParams(location.search);
+  const target = params.get('target') ?? '';
+  const page = params.get('page') ?? '';
+  const f = document.getElementById('f') as HTMLFormElement;
+  if (target) {
+    document.getElementById('target')!.textContent = target;
+    document.getElementById('target-box')!.hidden = false;
+  }
+  const preset = params.get('type');
+  if (preset) f.querySelector<HTMLInputElement>(`input[name=type][value="${CSS.escape(preset)}"]`)?.click();
+
+  const msg = document.getElementById('msg')!;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = f.querySelector('button')!;
+    const d = new FormData(f);
+    btn.disabled = true;
+    msg.textContent = '送出中…';
+    try {
+      const r = await fetch('/api/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: d.get('type'),
+          message: d.get('message'),
+          contact: d.get('contact'),
+          website: d.get('website'),
+          target,
+          page: page.startsWith('/') ? page : '',
+          elapsed: Date.now() - start,
+        }),
+      });
+      if (r.ok) {
+        f.replaceChildren(Object.assign(document.createElement('p'), { className: 'py-6 text-center font-bold', textContent: '✓ 已收到，謝謝你！我們會在每週更新時查證。' }));
+        return;
+      }
+      msg.textContent = r.status === 503 ? '回報功能還在設定中，請稍後再試。' : '送出失敗，請稍後再試。';
+    } catch {
+      msg.textContent = '網路連線有問題，請稍後再試。';
+    }
+    btn.disabled = false;
+  });
+</script>
