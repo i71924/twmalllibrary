@@ -67,7 +67,12 @@ async function report(req: Request, env: Env) {
     },
     body: JSON.stringify({ title, body: lines.join('\n\n'), labels: ['report'] }),
   });
-  if (!r.ok) return json({ ok: false, error: 'upstream' }, 502);
+  if (!r.ok) {
+    // 只回傳 GitHub 的狀態碼與錯誤訊息（不含金鑰），方便判斷是權限、repo 範圍還是標籤的問題
+    const detail = clip(((await r.json().catch(() => ({}))) as { message?: string }).message, 200);
+    console.error('GitHub issue 建立失敗', r.status, detail);
+    return json({ ok: false, error: 'upstream', status: r.status, detail }, 502);
+  }
   return json({ ok: true });
 }
 
