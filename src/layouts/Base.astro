@@ -15,6 +15,7 @@ const nav = [
   { href: '/brands/', label: '品牌' },
   { href: '/categories/', label: '分類' },
   { href: '/map/', label: '地圖' },
+  { href: '/area/', label: '商圈' },
   { href: '/updates/', label: '本週異動' },
 ];
 const path = Astro.url.pathname;
@@ -70,7 +71,7 @@ const path = Astro.url.pathname;
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 pb-20">
+    <main class="mx-auto max-w-6xl px-4 pb-20" data-as-of={`資料最後檢查 ${lastChecked()}`}>
       <slot />
     </main>
 

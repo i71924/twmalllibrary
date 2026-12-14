@@ -12,7 +12,9 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
 
 <Base title="品牌總覽" description="依字首瀏覽全台商場的品牌，查看每個品牌開在哪些商場。">
   <h1 class="mb-2 mt-8 text-3xl font-black">品牌總覽</h1>
-  <p class="mb-4 text-muted">共 {rows.length.toLocaleString()} 個品牌</p>
+  <p class="mb-4 text-muted">
+    共 {rows.length.toLocaleString()} 個品牌・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>
+  </p>
   <input
     id="q"
     type="search"

@@ -32,3 +32,52 @@ body {
   --pagefind-ui-border-radius: 16px;
   --pagefind-ui-font: var(--font-sans);
 }
+
+/* 列印／存成 PDF：拿掉導覽、地圖、分享、互動元件；商場頁所有樓層都印出來；頁尾加出處 */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+  html,
+  body {
+    background: #fff;
+  }
+  header,
+  footer,
+  .share,
+  .export-bar,
+  #mini-map,
+  .no-print,
+  [role='tablist'] {
+    display: none !important;
+  }
+  .floor-panel[hidden] {
+    display: block !important;
+  }
+  .floor-panel {
+    break-inside: avoid-page;
+    margin-bottom: 8mm;
+  }
+  .floor-panel::before {
+    content: attr(data-print-title);
+    display: block;
+    font-weight: 900;
+    font-size: 14pt;
+    margin-bottom: 2mm;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+  .rounded-3xl,
+  .rounded-2xl {
+    box-shadow: none !important;
+  }
+  main::after {
+    content: '資料來源：台灣商場一站查 twmalllibrary.i71924.workers.dev（' attr(data-as-of) '）';
+    display: block;
+    margin-top: 8mm;
+    font-size: 9pt;
+    color: #666;
+  }
+}

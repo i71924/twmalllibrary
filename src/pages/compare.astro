@@ -1,6 +1,6 @@
 ---
-// 商場比較：選兩個商場，並排看櫃位數、業種組成，以及共同／各自獨有的品牌。
-// 網址參數 ?a=<商場id>&b=<商場id>，可以直接分享。
+// 商場比較：選 2～4 個商場並排看櫃位數、業種組成（含同類型平均），以及共同／各自獨有的品牌。
+// 網址參數 ?a=&b=&c=&d=（c、d 可省略），可以直接分享。結果可下載 CSV。
 import Base from '../layouts/Base.astro';
 import Share from '../components/Share.astro';
 import { CITY_ORDER, coverageOf, db } from '../lib/data';
@@ -11,50 +11,58 @@ const open = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'liste
 const pending = Object.fromEntries(malls.filter((m) => coverageOf(m) === 'pending').map((m) => [m.id, m.name]));
 const cities = [...new Set(open.map((m) => m.city))].sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
 const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city === c) }));
+const keys = ['a', 'b', 'c', 'd'];
 ---
 
-<Base title="商場比較" description="選兩個商場並排比較：櫃位數、業種組成，以及兩邊都有和各自獨有的品牌。">
+<Base title="商場比較" description="選 2～4 個商場並排比較：櫃位數、業種組成與同類型平均，以及共同和各自獨有的品牌。">
   <h1 class="mb-2 mt-8 text-3xl font-black">商場比較</h1>
-  <p class="mb-3 text-muted">選兩個商場，看看它們的業種比例，以及哪些品牌兩邊都有、哪些只有一邊有。</p>
+  <p class="mb-3 text-muted">選 2～4 個商場，比較業種比例（也可以和同類型商場的平均比），以及哪些品牌都有、哪些只有一邊有。</p>
   <Share title="商場比較" class="mb-6" />
 
-  <div class="mb-6 grid gap-3 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+  <div class="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
     {
-      ['a', 'b'].map((k, i) => (
-        <>
-          {i === 1 && (
-            <button id="swap" type="button" class="justify-self-center rounded-full border border-line bg-card px-3 py-1 text-sm hover:border-brand" aria-label="交換兩個商場">
-              ⇄
-            </button>
-          )}
-          <label class="block">
-            <span class="mb-1 block text-xs font-bold text-muted">商場 {k.toUpperCase()}</span>
-            <select id={`sel-${k}`} class="w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand">
-              <option value="">請選擇商場</option>
-              {byCity.map((g) => (
-                <optgroup label={g.city}>
-                  {g.malls.map((m) => <option value={m.id}>{m.name}</option>)}
-                </optgroup>
-              ))}
-            </select>
-          </label>
-        </>
+      keys.map((k, i) => (
+        <label class="block">
+          <span class="mb-1 block text-xs font-bold text-muted">商場 {k.toUpperCase()}{i >= 2 && '（可不選）'}</span>
+          <select id={`sel-${k}`} data-key={k} class="cmp-sel w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand">
+            <option value="">{i >= 2 ? '不比較' : '請選擇商場'}</option>
+            {byCity.map((g) => (
+              <optgroup label={g.city}>
+                {g.malls.map((m) => <option value={m.id}>{m.name}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </label>
       ))
     }
   </div>
 
   <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 {open.length} 個商場；另有 {Object.keys(pending).length} 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。</p>
   <script type="application/json" id="pending" set:html={JSON.stringify(pending)} />
-  <p id="hint" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選兩個不同的商場。</p>
+  <p id="hint" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選至少兩個不同的商場。</p>
   <p id="loading" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
 
   <div id="result" hidden>
-    <section class="mb-6 grid grid-cols-2 gap-3" id="cards"></section>
+    <div class="mb-4 flex flex-wrap justify-end gap-1.5 no-print">
+      <button type="button" id="csv-mix" class="cmp-btn">⬇ 業種組成（CSV）</button>
+      <button type="button" id="csv-brands" class="cmp-btn">⬇ 品牌對照表（CSV）</button>
+      <button type="button" class="cmp-btn" onclick="window.print()">🖨 列印／存成 PDF</button>
+    </div>
+    <section class="mb-6 grid gap-3" id="cards"></section>
 
     <section class="mb-8 rounded-3xl border border-line bg-card p-5">
-      <h2 class="mb-4 text-xl font-black">業種組成</h2>
+      <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <h2 class="text-xl font-black">業種組成</h2>
+        <label class="text-sm">
+          對照
+          <select id="avg-type" class="ml-1 rounded-full border border-line bg-card px-3 py-1"></select>
+        </label>
+      </div>
       <div id="mix" class="space-y-4"></div>
-      <ul id="legend" class="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted"></ul>
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full text-sm" id="mix-table"></table>
+      </div>
+      <p class="mt-2 text-xs text-muted">同類型平均：同類型已收錄櫃位的商場，各自算業種占比後取平均。比平均高 5 個百分點以上標綠色、低 5 個以上標橘色。</p>
     </section>
 
     <section>
@@ -67,20 +75,14 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
 </Base>
 
 <script>
+  import { downloadCsv } from '../lib/csv';
+  type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; floors: number; mix: Record<string, number>; brands: number[] };
   type Data = {
+    asOf: string;
     categories: { code: string; name: string; icon: string; color: string }[];
     brands: [string, string, string][];
-    malls: {
-      id: string;
-      name: string;
-      city: string;
-      district: string | null;
-      type: string;
-      units: number;
-      floors: number;
-      mix: Record<string, number>;
-      brands: number[];
-    }[];
+    malls: M[];
+    typeAvg: Record<string, { n: number; mix: Record<string, number> }>;
   };
 
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -90,17 +92,17 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
     if (text) e.textContent = text;
     return e;
   };
-  const selA = $<HTMLSelectElement>('sel-a');
-  const selB = $<HTMLSelectElement>('sel-b');
+  const sels = [...document.querySelectorAll<HTMLSelectElement>('.cmp-sel')];
+  const LETTERS = ['A', 'B', 'C', 'D'];
   let data: Data | null = null;
-  let tab: 'both' | 'a' | 'b' = 'both';
+  let tab = 'all';
   let cat = '';
+  let avgType = '';
 
   const params = new URLSearchParams(location.search);
   const pending = JSON.parse($('pending').textContent!) as Record<string, string>;
-  const pendingAsked = [params.get('a'), params.get('b')].filter((x): x is string => !!x && x in pending);
-  selA.value = params.get('a') ?? '';
-  selB.value = params.get('b') ?? '';
+  const pendingAsked = sels.map((s) => params.get(s.dataset.key!)).filter((x): x is string => !!x && x in pending);
+  for (const s of sels) s.value = params.get(s.dataset.key!) ?? '';
 
   async function load() {
     if (data) return data;
@@ -109,51 +111,48 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
     $('loading').hidden = true;
     return data;
   }
+  const pct = (n: number, d: number) => (d ? (n / d) * 100 : 0);
+  const fmt = (p: number) => (p > 0 && p < 1 ? '<1' : Math.round(p).toString());
 
   async function render() {
-    const a = selA.value;
-    const b = selB.value;
+    const ids = sels.map((s) => s.value);
     const url = new URL(location.href);
-    url.search = new URLSearchParams(Object.entries({ a, b }).filter(([, v]) => v)).toString();
+    url.search = new URLSearchParams(sels.map((s, i) => [s.dataset.key!, ids[i]]).filter(([, v]) => v)).toString();
     history.replaceState(null, '', url);
-    const ready = a && b && a !== b;
-    $('hint').hidden = !!ready;
-    $('hint').textContent = a && a === b
-      ? '請選兩個不同的商場。'
-      : pendingAsked.length && !a && !b
+    const chosen = [...new Set(ids.filter(Boolean))];
+    const dup = ids.filter(Boolean).length !== chosen.length;
+    const ready = chosen.length >= 2 && !dup;
+    $('hint').hidden = ready;
+    $('hint').textContent = dup
+      ? '同一個商場選了兩次，請換一個。'
+      : pendingAsked.length && !chosen.length
         ? `${pendingAsked.map((id) => pending[id]).join('、')}的櫃位尚未收錄，暫時無法比較（不代表沒有店家）。請改選其他商場。`
-        : '請在上方選兩個不同的商場。';
+        : '請在上方選至少兩個不同的商場。';
     $('result').hidden = true;
     if (!ready) return;
 
     const d = await load();
-    const A = d.malls.find((m) => m.id === a)!;
-    const B = d.malls.find((m) => m.id === b)!;
-    const setB = new Set(B.brands);
-    const setA = new Set(A.brands);
-    const groups = {
-      both: A.brands.filter((i) => setB.has(i)),
-      a: A.brands.filter((i) => !setB.has(i)),
-      b: B.brands.filter((i) => !setA.has(i)),
-    };
+    const ms = chosen.map((id) => d.malls.find((m) => m.id === id)!);
+    const letter = (m: M) => LETTERS[ids.indexOf(m.id)];
+    const sets = ms.map((m) => new Set(m.brands));
+    const union = [...new Set(ms.flatMap((m) => m.brands))];
+    const groups: Record<string, number[]> = { all: union.filter((i) => sets.every((s) => s.has(i))) };
+    ms.forEach((m, k) => (groups[m.id] = m.brands.filter((i) => sets.every((s, j) => j === k || !s.has(i)))));
 
     // 基本數字
     const cards = $('cards');
+    cards.className = `mb-6 grid gap-3 grid-cols-2 ${ms.length > 2 ? 'lg:grid-cols-4' : ''}`;
     cards.replaceChildren(
-      ...[A, B].map((m, i) => {
-        const c = el('a', 'block rounded-3xl border border-line bg-card p-4 transition hover:border-brand');
-        (c as HTMLAnchorElement).href = `/malls/${m.id}/`;
+      ...ms.map((m) => {
+        const c = el('a', 'block rounded-3xl border border-line bg-card p-4 transition hover:border-brand') as HTMLAnchorElement;
+        c.href = `/malls/${m.id}/`;
         c.append(
-          el('span', 'text-xs font-bold text-brand', `商場 ${i ? 'B' : 'A'}`),
+          el('span', 'text-xs font-bold text-brand', `商場 ${letter(m)}`),
           el('b', 'block text-base sm:text-lg', m.name),
           el('span', 'block text-xs text-muted', `${m.city}${m.district ?? ''}・${m.type}`),
         );
         const stats = el('div', 'mt-3 grid grid-cols-3 gap-1 text-center');
-        for (const [n, label] of [
-          [m.units, '櫃位'],
-          [m.brands.length, '品牌'],
-          [m.floors, '樓層'],
-        ] as const) {
+        for (const [n, label] of [[m.units, '櫃位'], [m.brands.length, '品牌'], [m.floors, '樓層']] as const) {
           const s = el('div', 'rounded-xl bg-paper p-2');
           s.append(el('b', 'block text-lg font-black', n.toLocaleString()), el('span', 'text-xs text-muted', label));
           stats.append(s);
@@ -163,84 +162,109 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
       }),
     );
 
-    // 業種組成：兩條長條圖
-    const mix = $('mix');
-    mix.replaceChildren(
-      ...[A, B].map((m, i) => {
+    // 對照的類型：預設第一個商場的類型
+    const typeSel = $<HTMLSelectElement>('avg-type');
+    if (!avgType || !d.typeAvg[avgType]) avgType = ms[0].type;
+    typeSel.replaceChildren(...Object.entries(d.typeAvg).map(([t, v]) => new Option(`${t}平均（${v.n} 館）`, t, false, t === avgType)));
+    typeSel.onchange = () => ((avgType = typeSel.value), render());
+    const avg = d.typeAvg[avgType];
+
+    // 業種組成：每個商場一條長條，加一條同類型平均
+    const cats = [...d.categories, { code: '', name: '尚未分類', icon: '', color: 'var(--color-line)' }];
+    const bars: { label: string; share: (code: string) => number }[] = [
+      ...ms.map((m) => ({ label: `${letter(m)}．${m.name}`, share: (code: string) => pct(m.mix[code] ?? 0, m.units) })),
+      { label: `${avgType}平均（${avg.n} 館）`, share: (code: string) => (avg.mix[code] ?? 0) * 100 },
+    ];
+    $('mix').replaceChildren(
+      ...bars.map((b, i) => {
         const row = el('div');
-        row.append(el('p', 'mb-1 text-sm font-bold', `${i ? 'B' : 'A'}．${m.name}`));
-        const bar = el('div', 'flex h-4 overflow-hidden rounded-full bg-paper');
-        for (const c of [...d.categories, { code: '', name: '尚未分類', icon: '', color: 'var(--color-line)' }]) {
-          const n = m.mix[c.code] ?? 0;
-          if (!n) continue;
-          const pct = (n / m.units) * 100;
+        row.append(el('p', `mb-1 text-sm ${i === ms.length ? 'text-muted' : 'font-bold'}`, b.label));
+        const bar = el('div', `flex h-4 overflow-hidden rounded-full bg-paper ${i === ms.length ? 'opacity-60' : ''}`);
+        for (const c of cats) {
+          const p = b.share(c.code);
+          if (!p) continue;
           const s = el('span');
-          s.style.width = `${pct}%`;
+          s.style.width = `${p}%`;
           s.style.background = c.color;
-          s.title = `${c.name} ${pct < 1 ? '<1' : Math.round(pct)}%`;
+          s.title = `${c.name} ${fmt(p)}%`;
           bar.append(s);
         }
         row.append(bar);
         return row;
       }),
     );
-    // 圖例：列出兩邊比例差最多的前幾類
-    const legend = $('legend');
-    legend.replaceChildren(
-      ...d.categories
-        .filter((c) => A.mix[c.code] || B.mix[c.code])
-        .map((c) => {
-          const pa = Math.round(((A.mix[c.code] ?? 0) / A.units) * 100);
-          const pb = Math.round(((B.mix[c.code] ?? 0) / B.units) * 100);
-          const li = el('li', 'flex items-center gap-1.5');
-          const dot = el('span', 'inline-block h-2.5 w-2.5 rounded-sm');
-          dot.style.background = c.color;
-          li.append(dot, el('span', '', `${c.icon} ${c.name} A ${pa}%／B ${pb}%`));
-          return li;
-        }),
-    );
 
-    // 分頁籤
+    // 業種組成表：各商場占比與平均，差 5 個百分點以上標色
+    const used = cats.filter((c) => ms.some((m) => m.mix[c.code]) || (avg.mix[c.code] ?? 0) > 0.005);
+    const table = $('mix-table');
+    const head = el('tr', 'text-left text-xs text-muted');
+    head.append(el('th', 'py-1', '業種'), ...ms.map((m) => el('th', 'px-2 text-right', letter(m))), el('th', 'px-2 text-right', '平均'));
+    const body = used.map((c) => {
+      const tr = el('tr', 'border-t border-line');
+      const name = el('td', 'py-1.5');
+      const dot = el('span', 'mr-1.5 inline-block h-2.5 w-2.5 rounded-sm');
+      dot.style.background = c.color;
+      name.append(dot, document.createTextNode(`${c.icon} ${c.name}`));
+      const a = (avg.mix[c.code] ?? 0) * 100;
+      tr.append(
+        name,
+        ...ms.map((m) => {
+          const p = pct(m.mix[c.code] ?? 0, m.units);
+          return el('td', `px-2 text-right ${p - a >= 5 ? 'font-bold text-leaf' : a - p >= 5 ? 'font-bold text-brand' : ''}`, `${fmt(p)}%`);
+        }),
+        el('td', 'px-2 text-right text-muted', `${fmt(a)}%`),
+      );
+      return tr;
+    });
+    table.replaceChildren(el('thead'), el('tbody'));
+    table.firstChild!.appendChild(head);
+    body.forEach((tr) => table.lastChild!.appendChild(tr));
+
+    $('csv-mix').onclick = () =>
+      downloadCsv(
+        `商場比較_業種組成_${ms.map((m) => m.name).join('_')}`,
+        ['業種', ...ms.map((m) => `${letter(m)} ${m.name}（%）`), `${avgType}平均（%）`],
+        used.map((c) => [c.name, ...ms.map((m) => Math.round(pct(m.mix[c.code] ?? 0, m.units) * 10) / 10), Math.round((avg.mix[c.code] ?? 0) * 1000) / 10]),
+        d.asOf,
+      );
+    $('csv-brands').onclick = () =>
+      downloadCsv(
+        `商場比較_品牌對照_${ms.map((m) => m.name).join('_')}`,
+        ['品牌', '業種大類', ...ms.map((m) => `${letter(m)} ${m.name}`)],
+        union
+          .map((i) => [d.brands[i][1], d.categories.find((c) => c.code === d.brands[i][2])?.name ?? '尚未分類', ...sets.map((s) => (s.has(i) ? '有' : ''))])
+          .sort((x, y) => String(x[0]).localeCompare(String(y[0]), 'zh-Hant')),
+        d.asOf,
+      );
+
+    // 分頁籤：全部都有／只有 X 有
+    if (!(tab in groups)) tab = 'all';
     const tabs = $('tabs');
-    const tabDefs = [
-      ['both', `兩邊都有 ${groups.both.length}`],
-      ['a', `只有 A 有 ${groups.a.length}`],
-      ['b', `只有 B 有 ${groups.b.length}`],
-    ] as const;
+    const tabDefs: [string, string][] = [
+      ['all', `${ms.length === 2 ? '兩邊' : '全部'}都有 ${groups.all.length}`],
+      ...ms.map((m): [string, string] => [m.id, `只有 ${letter(m)} 有 ${groups[m.id].length}`]),
+    ];
     tabs.replaceChildren(
       ...tabDefs.map(([k, label]) => {
         const t = el('button', 'cmp-tab', label) as HTMLButtonElement;
         t.type = 'button';
         t.setAttribute('role', 'tab');
         t.setAttribute('aria-selected', String(k === tab));
-        t.onclick = () => {
-          tab = k;
-          cat = '';
-          render();
-        };
+        t.onclick = () => ((tab = k), (cat = ''), render());
         return t;
       }),
     );
 
     // 業種篩選＋品牌清單
     const list = groups[tab];
-    const cats = d.categories.filter((c) => list.some((i) => d.brands[i][2] === c.code));
-    const filter = $('cat-filter');
+    const listCats = d.categories.filter((c) => list.some((i) => d.brands[i][2] === c.code));
     const chip = (code: string, label: string) => {
-      const c = el(
-        'button',
-        `rounded-full border px-2.5 py-1 ${code === cat ? 'border-brand bg-brand text-white' : 'border-line bg-card hover:border-brand'}`,
-        label,
-      ) as HTMLButtonElement;
+      const c = el('button', `rounded-full border px-2.5 py-1 ${code === cat ? 'border-brand bg-brand text-white' : 'border-line bg-card hover:border-brand'}`, label) as HTMLButtonElement;
       c.type = 'button';
-      c.onclick = () => {
-        cat = code;
-        render();
-      };
+      c.onclick = () => ((cat = code), render());
       return c;
     };
-    filter.replaceChildren(chip('', '全部'), ...cats.map((c) => chip(c.code, `${c.icon} ${c.name}`)));
-
+    $('cat-filter').replaceChildren(chip('', '全部'), ...listCats.map((c) => chip(c.code, `${c.icon} ${c.name}`)));
     const shown = list.filter((i) => !cat || d.brands[i][2] === cat);
     const ul = $('list');
     ul.replaceChildren(
@@ -257,23 +281,20 @@ const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city ==
     $('result').hidden = false;
   }
 
-  selA.addEventListener('change', () => ((tab = 'both'), (cat = ''), render()));
-  selB.addEventListener('change', () => ((tab = 'both'), (cat = ''), render()));
-  $('swap').addEventListener('click', () => {
-    [selA.value, selB.value] = [selB.value, selA.value];
-    if (tab !== 'both') tab = tab === 'a' ? 'b' : 'a';
-    render();
-  });
+  for (const s of sels) s.addEventListener('change', () => ((tab = 'all'), (cat = ''), render()));
   render();
 </script>
 
 <style is:global>
   @reference "../styles/global.css";
-  /* 比較頁的分頁籤是用程式產生的，所以樣式要設成全域 */
+  /* 比較頁的分頁籤與按鈕是用程式產生的，所以樣式要設成全域 */
   .cmp-tab {
     @apply shrink-0 cursor-pointer rounded-full border border-line bg-card px-4 py-1.5 text-sm font-bold transition;
   }
   .cmp-tab[aria-selected='true'] {
     @apply border-brand bg-brand text-white;
+  }
+  .cmp-btn {
+    @apply cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold transition hover:border-brand hover:text-brand;
   }
 </style>

@@ -1,0 +1,166 @@
+---
+// 找品牌（進階篩選）：依業種、據點數、有店／沒有店的縣市、商場類型找候選品牌，結果可匯出。
+// 例：餐飲、全台 3～10 家店、台南還沒有店 → 招商可以接觸的候選品牌。
+// 網址參數記住篩選條件，可以分享。
+import Base from '../../layouts/Base.astro';
+import Share from '../../components/Share.astro';
+import { CITY_ORDER, MALL_TYPE, db } from '../../lib/data';
+
+const { categories, malls } = db();
+const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c && m.status !== 'closed'));
+---
+
+<Base title="找品牌" description="依業種、展店數、縣市與商場類型篩選品牌，找招商或展店的候選名單。">
+  <nav class="mt-8 text-sm text-muted"><a href="/brands/" class="hover:text-brand">品牌總覽</a></nav>
+  <h1 class="mb-2 mt-2 text-3xl font-black">找品牌</h1>
+  <p class="mb-3 text-muted">依業種、展店數和縣市篩選，找招商或展店的候選品牌。例如：餐飲、全台 3～10 家店、台南還沒有店。</p>
+  <Share title="找品牌" class="mb-5" />
+
+  <form id="f" class="mb-6 grid gap-4 rounded-3xl border border-line bg-card p-5 sm:grid-cols-2 lg:grid-cols-3">
+    <label class="block text-sm">
+      <span class="mb-1 block font-bold">業種</span>
+      <select name="cat" class="w-full rounded-2xl border border-line bg-paper px-3 py-2">
+        <option value="">全部業種</option>
+        {
+          categories.map((c) => (
+            <optgroup label={`${c.icon ?? ''} ${c.name}`}>
+              <option value={c.code}>全部{c.name}</option>
+              {c.children.map((ch) => <option value={ch.code}>{ch.name}</option>)}
+            </optgroup>
+          ))
+        }
+        <option value="none">尚未分類</option>
+      </select>
+    </label>
+    <div class="text-sm">
+      <span class="mb-1 block font-bold">全台據點數（商場數）</span>
+      <div class="flex items-center gap-2">
+        <input name="min" type="number" min="1" placeholder="最少" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
+        <span>～</span>
+        <input name="max" type="number" min="1" placeholder="最多" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
+      </div>
+    </div>
+    <label class="block text-sm">
+      <span class="mb-1 block font-bold">開在哪種商場</span>
+      <select name="type" class="w-full rounded-2xl border border-line bg-paper px-3 py-2">
+        <option value="">不限</option>
+        {Object.entries(MALL_TYPE).map(([k, v]) => <option value={k}>{v}</option>)}
+      </select>
+    </label>
+    <label class="block text-sm">
+      <span class="mb-1 block font-bold">在這個縣市「有」店</span>
+      <select name="has" class="w-full rounded-2xl border border-line bg-paper px-3 py-2">
+        <option value="">不限</option>
+        {cities.map((c) => <option value={c}>{c}</option>)}
+      </select>
+    </label>
+    <label class="block text-sm">
+      <span class="mb-1 block font-bold">在這個縣市「還沒有」店</span>
+      <select name="not" class="w-full rounded-2xl border border-line bg-paper px-3 py-2">
+        <option value="">不限</option>
+        {cities.map((c) => <option value={c}>{c}</option>)}
+      </select>
+    </label>
+    <label class="block text-sm">
+      <span class="mb-1 block font-bold">名稱包含</span>
+      <input name="q" type="search" placeholder="例如：咖啡、KIDS" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
+    </label>
+  </form>
+
+  <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+    <span id="count" class="font-bold">載入中…</span>
+    <label class="text-muted">
+      排序
+      <select id="sort" class="ml-1 rounded-full border border-line bg-card px-3 py-1">
+        <option value="n-desc">據點數多 → 少</option>
+        <option value="n-asc">據點數少 → 多</option>
+        <option value="name">名稱</option>
+      </select>
+    </label>
+    <button type="button" id="csv" class="ml-auto cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">⬇ 下載 Excel（CSV）</button>
+  </div>
+  <div class="overflow-x-auto rounded-3xl border border-line bg-card">
+    <table class="w-full text-sm">
+      <thead class="text-left text-xs text-muted">
+        <tr><th class="p-3">品牌</th><th class="p-3">業種</th><th class="p-3 text-right">據點</th><th class="p-3">有店的縣市</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p id="more" class="mt-2 text-xs text-muted"></p>
+  <script type="application/json" id="catnames" set:html={JSON.stringify(Object.fromEntries(categories.flatMap((c) => [[c.code, c.name], ...c.children.map((ch) => [ch.code, ch.name])])))} />
+  <script type="application/json" id="typekeys" set:html={JSON.stringify(Object.keys(MALL_TYPE))} />
+</Base>
+
+<script>
+  import { downloadCsv } from '../../lib/csv';
+  type Row = [string, string, string, number, number[], number[]];
+  type Data = { asOf: string; cities: string[]; types: string[]; brands: Row[] };
+  const $ = (id: string) => document.getElementById(id)!;
+  const catName = JSON.parse($('catnames').textContent!) as Record<string, string>;
+  const typeKeys = JSON.parse($('typekeys').textContent!) as string[];
+  const f = $('f') as HTMLFormElement;
+  const sortSel = $('sort') as HTMLSelectElement;
+  const params = new URLSearchParams(location.search);
+  for (const [k, v] of params) {
+    const input = f.elements.namedItem(k) as HTMLInputElement | null;
+    if (input) input.value = v;
+  }
+  if (params.get('sort')) sortSel.value = params.get('sort')!;
+
+  (async () => {
+    const d: Data = await (await fetch('/brand-finder.json')).json();
+    let result: Row[] = [];
+    const LIMIT = 300;
+    const render = () => {
+      const v = Object.fromEntries(new FormData(f)) as Record<string, string>;
+      const min = Number(v.min) || 0;
+      const max = Number(v.max) || Infinity;
+      const has = d.cities.indexOf(v.has);
+      const not = d.cities.indexOf(v.not);
+      const type = typeKeys.indexOf(v.type);
+      const q = v.q.trim().toLowerCase();
+      result = d.brands.filter(
+        ([, name, cat, n, cities, types]) =>
+          (!v.cat || (v.cat === 'none' ? !cat : cat === v.cat || cat.startsWith(v.cat + '.'))) &&
+          n >= min &&
+          n <= max &&
+          (has < 0 || cities.includes(has)) &&
+          (not < 0 || !cities.includes(not)) &&
+          (type < 0 || types.includes(type)) &&
+          (!q || name.toLowerCase().includes(q)),
+      );
+      const s = sortSel.value;
+      result.sort((a, b) => (s === 'name' ? a[1].localeCompare(b[1], 'zh-Hant') : s === 'n-asc' ? a[3] - b[3] : b[3] - a[3]) || a[1].localeCompare(b[1], 'zh-Hant'));
+      $('count').textContent = `符合 ${result.length.toLocaleString()} 個品牌`;
+      const tbody = $('rows');
+      tbody.replaceChildren(
+        ...result.slice(0, LIMIT).map(([id, name, cat, n, cities]) => {
+          const tr = document.createElement('tr');
+          tr.className = 'border-t border-line';
+          const a = Object.assign(document.createElement('a'), { href: `/brands/${id}/`, textContent: name, className: 'font-bold hover:text-brand' });
+          const td = (text: string, cls = '') => Object.assign(document.createElement('td'), { textContent: text, className: `p-3 ${cls}` });
+          const first = td('');
+          first.append(a);
+          tr.append(first, td(cat ? catName[cat] ?? cat : '尚未分類', 'text-muted'), td(String(n), 'text-right'), td(cities.map((i) => d.cities[i]).join('、'), 'text-xs text-muted'));
+          return tr;
+        }),
+      );
+      $('more').textContent = result.length > LIMIT ? `只顯示前 ${LIMIT} 個，完整結果請下載 CSV。` : '';
+      const u = new URL(location.href);
+      u.search = new URLSearchParams(Object.entries({ ...v, sort: s === 'n-desc' ? '' : s }).filter(([, x]) => x)).toString();
+      history.replaceState(null, '', u);
+    };
+    f.addEventListener('input', render);
+    f.addEventListener('submit', (e) => e.preventDefault());
+    sortSel.addEventListener('change', render);
+    $('csv').onclick = () =>
+      downloadCsv(
+        '找品牌_篩選結果',
+        ['品牌', '業種', '全台據點數', '有店的縣市', '開在哪種商場'],
+        result.map(([, name, cat, n, cities, types]) => [name, cat ? catName[cat] ?? cat : '尚未分類', n, cities.map((i) => d.cities[i]).join('、'), types.map((i) => d.types[i]).join('、')]),
+        d.asOf,
+      );
+    render();
+  })();
+</script>

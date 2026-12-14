@@ -1,11 +1,11 @@
 // 商場比較頁用的資料（建置時產生靜態 JSON，瀏覽器端讀取後比對）。
 // 為了檔案小：品牌只存一次（名稱、大類），各商場只存品牌的索引。
 import type { APIRoute } from 'astro';
-import { CATEGORY_COLOR, categoryMix, db, floorCount, MALL_TYPE } from '../lib/data';
+import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, lastChecked, MALL_TYPE } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const { malls, brands, brandById, categories } = db();
-  const open = malls.filter((m) => m.status === 'open' && m.buildings.some((b) => b.floors.some((f) => f.units.some((u) => !u.closed_on))));
+  const open = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'listed');
   const used = new Set<string>();
   const mallBrands = new Map<string, string[]>();
   for (const m of open) {
@@ -17,8 +17,22 @@ export const GET: APIRoute = () => {
   const brandList = brands.filter((b) => used.has(b.id)).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant', { sensitivity: 'base' }));
   const index = new Map(brandList.map((b, i) => [b.id, i]));
 
+  // 同類型平均：每個商場先算各大類占比，再對同類型的商場取平均（大商場不會蓋過小商場）
+  const typeAvg: Record<string, { n: number; mix: Record<string, number> }> = {};
+  for (const m of open) {
+    const mix = categoryMix(m);
+    if (!mix.total) continue;
+    const t = (typeAvg[MALL_TYPE[m.type]] ??= { n: 0, mix: {} });
+    t.n++;
+    for (const r of mix.rows) t.mix[r.code] = (t.mix[r.code] ?? 0) + r.n / mix.total;
+    t.mix[''] = (t.mix[''] ?? 0) + mix.other / mix.total;
+  }
+  for (const t of Object.values(typeAvg)) for (const k of Object.keys(t.mix)) t.mix[k] = t.mix[k] / t.n;
+
   return new Response(
     JSON.stringify({
+      asOf: lastChecked(),
+      typeAvg,
       categories: categories.map((c) => ({ code: c.code, name: c.name, icon: c.icon, color: CATEGORY_COLOR[c.code] ?? '#999' })),
       // [id, 名稱, 大類]
       brands: brandList.map((b) => [b.id, b.name, brandById.get(b.id)?.category?.split('.')[0] ?? '']),
@@ -30,6 +44,7 @@ export const GET: APIRoute = () => {
           city: m.city,
           district: m.district,
           type: MALL_TYPE[m.type],
+          geo: m.geo,
           units: mix.total,
           floors: floorCount(m),
           mix: Object.fromEntries([...mix.rows.map((r) => [r.code, r.n]), ['', mix.other]]),

@@ -6,7 +6,7 @@ export const GET: APIRoute = ({ site }) => {
   const { malls, brands, locationsByBrand, categories, conglomerates, companies } = db();
   const today = lastChecked();
   const pages: { path: string; lastmod?: string }[] = [
-    ...['/', '/malls/', '/brands/', '/categories/', '/map/', '/updates/', '/groups/', '/compare/', '/about/'].map((path) => ({ path, lastmod: today })),
+    ...['/', '/malls/', '/brands/', '/categories/', '/map/', '/updates/', '/groups/', '/compare/', '/about/', '/area/', '/brands/find/'].map((path) => ({ path, lastmod: today })),
     ...malls.map((m) => ({ path: `/malls/${m.id}/`, lastmod: m.meta.last_checked })),
     // 沒有營業中櫃位的品牌頁仍存在，但不推給搜尋引擎
     ...brands.filter((b) => locationsByBrand.has(b.id)).map((b) => ({ path: `/brands/${b.id}/` })),

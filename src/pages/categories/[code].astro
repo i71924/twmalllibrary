@@ -3,6 +3,7 @@
 // 列出這個業種的品牌（依據點數排序），以及這個業種櫃位最多的商場。
 import Base from '../../layouts/Base.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
+import ExportBar from '../../components/ExportBar.astro';
 import { db } from '../../lib/data';
 import type { CategoryNode, Mall } from '../../lib/schema';
 
@@ -106,7 +107,10 @@ const subs = parent.children.map((ch) => ({
   )}
 
   <section>
-    <h2 class="mb-3 text-xl font-black">{title}品牌</h2>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xl font-black">{title}品牌</h2>
+      <ExportBar filename={`${title}_品牌清單`} header={['品牌', '業種', '商場數']} rows={rows.map((r) => [r.b.name, r.sub ?? '', r.malls])} />
+    </div>
     <input
       id="q"
       type="search"

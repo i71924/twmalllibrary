@@ -4,6 +4,7 @@ import MallArt from '../../components/MallArt.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
 import Share from '../../components/Share.astro';
+import ExportBar from '../../components/ExportBar.astro';
 import { COVERAGE_DEFAULT_NOTE, MALL_STATUS, MALL_TYPE, categoryMix, coverageOf, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 
@@ -21,6 +22,13 @@ const floors = mall.buildings.flatMap((b) =>
   b.floors.filter((f) => f.units.some(visible)).map((f) => ({ ...f, building: b, key: `${b.id}-${f.id}` })),
 );
 const cov = coverageOf(mall);
+// 匯出：館棟、樓層、櫃位、品牌、業種、首次出現、最後確認
+const exportRows = floors.flatMap((f) =>
+  f.units.filter(visible).map((u) => {
+    const b = brandById.get(u.brands[0]);
+    return [f.building.name, f.label, u.name_raw, b?.name ?? '', b?.category ? categoryName.get(b.category)?.name ?? '' : '尚未分類', u.first_seen, u.last_seen];
+  }),
+);
 const multiBuilding = mall.buildings.length > 1;
 const hours = mall.hours?.replace(/\n{2,}/g, '\n');
 const mix = categoryMix(mall);
@@ -81,6 +89,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {mall.website && <a href={mall.website} target="_blank" rel="noopener" class="text-brand">官方網站 ↗</a>}
           {units.length > 0 && mall.status !== 'closed' && <a href={`/compare/?a=${mall.id}`} class="text-brand">和其他商場比較 →</a>}
+          {mall.geo && mall.status !== 'closed' && <a href={`/area/?mall=${mall.id}&r=3`} class="text-brand">看周邊商圈 →</a>}
           {mall.geo && (
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${mall.geo.join(',')}`} target="_blank" rel="noopener" class="text-brand">
               Google 地圖導航 ↗
@@ -151,7 +160,12 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
     }
 
     <section>
-      <h2 class="mb-3 text-xl font-black">樓層導覽</h2>
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xl font-black">樓層導覽</h2>
+        {exportRows.length > 0 && (
+          <ExportBar filename={`${mall.name}_櫃位清單`} header={['館棟', '樓層', '櫃位名稱', '品牌', '業種', '首次收錄', '最後確認']} rows={exportRows} />
+        )}
+      </div>
       {
         floors.length === 0 && (
           <p class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
@@ -176,7 +190,7 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
       </div>
       {
         floors.map((f, i) => (
-          <div data-panel={f.key} hidden={i !== 0} class="floor-panel">
+          <div data-panel={f.key} hidden={i !== 0} class="floor-panel" data-print-title={`${multiBuilding ? `${f.building.name} ` : ''}${f.label}`}>
             {f.theme && <p class="mb-3 font-bold text-muted">{f.theme}</p>}
             <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {f.units

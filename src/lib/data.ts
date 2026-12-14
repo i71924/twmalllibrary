@@ -206,6 +206,27 @@ export const fmtDate = (d: string) => {
 export type UnitRow = { mall: Mall; floor: string; name: string; brandId: string; date: string };
 export type FloorClosure = { mall: Mall; floor: string; date: string; rows: UnitRow[] };
 
+/** 每個商場「首次收錄」的日期集合（規則見上方說明），建置時算一次 */
+let bulkCache: Map<string, Set<string>> | null = null;
+export function initialDates(mall: Mall) {
+  if (!bulkCache) {
+    bulkCache = new Map();
+    for (const m of db().malls) {
+      const all = m.buildings.flatMap((b) => b.floors.flatMap((f) => f.units));
+      const baseline = all.reduce((x, u) => (u.first_seen < x ? u.first_seen : x), '9999');
+      const newByDate = new Map<string, number>();
+      for (const u of all) newByDate.set(u.first_seen, (newByDate.get(u.first_seen) ?? 0) + 1);
+      const set = new Set<string>();
+      for (const [date, n] of newByDate) {
+        const before = all.filter((u) => u.first_seen < date && (!u.closed_on || u.closed_on >= date)).length;
+        if (date === baseline || (m.listed_on && date <= m.listed_on) || (n >= 20 && n >= before * 0.3)) set.add(date);
+      }
+      bulkCache.set(m.id, set);
+    }
+  }
+  return bulkCache.get(mall.id) ?? new Set<string>();
+}
+
 export function unitEvents(sinceDays = 90) {
   const cutoff = new Date(Date.now() - sinceDays * 864e5).toISOString().slice(0, 10);
   const added: UnitRow[] = [];
@@ -216,23 +237,15 @@ export function unitEvents(sinceDays = 90) {
     const all = mall.buildings.flatMap((b) =>
       b.floors.flatMap((f) => f.units.map((u) => ({ u, floor: mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label, fkey: `${b.id}|${f.id}` }))),
     );
-    const baseline = all.reduce((m, { u }) => (u.first_seen < m ? u.first_seen : m), '9999');
+    const bulk = initialDates(mall);
     const newByDate = new Map<string, number>();
     for (const { u } of all) newByDate.set(u.first_seen, (newByDate.get(u.first_seen) ?? 0) + 1);
-    const isBulk = (date: string) => {
-      if (date === baseline || (mall.listed_on && date <= mall.listed_on)) return true;
-      const n = newByDate.get(date) ?? 0;
-      const before = all.filter(({ u }) => u.first_seen < date && (!u.closed_on || u.closed_on >= date)).length;
-      return n >= 20 && n >= before * 0.3;
-    };
-    const bulkDates = new Map<string, boolean>();
-    for (const d of newByDate.keys()) bulkDates.set(d, isBulk(d));
-    for (const [d, n] of newByDate) if (bulkDates.get(d) && d >= cutoff) initial.push({ mall, date: d, n });
+    for (const [d, n] of newByDate) if (bulk.has(d) && d >= cutoff) initial.push({ mall, date: d, n });
 
     const closedByFloor = new Map<string, UnitRow[]>();
     for (const { u, floor, fkey } of all) {
       const row = { mall, floor, name: u.name_raw, brandId: u.brands[0], date: u.first_seen };
-      if (u.first_seen >= cutoff && !bulkDates.get(u.first_seen)) added.push(row);
+      if (u.first_seen >= cutoff && !bulk.has(u.first_seen)) added.push(row);
       if (u.closed_on && u.closed_on >= cutoff && !(mall.status === 'closed' && u.closed_on === mall.closed_on)) {
         const k = `${fkey}|${u.closed_on}`;
         closedByFloor.set(k, [...(closedByFloor.get(k) ?? []), { ...row, date: u.closed_on }]);
@@ -247,4 +260,35 @@ export function unitEvents(sinceDays = 90) {
   }
   const byDate = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
   return { added: added.sort(byDate), closed: closed.sort(byDate), floorClosures: floorClosures.sort(byDate), initial: initial.sort(byDate) };
+}
+
+/**
+ * 品牌展店紀錄：這個品牌所有櫃位（含已撤櫃）的進駐／撤櫃事件。
+ * 首次收錄的櫃位不算「新進駐」（只知道收錄當時已經在）。本站從 2026-10 開始收錄，更早的開店時間查不到。
+ */
+export function brandHistory(brandId: string) {
+  const events: { kind: 'open' | 'close'; date: string; mall: Mall; floor: string; name: string }[] = [];
+  let firstListed = '9999';
+  for (const mall of db().malls) {
+    const bulk = initialDates(mall);
+    for (const b of mall.buildings)
+      for (const f of b.floors)
+        for (const u of f.units) {
+          if (!u.brands.includes(brandId)) continue;
+          const floor = mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label;
+          if (u.first_seen < firstListed) firstListed = u.first_seen;
+          if (!bulk.has(u.first_seen)) events.push({ kind: 'open', date: u.first_seen, mall, floor, name: u.name_raw });
+          if (u.closed_on && !(mall.status === 'closed' && u.closed_on === mall.closed_on))
+            events.push({ kind: 'close', date: u.closed_on, mall, floor, name: u.name_raw });
+        }
+  }
+  events.sort((a, b) => b.date.localeCompare(a.date));
+  const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const recent = events.filter((e) => e.date >= cutoff);
+  return {
+    events,
+    firstListed: firstListed === '9999' ? null : firstListed,
+    opened90: recent.filter((e) => e.kind === 'open').length,
+    closed90: recent.filter((e) => e.kind === 'close').length,
+  };
 }

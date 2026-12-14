@@ -1,0 +1,48 @@
+---
+// 「下載 Excel（CSV）」＋「列印／存成 PDF」按鈕。資料在建置時就放進頁面（JSON），點了才產生檔案。
+// 不給 rows 時只顯示列印按鈕（例如資料要在前端算的頁面，自己呼叫 lib/csv.ts）。
+import { lastChecked } from '../lib/data';
+interface Props {
+  filename: string;
+  header?: string[];
+  rows?: (string | number | null)[][];
+  label?: string;
+  class?: string;
+}
+const { filename, header = [], rows, label = '下載 Excel（CSV）', class: cls = '' } = Astro.props;
+const payload = rows ? JSON.stringify({ filename, header, rows, asOf: lastChecked() }) : '';
+---
+
+<div class:list={['export-bar flex flex-wrap items-center gap-1.5 print:hidden', cls]}>
+  {
+    rows && (
+      <>
+        <script type="application/json" class="export-data" set:html={payload} />
+        <button type="button" class="export-btn" data-export>⬇ {label}</button>
+      </>
+    )
+  }
+  <button type="button" class="export-btn" data-print>🖨 列印／存成 PDF</button>
+</div>
+
+<style>
+  @reference "../styles/global.css";
+  .export-btn {
+    @apply cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold transition hover:border-brand hover:text-brand;
+  }
+</style>
+
+<script>
+  import { downloadCsv } from '../lib/csv';
+  for (const bar of document.querySelectorAll<HTMLElement>('.export-bar')) {
+    const btn = bar.querySelector<HTMLButtonElement>('[data-export]');
+    const data = bar.querySelector('.export-data');
+    if (btn && data) {
+      btn.onclick = () => {
+        const d = JSON.parse(data.textContent!);
+        downloadCsv(d.filename, d.header, d.rows, d.asOf);
+      };
+    }
+    bar.querySelector<HTMLButtonElement>('[data-print]')!.onclick = () => window.print();
+  }
+</script>
