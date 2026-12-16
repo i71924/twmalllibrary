@@ -1,0 +1,60 @@
+---
+// 異動頁的一筆事件（P0-2）：類型標籤、品牌、商場樓層、原位置／原名、事件日與檢查日、待確認原因。
+import BrandAvatar from './BrandAvatar.astro';
+import { db } from '../lib/data';
+import { EVENT_ICON, EVENT_LABEL, type UnitEvent } from '../lib/events';
+
+const { e } = Astro.props as { e: UnitEvent };
+const { brandById } = db();
+const brand = brandById.get(e.brandId);
+const TONE: Record<string, string> = {
+  new: 'bg-leaf/15 text-leaf',
+  closed: 'bg-paper text-muted',
+  move: 'bg-brand-soft text-brand',
+  rename: 'bg-brand-soft text-brand',
+  popup: 'bg-[#fff4d6] text-[#9a6a00]',
+  floor: 'bg-paper text-ink',
+  backfill: 'bg-paper text-muted',
+  delisted: 'bg-paper text-muted',
+};
+const label = e.type === 'floor' ? (e.dir === 'out' ? '整層撤櫃' : '整層進駐') : e.type === 'rename' && e.pending ? '改名候選' : EVENT_LABEL[e.type];
+const when =
+  e.type === 'closed'
+    ? `最後看到 ${e.lastSeen}・確認撤櫃 ${e.date}`
+    : e.type === 'popup'
+      ? e.endedOn
+        ? `${e.note ? '' : `發現 ${e.date}・`}下架 ${e.endedOn}`
+        : `發現 ${e.date}・進行中`
+      : e.type === 'delisted' || (e.type === 'floor' && e.dir === 'out')
+        ? `確認 ${e.date}`
+        : `發現 ${e.date}`;
+const href = e.rows ? undefined : `/brands/${e.brandId}/`;
+const Tag = href ? 'a' : 'div';
+---
+
+<li data-type={e.type}>
+  <Tag href={href} class="flex h-full items-start gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-brand">
+    {!e.rows && brand && <BrandAvatar name={brand.name} />}
+    <span class="min-w-0 flex-1">
+      <span class={`mb-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold ${TONE[e.type]}`}>{EVENT_ICON[e.type]} {label}</span>
+      <b class="block text-sm">{e.name}</b>
+      {e.type === 'delisted' ? (
+        <span class="block text-xs text-muted">{e.rows!.length} 個櫃位：{e.rows!.map((r) => r.mall.short_name ?? r.mall.name).join('、')}</span>
+      ) : (
+        <span class="block text-xs text-muted">
+          {e.mall.name}{e.type !== 'floor' && `・${e.floor}`}
+          {e.from && (e.type === 'move' ? `（從 ${e.from.floor} 移來）` : `（原名「${e.from.name}」）`)}
+        </span>
+      )}
+      {e.type === 'floor' && (
+        <details class="mt-1 text-xs text-muted">
+          <summary class="cursor-pointer">{e.rows!.length} 個櫃位</summary>
+          {e.rows!.map((r) => r.name).join('、')}
+        </details>
+      )}
+      <span class="mt-1 block text-xs text-muted">{when}</span>
+      {e.flags.map((f) => <span class="mr-1 mt-1 inline-block rounded bg-paper px-1.5 text-xs text-brand">{f}</span>)}
+      {e.note && <span class="mt-1 block text-xs text-muted">{e.note}</span>}
+    </span>
+  </Tag>
+</li>

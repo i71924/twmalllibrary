@@ -1,0 +1,26 @@
+---
+// 更正紀錄（P0-2）：全站數字因定義或資料修正而改變時公告修正前後與原因（data/corrections.yaml）。
+import fs from 'node:fs';
+import path from 'node:path';
+import YAML from 'yaml';
+import Base from '../layouts/Base.astro';
+
+type Row = { date: string; item: string; before: string; after: string; reason: string };
+const rows = (YAML.parse(fs.readFileSync(path.resolve(process.cwd(), 'data/corrections.yaml'), 'utf8')) ?? []) as Row[];
+---
+
+<Base title="更正紀錄" description="台灣商場一站查的數字更正紀錄：修正前後的數字與原因。">
+  <h1 class="mb-2 mt-8 text-3xl font-black">更正紀錄</h1>
+  <p class="mb-6 text-muted">網站上的數字因為定義調整或資料修正而改變時，記在這裡，新的在最上面。品牌合併的逐筆紀錄在<a href="/brands/changes/" class="text-brand underline">品牌歸戶紀錄</a>；發現錯誤請<a href="/report/" class="text-brand underline">回報</a>。</p>
+  <ol class="space-y-3">
+    {rows.map((r) => (
+      <li class="rounded-3xl border border-line bg-card p-5">
+        <p class="text-xs text-muted">{String(r.date)}</p>
+        <h2 class="mb-2 text-lg font-black">{r.item}</h2>
+        <p class="text-sm"><span class="text-muted">修正前：</span>{r.before}</p>
+        <p class="text-sm"><span class="text-muted">修正後：</span><b>{r.after}</b></p>
+        <p class="mt-2 text-sm text-muted">{r.reason}</p>
+      </li>
+    ))}
+  </ol>
+</Base>

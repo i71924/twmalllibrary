@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   比較: 'compare/index.html',
   品牌總覽: 'brands/index.html',
   業種分類: 'categories/index.html',
+  近期異動: 'updates/index.html',
 };
 // 業種分類詳情頁也要核對（品牌數要和分類總覽一致）
 const catDir = path.join(DIST, 'categories');
@@ -39,7 +40,9 @@ const REQUIRED: Record<string, string[]> = {
   'coverage.complete.pct': ['首頁', '資料說明'],
   'coverage.partial.pct': ['首頁', '資料說明'],
   'coverage.pending.pct': ['首頁', '資料說明'],
-  'units.active': ['首頁', '集團', '資料說明'],
+  'units.active': ['首頁', '集團', '資料說明', '近期異動'],
+  'events.total': ['近期異動'],
+  'recon.ever': ['近期異動'],
   'brands.active': ['首頁', '資料說明', '品牌總覽', '業種分類'],
   'coverage.pct': ['首頁', '資料說明'],
   'map.total': ['地圖'],
@@ -119,6 +122,9 @@ rule(
   [...stats].filter(([k]) => k.startsWith('cat.brands:') && !k.slice(11).includes('.')).reduce((n, [, l]) => n + (l.find((x) => x.page === '業種分類')?.v ?? 0), 0),
   get('brands.classified'),
 );
+rule('近期異動：各類型事件加總＝全部事件', sum('events.', '近期異動') - (get('events.total') ?? 0) - (get('events.pending') ?? 0), get('events.total'));
+rule('近期異動：首次收錄＋之後新出現＝收錄過的櫃位', (get('recon.initial') ?? 0) + (get('recon.later') ?? 0), get('recon.ever'));
+rule('近期異動：收錄過－已撤櫃＝營業中櫃位', (get('recon.ever') ?? 0) - (get('recon.closed') ?? 0), get('units.active'));
 rule('地圖：各類型加總＝地圖商場數', sum('map.type:'), get('map.total'));
 rule('地圖：地圖商場＋沒有座標＝營業中商場', (get('map.total') ?? 0) + (get('map.nogeo') ?? 0), get('malls.active'));
 rule('資料說明：各類型營業中加總＝營業中商場', sum('type.active:'), get('malls.active'));

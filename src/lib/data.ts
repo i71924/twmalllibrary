@@ -4,6 +4,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { Agent, Brand, CategoryNode, Company, Conglomerate, Group, Mall, type Unit } from './schema';
 import { pct1 } from './format';
+import { allEvents } from './events';
 
 const DATA = path.resolve(process.cwd(), 'data');
 
@@ -355,17 +356,12 @@ export const fmtDate = (d: string) => {
 };
 
 /**
- * 櫃位異動事件分類（/updates/ 用）。原則：只有「真的新進駐、真的撤櫃」算異動，
- * 本站第一次收錄（新商場建檔、擷取程式新增館棟或樓層）是「首次收錄」，不能灌進新進。
- * - 首次收錄：商場最早的 first_seen 當天、收錄日（listed_on）當天以前，或同一天一次出現
- *   ≥ 20 個且 ≥ 當時櫃位 30% 的新櫃位（擷取範圍擴大，不是一次開這麼多店）。
- * - 整層撤櫃：同一樓層同一天撤櫃 ≥ 10 櫃且占該樓層一半以上（多半是改裝），合併成一筆。
- * - 商場歇業當天的撤櫃不列（商場異動已有一筆「歇業」）。
+ * 「首次收錄」：本站第一次收錄（新商場建檔、擷取程式新增館棟或樓層）時已經在的櫃位，不算新進。
+ * 商場最早的 first_seen 當天、收錄日（listed_on）當天以前，或同一天一次出現 ≥ 20 個且 ≥ 當時櫃位 30% 的新櫃位。
+ * 其他異動事件的分類在 lib/events.ts。
  */
-export type UnitRow = { mall: Mall; floor: string; name: string; brandId: string; date: string };
-export type FloorClosure = { mall: Mall; floor: string; date: string; rows: UnitRow[] };
 
-/** 每個商場「首次收錄」的日期集合（規則見上方說明），建置時算一次 */
+/** 每個商場「首次收錄」的日期集合，建置時算一次 */
 let bulkCache: Map<string, Set<string>> | null = null;
 export function initialDates(mall: Mall) {
   if (!bulkCache) {
@@ -386,40 +382,6 @@ export function initialDates(mall: Mall) {
   return bulkCache.get(mall.id) ?? new Set<string>();
 }
 
-export function unitEvents(sinceDays = 90) {
-  const cutoff = new Date(Date.now() - sinceDays * 864e5).toISOString().slice(0, 10);
-  const added: UnitRow[] = [];
-  const closed: UnitRow[] = [];
-  const floorClosures: FloorClosure[] = [];
-  const initial: { mall: Mall; date: string; n: number }[] = [];
-  for (const mall of db().malls) {
-    const all = mall.buildings.flatMap((b) =>
-      b.floors.flatMap((f) => f.units.map((u) => ({ u, floor: mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label, fkey: `${b.id}|${f.id}` }))),
-    );
-    const bulk = initialDates(mall);
-    const newByDate = new Map<string, number>();
-    for (const { u } of all) newByDate.set(u.first_seen, (newByDate.get(u.first_seen) ?? 0) + 1);
-    for (const [d, n] of newByDate) if (bulk.has(d) && d >= cutoff) initial.push({ mall, date: d, n });
-
-    const closedByFloor = new Map<string, UnitRow[]>();
-    for (const { u, floor, fkey } of all) {
-      const row = { mall, floor, name: u.name_raw, brandId: u.brands[0], date: u.first_seen };
-      if (u.first_seen >= cutoff && !bulk.has(u.first_seen)) added.push(row);
-      if (u.closed_on && u.closed_on >= cutoff && !(mall.status === 'closed' && u.closed_on === mall.closed_on)) {
-        const k = `${fkey}|${u.closed_on}`;
-        closedByFloor.set(k, [...(closedByFloor.get(k) ?? []), { ...row, date: u.closed_on }]);
-      }
-    }
-    for (const [k, rows] of closedByFloor) {
-      const [bid, fid, date] = k.split('|');
-      const floorSize = all.filter(({ u, fkey }) => fkey === `${bid}|${fid}` && u.first_seen < date && (!u.closed_on || u.closed_on >= date)).length;
-      if (rows.length >= 10 && rows.length >= floorSize * 0.5) floorClosures.push({ mall, floor: rows[0].floor, date, rows });
-      else closed.push(...rows);
-    }
-  }
-  const byDate = (a: { date: string }, b: { date: string }) => b.date.localeCompare(a.date);
-  return { added: added.sort(byDate), closed: closed.sort(byDate), floorClosures: floorClosures.sort(byDate), initial: initial.sort(byDate) };
-}
 
 /**
  * 品牌展店紀錄：這個品牌所有櫃位（含已撤櫃）的進駐／撤櫃事件。
@@ -436,23 +398,25 @@ export function brandChanges() {
   return { log: [...log].reverse(), legacy };
 }
 
-/** 品牌的展店紀錄；主品牌含子品牌的櫃位 */
+/**
+ * 品牌的展店紀錄；主品牌含子品牌的櫃位。事件分類和異動頁相同（lib/events.ts）：
+ * 移櫃、改名不算進駐或撤櫃，待確認的（補錄、官網下架）不列。
+ */
 export function brandHistory(brandId: string) {
   const ids = new Set([brandId, ...(db().childrenOf.get(brandId) ?? [])]);
-  const events: { kind: 'open' | 'close'; date: string; mall: Mall; floor: string; name: string }[] = [];
+  const events: { kind: 'open' | 'close' | 'move'; date: string; mall: Mall; floor: string; name: string }[] = [];
   let firstListed = '9999';
-  for (const mall of db().malls) {
-    const bulk = initialDates(mall);
+  for (const mall of db().malls)
     for (const b of mall.buildings)
-      for (const f of b.floors)
-        for (const u of f.units) {
-          if (!u.brands.some((id) => ids.has(id))) continue;
-          const floor = mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label;
-          if (u.first_seen < firstListed) firstListed = u.first_seen;
-          if (!bulk.has(u.first_seen)) events.push({ kind: 'open', date: u.first_seen, mall, floor, name: u.name_raw });
-          if (u.closed_on && !(mall.status === 'closed' && u.closed_on === mall.closed_on))
-            events.push({ kind: 'close', date: u.closed_on, mall, floor, name: u.name_raw });
-        }
+      for (const f of b.floors) for (const u of f.units) if (u.brands.some((id) => ids.has(id)) && u.first_seen < firstListed) firstListed = u.first_seen;
+  for (const e of allEvents()) {
+    if (e.pending) continue;
+    if (e.type === 'floor' && e.dir === 'out')
+      for (const r of e.rows ?? []) if (ids.has(r.brandId)) events.push({ kind: 'close', date: e.date, mall: r.mall, floor: r.floor, name: r.name });
+    if (!ids.has(e.brandId)) continue;
+    if (e.type === 'new') events.push({ kind: 'open', date: e.date, mall: e.mall, floor: e.floor, name: e.name });
+    if (e.type === 'closed') events.push({ kind: 'close', date: e.date, mall: e.mall, floor: e.floor, name: e.name });
+    if (e.type === 'move') events.push({ kind: 'move', date: e.date, mall: e.mall, floor: `${e.from!.floor} → ${e.floor}`, name: e.name });
   }
   events.sort((a, b) => b.date.localeCompare(a.date));
   const cutoff = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);

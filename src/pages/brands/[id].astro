@@ -124,7 +124,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
     <section class="mt-10 grid gap-4 lg:grid-cols-2">
       <div class="rounded-3xl border border-line bg-card p-5">
         <h2 class="mb-1 text-xl font-black">展店紀錄</h2>
-        <p class="mb-4 text-xs text-muted">本站從 {hist.firstListed ?? '2026-10'} 開始收錄這個品牌，更早的開店時間查不到。首次收錄時已經在的據點不算新進駐。</p>
+        <p class="mb-4 text-xs text-muted">本站從 {hist.firstListed ?? '2026-10'} 開始收錄這個品牌，更早的開店時間查不到。首次收錄時已經在的據點不算新進駐；館內移櫃不算撤櫃或進駐，官網整批調整的待確認變化不列。</p>
         <div class="mb-4 grid grid-cols-3 gap-2 text-center">
           <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{mallCount}</b><span class="text-xs text-muted">目前據點</span></div>
           <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black text-leaf">+{hist.opened90}</b><span class="text-xs text-muted">近 3 個月新進駐</span></div>
@@ -136,9 +136,9 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
           <ol class="space-y-2 border-l-2 border-line pl-4 text-sm">
             {hist.events.slice(0, 20).map((e) => (
               <li class="relative">
-                <span class:list={['absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full', e.kind === 'open' ? 'bg-leaf' : 'bg-brand']} />
+                <span class:list={['absolute -left-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full', e.kind === 'open' ? 'bg-leaf' : e.kind === 'move' ? 'bg-ink' : 'bg-brand']} />
                 <span class="text-xs text-muted">{e.date}</span>
-                <span class="ml-2 font-bold">{e.kind === 'open' ? '進駐' : '撤櫃'}</span>
+                <span class="ml-2 font-bold">{e.kind === 'open' ? '進駐' : e.kind === 'move' ? '館內移櫃' : '撤櫃'}</span>
                 <a href={`/malls/${e.mall.id}/`} class="ml-1 hover:text-brand">{e.mall.name}</a>
                 <span class="text-muted">・{e.floor}</span>
               </li>

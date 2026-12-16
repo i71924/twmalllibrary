@@ -1,0 +1,7 @@
+# 異動事件人工指定（src/lib/events.ts 讀取）：依櫃位 uid 指定事件類型，優先於自動判定。
+# type：new／closed／move／rename／popup／floor／backfill／delisted，或 ignore（不列為事件）
+# pending: true 表示待確認（不算進正式數字）。note 寫原因與查證日期。
+- uid: sogo-taipei-fuxing-0346
+  type: backfill
+  pending: true
+  note: 2026-12-13 檢查日才出現在官網，查不到開幕新聞（2026-12-17 查），可能是官網補上資料，待確認
