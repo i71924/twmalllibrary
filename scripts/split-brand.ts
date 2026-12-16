@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Brand } from '../src/lib/schema.ts';
 import { brandKey, slugify } from '../scrapers/lib/store.ts';
-import { DATA, loadBrands, loadMalls, recordRedirects, writeYaml } from './lib/brands.ts';
+import { DATA, loadBrands, loadMalls, logBrandChanges, recordRedirects, writeYaml } from './lib/brands.ts';
 
 const argv = process.argv.slice(2);
 const DRY = argv.includes('--dry');
@@ -39,6 +39,7 @@ if (!toId) {
 const from = u.brands.join('、');
 u.brands = [toId];
 if (!DRY) writeYaml(file, m);
+if (!DRY) logBrandChanges([{ action: 'split', from, to: toId, note: `櫃位 ${uid}（${u.name_raw}）` }]);
 
 // 原本的品牌如果已經沒有任何櫃位就刪掉，避免留下空品牌
 const stillUsed = (id: string) => malls.some(({ m: mm }) => mm.buildings.some((b) => b.floors.some((f) => f.units.some((x) => x.brands.includes(id)))));

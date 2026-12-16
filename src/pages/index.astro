@@ -3,13 +3,14 @@ import Base from '../layouts/Base.astro';
 import MallCard from '../components/MallCard.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
 import Search from '../components/Search.astro';
-import { CITY_ORDER, SCOPE, db, isActive, openUnits, siteStats } from '../lib/data';
+import { CITY_ORDER, SCOPE, db, isActive, masterRows, openUnits, siteStats } from '../lib/data';
 import { fmtPct } from '../lib/format';
 
-const { malls, brands, locationsByBrand, categories } = db();
+const { malls, categories } = db();
 const stats = siteStats();
-const topBrands = brands
-  .map((b) => ({ b, n: new Set(locationsByBrand.get(b.id)?.map((l) => l.mall.id)).size }))
+// 排行以主品牌計（NIKE KIDS 併入 NIKE），只算營業中商場
+const topBrands = masterRows()
+  .map((r) => ({ b: r.b, n: r.malls }))
   .filter((x) => x.n > 1)
   .sort((a, b) => b.n - a.n || a.b.name.localeCompare(b.b.name))
   .slice(0, 12);

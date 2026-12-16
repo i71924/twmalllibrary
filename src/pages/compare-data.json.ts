@@ -1,17 +1,18 @@
 // 商場比較頁用的資料（建置時產生靜態 JSON，瀏覽器端讀取後比對）。
 // 為了檔案小：品牌只存一次（名稱、大類），各商場只存品牌的索引。
 import type { APIRoute } from 'astro';
-import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, isActive, lastChecked, levelOf, MALL_TYPE } from '../lib/data';
+import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, isActive, lastChecked, levelOf, MALL_TYPE, masterCategory, masterOf } from '../lib/data';
 
 export const GET: APIRoute = () => {
-  const { malls, brands, brandById, categories } = db();
+  const { malls, brands, categories } = db();
   // 口徑同比較頁：營業中（含整修中）且已收錄櫃位
   const open = malls.filter((m) => isActive(m) && coverageOf(m) === 'listed');
   const used = new Set<string>();
   const mallBrands = new Map<string, string[]>();
   for (const m of open) {
     const ids = new Set<string>();
-    for (const b of m.buildings) for (const f of b.floors) for (const u of f.units) if (!u.closed_on) for (const id of u.brands) ids.add(id);
+    // 以主品牌比對重疊（A 館的 NIKE KIDS 和 B 館的 NIKE 算同一品牌）
+    for (const b of m.buildings) for (const f of b.floors) for (const u of f.units) if (!u.closed_on) for (const id of u.brands) ids.add(masterOf(id));
     mallBrands.set(m.id, [...ids]);
     ids.forEach((id) => used.add(id));
   }
@@ -36,7 +37,7 @@ export const GET: APIRoute = () => {
       typeAvg,
       categories: categories.map((c) => ({ code: c.code, name: c.name, icon: c.icon, color: CATEGORY_COLOR[c.code] ?? '#999' })),
       // [id, 名稱, 大類]
-      brands: brandList.map((b) => [b.id, b.name, brandById.get(b.id)?.category?.split('.')[0] ?? '']),
+      brands: brandList.map((b) => [b.id, b.name, masterCategory(b.id)?.split('.')[0] ?? '']),
       malls: open.map((m) => {
         const mix = categoryMix(m);
         return {

@@ -1,14 +1,14 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SCOPE, activeBrandIds, db } from '../../lib/data';
+import { SCOPE, db, masterRows } from '../../lib/data';
 import { pctText } from '../../lib/format';
 
-const { categories, brands } = db();
+const { categories } = db();
 // 口徑同首頁「品牌」：目前有營業中櫃位的品牌；數字是品牌數，不是櫃位數
-const ids = activeBrandIds();
-const active = brands.filter((b) => ids.has(b.id));
-const count = (code: string) => active.filter((b) => b.category === code || b.category?.startsWith(code + '.')).length;
-const classified = active.filter((b) => b.category).length;
+// 以主品牌計，業種用 masterCategory（主品牌自己的分類，沒有時取子品牌最多的分類）
+const active = masterRows();
+const count = (code: string) => active.filter((r) => r.category === code || r.category?.startsWith(code + '.')).length;
+const classified = active.filter((r) => r.category).length;
 ---
 
 <Base title="業種分類" description="依業種瀏覽品牌：餐飲、時尚、美妝、運動、親子、生活家居等。">

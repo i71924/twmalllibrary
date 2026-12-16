@@ -132,6 +132,9 @@ export const Brand = z.object({
   operation: z.enum(['direct', 'agency', 'franchise']).nullable().default(null),
   parent_company: z.string().nullable().default(null),
   website: z.string().url().nullable().default(null),
+  // 主品牌（P0-1）：子品牌／產品線（例如 CHANEL BEAUTY、NIKE KIDS）指向主品牌 id。
+  // 全站品牌數、排行、比較重疊率、招商清單都以主品牌計；只能一層（主品牌本身不能再有 parent）。
+  parent: z.string().nullable().default(null),
   review,
 });
 

@@ -1,0 +1,390 @@
+# 品牌變更紀錄（合併、掛主品牌、拆分）。由程式自動寫入，新的在最後。
+- date: 2026-12-16
+  action: merge
+  from: tai-yang-tang-太陽堂老店
+  to: 太陽堂
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: 楽玩多
+  to: waytofun
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: 丸亀製麺
+  to: 丸亀製麵
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: 明水然-楽
+  to: 明水然-樂
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: 鷄湯桑
+  to: 雞湯桑
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: buger-king-漢堡王
+  to: 漢堡王
+  by: brand-master
+- date: 2026-12-16
+  action: merge
+  from: louis-vuitton-lv
+  to: louis-vuitton
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: adidas-adidas-originals
+  to: adidas-愛迪達
+  note: 產品線字尾 ADIDAS ORIGINALS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: adidas-golf
+  to: adidas-愛迪達
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: adidas-kids
+  to: adidas-愛迪達
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: adidas-originals
+  to: adidas-愛迪達
+  note: 產品線字尾 ORIGINALS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: adidas-young-athletes
+  to: adidas-愛迪達
+  note: 產品線字尾 YOUNG ATHLETES
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: boss-golf
+  to: boss
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: calvin-klein-sport
+  to: calvin-klein
+  note: 產品線字尾 SPORT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: calvin-klein-underwear
+  to: calvin-klein
+  note: 產品線字尾 UNDERWEAR
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: chanel-beauty
+  to: chanel-香奈兒
+  note: CHANEL 彩妝香水線
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: chanel-jewelry-香奈兒高級珠寶
+  to: chanel-香奈兒
+  note: CHANEL 高級珠寶
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: chanel-shoes-香奈兒鞋履
+  to: chanel-香奈兒
+  note: CHANEL 鞋履
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: converse-kids
+  to: converse
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: crocodile-junior
+  to: crocodile
+  note: 產品線字尾 JUNIOR
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: descente-golf
+  to: descente
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: dior-beauty
+  to: dior
+  note: DIOR 彩妝香水線
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: dior-men
+  to: dior
+  note: DIOR 男裝
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: fila-kids
+  to: fila
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: fila-sport
+  to: fila
+  note: 產品線字尾 SPORT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: g2000-men
+  to: g2000
+  note: 產品線字尾 MEN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: g2000-women
+  to: g2000
+  note: 產品線字尾 WOMEN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: gaudi-homme
+  to: gaudi
+  note: 產品線字尾 HOMME
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: giordano-ladies
+  to: giordano-佐丹奴
+  note: 產品線字尾 LADIES
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: global-work-kids
+  to: global-work
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: gucci-beauty
+  to: gucci
+  note: 產品線字尾 BEAUTY
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: gunze-kids-郡是
+  to: gunze
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: hermes-beauty
+  to: hermès
+  note: 產品線字尾 BEAUTY
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: iloom怡倫家居-kids
+  to: iloom-怡倫家居
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: kangol-kids
+  to: kangol
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: kenzo-kids
+  to: kenzo
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: lanvin-sport
+  to: lanvin
+  note: 產品線字尾 SPORT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: le-coq-sportif-golf
+  to: le-coq-sportif
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: le-coq-sportif-sport
+  to: le-coq-sportif
+  note: 產品線字尾 SPORT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: michel-klein-homme
+  to: michel-klein
+  note: 產品線字尾 HOMME
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: nautica-kids
+  to: nautica
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: new-balance-kids
+  to: new-balance
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: nike-golf
+  to: nike
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: nike-kids
+  to: nike
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: nike-swim
+  to: nike
+  note: 產品線字尾 SWIM
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: playboy-golf
+  to: playboy-女裝
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: polo-ralph-lauren-kids
+  to: polo-ralph-lauren
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: polo-ralph-lauren-men-雷夫羅倫
+  to: polo-ralph-lauren
+  note: 產品線字尾 MEN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: polo-ralph-lauren-women
+  to: polo-ralph-lauren
+  note: 產品線字尾 WOMEN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: ppfm-homme
+  to: ppfm
+  note: 產品線字尾 HOMME
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: prada-beauty
+  to: prada
+  note: 產品線字尾 BEAUTY
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: prada-men
+  to: prada
+  note: 產品線字尾 MEN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: puma-kids
+  to: puma
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: puma-select
+  to: puma
+  note: 產品線字尾 SELECT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: ralph-lauren-children
+  to: ralph-lauren
+  note: 產品線字尾 CHILDREN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: roots-kids
+  to: roots
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: skechers-kids
+  to: skechers
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: summer-love-sports
+  to: summer-love-夏之戀
+  note: 產品線字尾 SPORTS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: the-lane-select
+  to: the-lane
+  note: 產品線字尾 SELECT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: the-north-face-kids
+  to: the-north-face
+  note: 產品線字尾 KIDS
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: tommy-hilfiger-children
+  to: tommy-hilfiger
+  note: 產品線字尾 CHILDREN
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: travel-fox-select
+  to: travel-fox
+  note: 產品線字尾 SELECT
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: triumph-ladies黛安芬-蕾黛絲
+  to: triumph-黛安芬
+  note: 產品線字尾 LADIES
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: wolsey-golf
+  to: wolsey
+  note: 產品線字尾 GOLF
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: 香奈兒台北101腕錶暨珠寶店
+  to: chanel-香奈兒
+  note: CHANEL 腕錶珠寶店
+  by: brand-master
+- date: 2026-12-16
+  action: parent
+  from: christian-dior迪奧香氛世家
+  to: dior
+  note: DIOR 香氛
+  by: brand-master

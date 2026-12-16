@@ -1,13 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SCOPE, activeBrandIds, db, initialOf } from '../../lib/data';
+import { SCOPE, initialOf, masterRows } from '../../lib/data';
 
-const { brands, locationsByBrand } = db();
-// 口徑同首頁「品牌」：有營業中櫃位的品牌
-const ids = activeBrandIds();
-const rows = brands
-  .filter((b) => ids.has(b.id))
-  .map((b) => ({ b, n: new Set(locationsByBrand.get(b.id)?.map((l) => l.mall.id)).size, g: initialOf(b.name) }))
+// 口徑同首頁「品牌」：有營業中櫃位的主品牌（子品牌列在主品牌底下，搜尋子品牌名稱也找得到主品牌）
+const rows = masterRows()
+  .map((r) => ({ b: r.b, n: r.malls, g: initialOf(r.b.name), kids: r.children, search: r.search }))
   .sort((a, b) => a.b.name.localeCompare(b.b.name, 'zh-Hant', { sensitivity: 'base' }));
 const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => rows.some((r) => r.g === g));
 ---
@@ -15,7 +12,7 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
 <Base title="品牌總覽" description="依字首瀏覽全台商場的品牌，查看每個品牌開在哪些商場。">
   <h1 class="mb-2 mt-8 text-3xl font-black">品牌總覽</h1>
   <p class="mb-4 text-muted">
-    共 <span data-stat="brands.active" title={SCOPE.brands}>{rows.length.toLocaleString()}</span> 個品牌（有營業中櫃位的）・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>
+    共 <span data-stat="brands.active" title={SCOPE.brands}>{rows.length.toLocaleString()}</span> 個品牌（有營業中櫃位的；子品牌如 NIKE KIDS 併入主品牌）・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>・<a href="/brands/changes/" class="text-brand">品牌歸戶紀錄</a>
   </p>
   <input
     id="q"
@@ -33,10 +30,10 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
         <ul class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
           {rows
             .filter((r) => r.g === g)
-            .map(({ b, n }) => (
-              <li data-name={[b.name, b.name_zh, ...b.aliases].filter(Boolean).join(' ').toLowerCase()}>
-                <a href={`/brands/${b.id}/`} class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card">
-                  <span class="truncate">{b.name}</span>
+            .map(({ b, n, kids, search }) => (
+              <li data-name={search}>
+                <a href={`/brands/${b.id}/`} class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card" title={kids.length ? `含子品牌：${kids.map((k) => k.name).join('、')}` : undefined}>
+                  <span class="truncate">{b.name}{kids.length > 0 && <span class="ml-1 text-xs text-muted">＋{kids.length} 子品牌</span>}</span>
                   <span class="shrink-0 text-muted">{n}</span>
                 </a>
               </li>

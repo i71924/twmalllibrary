@@ -10,13 +10,21 @@ export function getStaticPaths() {
   return db().brands.map((brand) => ({ params: { id: brand.id }, props: { brand } }));
 }
 const { brand } = Astro.props as { brand: Brand };
-const { locationsByBrand, categoryName, agents } = db();
-const locations = locationsByBrand.get(brand.id) ?? [];
+const { locationsByBrand, masterLocations, childrenOf, brandById, categoryName, agents } = db();
+// 主品牌頁含子品牌的櫃位（NIKE 頁也列出 NIKE KIDS）；子品牌頁只列自己的，並連回主品牌
+const parent = brand.parent ? brandById.get(brand.parent) : null;
+const kids = (childrenOf.get(brand.id) ?? []).map((id) => brandById.get(id)!);
+const locations = (parent ? locationsByBrand.get(brand.id) : masterLocations.get(brand.id)) ?? [];
+/** 櫃位如果是子品牌，樓層後面標子品牌名稱 */
+const kidName = (l: Location) => {
+  const k = kids.find((c) => l.unit.brands.includes(c.id) && !l.unit.brands.includes(brand.id));
+  return k ? `（${k.name}）` : '';
+};
 // 同一商場多個樓層（例如整層的影城）合併成一列
 const byMall = new Map<string, Location[]>();
 for (const l of locations) byMall.set(l.mall.id, [...(byMall.get(l.mall.id) ?? []), l]);
 const floorText = (ls: Location[]) => {
-  const labels = [...new Set(ls.map((l) => (l.mall.buildings.length > 1 ? `${l.building.name} ` : '') + l.floor.label))];
+  const labels = [...new Set(ls.map((l) => (l.mall.buildings.length > 1 ? `${l.building.name} ` : '') + l.floor.label + kidName(l)))];
   const nums = labels.map((x) => (/^\d+F$/.test(x) ? parseInt(x) : NaN));
   const consecutive = nums.every((n, i) => !isNaN(n) && (i === 0 || n === nums[i - 1] + 1));
   return labels.length > 2 && consecutive ? `${labels[0]}–${labels[labels.length - 1]}` : labels.join('、');
@@ -41,8 +49,18 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
     <section class="mt-8 flex flex-col gap-5 rounded-3xl border border-line bg-card p-6 sm:flex-row sm:items-center">
       <BrandAvatar name={brand.name} size="lg" />
       <div class="min-w-0 flex-1">
-        <h1 class="text-3xl font-black" data-pagefind-weight="10">{brand.name}</h1>
-        {brand.name_zh && <p class="text-muted">{brand.name_zh}</p>}
+        {/* 搜尋權重：主品牌高於子品牌，中文名與別名同樣加權（搜「優衣庫」「香奈兒」先到主品牌頁） */}
+        <h1 class="text-3xl font-black" data-pagefind-weight={parent ? '4' : '10'}>{brand.name}</h1>
+        {brand.name_zh && <p class="text-muted" data-pagefind-weight={parent ? '4' : '10'}>{brand.name_zh}</p>}
+        {!parent && brand.aliases.length > 0 && <p class="sr-only" data-pagefind-weight="8">{brand.aliases.join(' ')}</p>}
+        {parent && (
+          <p class="mt-1 text-sm">屬於 <a href={`/brands/${parent.id}/`} class="font-bold text-brand hover:underline">{parent.name}</a> 的子品牌／產品線；全站品牌數、排行併入主品牌計算。</p>
+        )}
+        {kids.length > 0 && (
+          <p class="mt-1 text-sm text-muted">
+            含子品牌：{kids.map((k, i) => <>{i > 0 && '、'}<a href={`/brands/${k.id}/`} class="text-brand hover:underline">{k.name}</a></>)}（下方據點已包含）
+          </p>
+        )}
         <div class="mt-3 flex flex-wrap gap-2 text-xs">
           {cat ? (
             <a href={`/categories/${brand.category}/`} class="rounded-full bg-brand-soft px-3 py-1 font-bold text-brand hover:underline">{cat.icon} {cat.name}</a>
@@ -64,7 +82,13 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
     </section>
 
     <section class="mt-8">
-      <h2 class="mb-4 text-xl font-black">在哪裡可以找到 {brand.name}？</h2>
+      <h2 class="mb-4 text-xl font-black" data-pagefind-weight={parent ? '0.5' : '6'}>在哪裡可以找到 {brand.name}？</h2>
+      {kids.length > 0 && (
+        <label class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm">
+          <input type="checkbox" id="only-main" class="accent-[var(--color-brand,#e8573f)]" />
+          只看主品牌（不含 {kids.map((k) => k.name).join('、')}）
+        </label>
+      )}
       {
         cities.map((city) => (
           <div class="mb-6">
@@ -72,14 +96,15 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
             <ul class="grid gap-2 sm:grid-cols-2">
               {byCity.get(city)!.map((ls) => {
                 const l = ls[0];
+                const kidOnly = ls.every((x) => kidName(x));
                 return (
-                <li>
+                <li data-kid-only={kidOnly ? '' : undefined}>
                   <a href={`/malls/${l.mall.id}/`} class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 transition hover:border-brand">
-                    <span>
+                    <span class="min-w-0">
                       <b class="block">{l.mall.name}</b>
                       <span class="text-xs text-muted">{l.mall.district}・{l.mall.address}</span>
                     </span>
-                    <span class="shrink-0 rounded-xl bg-brand-soft px-3 py-1 text-sm font-black text-brand">
+                    <span class="max-w-[45%] shrink-0 rounded-xl bg-brand-soft px-3 py-1 text-right text-sm font-black text-brand">
                       {floorText(ls)}
                     </span>
                   </a>
@@ -137,7 +162,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
     </section>
 
     {brand.category && (
-      <section class="mt-10 rounded-3xl border border-line bg-card p-5 no-print" id="opportunity" data-brand={brand.id} data-cat={brand.category} data-name={brand.name}>
+      <section class="mt-10 rounded-3xl border border-line bg-card p-5 no-print" id="opportunity" data-brand={parent?.id ?? brand.id} data-cat={brand.category} data-name={brand.name}>
         <h2 class="mb-1 text-xl font-black">招商開發清單</h2>
         <p class="mb-4 text-sm text-muted">
           有其他「{catLabel}」品牌、但還沒有 {brand.name} 的商場，依同業品牌數排序。可以用來找展店機會，或幫商場找補位品牌。
@@ -222,4 +247,12 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
       };
     };
   }
+</script>
+
+<script>
+  // 只看主品牌：隱藏只有子品牌櫃位的商場
+  const box = document.getElementById('only-main') as HTMLInputElement | null;
+  box?.addEventListener('change', () => {
+    document.querySelectorAll<HTMLElement>('[data-kid-only]').forEach((li) => (li.hidden = box.checked));
+  });
 </script>

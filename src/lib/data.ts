@@ -46,6 +46,15 @@ function build() {
   );
 
   const brandById = new Map(brands.map((b) => [b.id, b]));
+  for (const b of brands)
+    if (b.parent) {
+      const p = brandById.get(b.parent);
+      if (!p) throw new Error(`品牌 ${b.id} 的主品牌 ${b.parent} 不存在`);
+      if (p.parent) throw new Error(`品牌 ${b.id} 的主品牌 ${b.parent} 本身也是子品牌（只能一層）`);
+    }
+  // 主品牌 → 子品牌
+  const childrenOf = new Map<string, string[]>();
+  for (const b of brands) if (b.parent) childrenOf.set(b.parent, [...(childrenOf.get(b.parent) ?? []), b.id]);
   const groupById = new Map(groups.map((g) => [g.id, g]));
   const locationsByBrand = new Map<string, Location[]>();
 
@@ -68,7 +77,17 @@ function build() {
     for (const ch of c.children) categoryName.set(ch.code, { name: ch.name, icon: c.icon });
   }
 
-  return { groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand, companies, companyById, conglomerates, conglomerateById };
+  // 主品牌的據點：自己＋所有子品牌的營業中櫃位
+  // （同一櫃位同時掛主品牌與子品牌時只算一次）
+  const masterLocations = new Map<string, Location[]>();
+  for (const [bid, ls] of locationsByBrand) {
+    const m = brandById.get(bid)!.parent ?? bid;
+    const list = masterLocations.get(m) ?? [];
+    for (const l of ls) if (!list.some((x) => x.unit.uid === l.unit.uid && x.mall.id === l.mall.id)) list.push(l);
+    masterLocations.set(m, list);
+  }
+
+  return { childrenOf, masterLocations, groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand, companies, companyById, conglomerates, conglomerateById };
 }
 
 let cache: ReturnType<typeof build> | null = null;
@@ -153,7 +172,7 @@ export const SCOPE = {
   all: '全部商場，含營業中、籌備中、已歇業',
   listed: '營業中且已收錄櫃位的商場',
   units: '營業中商場裡營業中的櫃位',
-  brands: '目前至少有一個營業中櫃位的品牌（品牌數，不是櫃位數）',
+  brands: '目前至少有一個營業中櫃位的主品牌（子品牌併入主品牌；品牌數，不是櫃位數）',
   conglomerates: '旗下有營業中商場的集團',
 } as const;
 
@@ -163,6 +182,58 @@ export function activeBrandIds() {
   if (activeBrandCache) return activeBrandCache;
   const { brands, locationsByBrand } = db();
   return (activeBrandCache = new Set(brands.filter((b) => locationsByBrand.get(b.id)?.some((l) => isActive(l.mall))).map((b) => b.id)));
+}
+
+/** 主品牌 id（子品牌回傳它的主品牌，主品牌回傳自己） */
+export const masterOf = (id: string) => db().brandById.get(id)?.parent ?? id;
+
+let activeMasterCache: Set<string> | null = null;
+/**
+ * 全站「品牌」的母體（P0-1）：有營業中櫃位的主品牌。子品牌（CHANEL BEAUTY、NIKE KIDS）併入主品牌計算，
+ * 品牌數、排行、分類、比較重疊率、招商清單都用這個。
+ */
+export function activeMasterIds() {
+  return (activeMasterCache ??= new Set([...activeBrandIds()].map(masterOf)));
+}
+
+export type MasterRow = {
+  b: Brand;
+  /** 主品牌的業種（見 masterCategory） */
+  category: string | null;
+  /** 營業中商場裡的櫃位（主品牌＋子品牌） */
+  locs: Location[];
+  /** 營業中商場數 */
+  malls: number;
+  /** 子品牌 */
+  children: Brand[];
+  /** 搜尋用：主品牌與子品牌的所有名稱（小寫） */
+  search: string;
+};
+let masterRowsCache: MasterRow[] | null = null;
+/** 有營業中櫃位的主品牌清單（品牌總覽、分類、首頁排行、找品牌共用） */
+export function masterRows() {
+  if (masterRowsCache) return masterRowsCache;
+  const { brandById, childrenOf, masterLocations } = db();
+  return (masterRowsCache = [...activeMasterIds()].map((id) => {
+    const b = brandById.get(id)!;
+    const locs = (masterLocations.get(id) ?? []).filter((l) => isActive(l.mall));
+    const children = (childrenOf.get(id) ?? []).map((c) => brandById.get(c)!);
+    const search = [b, ...children].flatMap((x) => [x.name, x.name_zh, ...x.aliases]).filter(Boolean).join(' ').toLowerCase();
+    return { b, category: masterCategory(id), locs, malls: new Set(locs.map((l) => l.mall.id)).size, children, search };
+  }));
+}
+
+/** 主品牌的業種：主品牌自己的分類；沒有時用子品牌裡最多的分類 */
+export function masterCategory(id: string) {
+  const { brandById, childrenOf } = db();
+  const own = brandById.get(id)?.category;
+  if (own) return own;
+  const n = new Map<string, number>();
+  for (const c of childrenOf.get(id) ?? []) {
+    const cat = brandById.get(c)?.category;
+    if (cat) n.set(cat, (n.get(cat) ?? 0) + 1);
+  }
+  return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 /**
@@ -191,7 +262,8 @@ export function siteStats() {
     mallsPlanned: malls.filter((m) => m.status === 'planned').length,
     mallsClosed: malls.filter((m) => m.status === 'closed').length,
     units: active.reduce((n, m) => n + openUnits(m).length, 0),
-    brands: activeBrandIds().size,
+    brands: activeMasterIds().size, // 主品牌數（子品牌併入主品牌）
+    brandsAll: activeBrandIds().size, // 含子品牌的品牌名稱數
     conglomerates: conglomerates.filter((c) => activeCong.has(c.id)).length,
     companies: activeCompanies.size,
     // 收錄率：已收錄（完整＋部分）÷ 營業中；另外分開給完整、部分、尚未收錄三級
@@ -353,7 +425,20 @@ export function unitEvents(sinceDays = 90) {
  * 品牌展店紀錄：這個品牌所有櫃位（含已撤櫃）的進駐／撤櫃事件。
  * 首次收錄的櫃位不算「新進駐」（只知道收錄當時已經在）。本站從 2026-10 開始收錄，更早的開店時間查不到。
  */
+export type BrandChange = { date: string; action: 'merge' | 'parent' | 'unparent' | 'split'; from: string; to: string | null; by: string; note?: string };
+/** 品牌變更紀錄（data/brand-changes.yaml，新的在最前）與更早只有轉址、沒有日期的合併數 */
+export function brandChanges() {
+  const f = path.join(DATA, 'brand-changes.yaml');
+  const log = ((fs.existsSync(f) ? YAML.parse(fs.readFileSync(f, 'utf8')) : []) ?? []) as BrandChange[];
+  const red = YAML.parse(fs.readFileSync(path.join(DATA, 'redirects.yaml'), 'utf8')) ?? {};
+  const logged = new Set(log.filter((c) => c.action === 'merge').map((c) => c.from));
+  const legacy = Object.keys(red.brands ?? {}).filter((id) => !logged.has(id)).length;
+  return { log: [...log].reverse(), legacy };
+}
+
+/** 品牌的展店紀錄；主品牌含子品牌的櫃位 */
 export function brandHistory(brandId: string) {
+  const ids = new Set([brandId, ...(db().childrenOf.get(brandId) ?? [])]);
   const events: { kind: 'open' | 'close'; date: string; mall: Mall; floor: string; name: string }[] = [];
   let firstListed = '9999';
   for (const mall of db().malls) {
@@ -361,7 +446,7 @@ export function brandHistory(brandId: string) {
     for (const b of mall.buildings)
       for (const f of b.floors)
         for (const u of f.units) {
-          if (!u.brands.includes(brandId)) continue;
+          if (!u.brands.some((id) => ids.has(id))) continue;
           const floor = mall.buildings.length > 1 ? `${b.name} ${f.label}` : f.label;
           if (u.first_seen < firstListed) firstListed = u.first_seen;
           if (!bulk.has(u.first_seen)) events.push({ kind: 'open', date: u.first_seen, mall, floor, name: u.name_raw });

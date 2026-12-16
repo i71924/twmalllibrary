@@ -52,6 +52,21 @@ export function renameUnitBrands(malls: MallEntry[], rename: Map<string, string>
   return changed;
 }
 
+export type BrandChange = { date: string; action: 'merge' | 'parent' | 'unparent' | 'split'; from: string; to: string | null; by: string; note?: string };
+
+/**
+ * 品牌變更紀錄（P0-1）：誰（哪支程式／人工）、何時、把什麼併到哪裡或掛到哪個主品牌。
+ * 寫在 data/brand-changes.yaml（新的在最後），網站「品牌歸戶紀錄」頁會列出。
+ */
+export function logBrandChanges(entries: Omit<BrandChange, 'date' | 'by'>[], by = path.basename(process.argv[1] ?? 'manual').replace(/\.m?ts$/, '')) {
+  if (!entries.length) return;
+  const file = path.join(DATA, 'brand-changes.yaml');
+  const date = process.env.TODAY ?? new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+  const prev = (fs.existsSync(file) ? (YAML.parse(fs.readFileSync(file, 'utf8')) ?? []) : []) as BrandChange[];
+  const next = [...prev, ...entries.map((e) => ({ date, ...e, by }))];
+  fs.writeFileSync(file, '# 品牌變更紀錄（合併、掛主品牌、拆分）。由程式自動寫入，新的在最後。\n' + YAML.stringify(next, { lineWidth: 0 }));
+}
+
 /**
  * 記錄品牌合併的轉址（被併掉的 id → 保留的 id），寫在 data/redirects.yaml。
  * 建置時 scripts/gen-redirects.ts 會把它轉成 Cloudflare 的 _redirects（301），
@@ -64,6 +79,7 @@ export function recordRedirects(rename: Map<string, string>) {
   const doc = (fs.existsSync(file) ? (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) : {}) as { brands?: Record<string, string>; malls?: Record<string, string> };
   const map = { ...(doc.brands ?? {}) };
   for (const [from, to] of rename) if (from !== to) map[from] = to;
+  logBrandChanges([...rename].filter(([f, t]) => f !== t).map(([from, to]) => ({ action: 'merge' as const, from, to })));
   const final = (id: string, seen = new Set<string>()): string => (map[id] && !seen.has(id) ? final(map[id], seen.add(id)) : id);
   for (const k of Object.keys(map)) map[k] = final(map[k]);
   for (const k of Object.keys(map)) if (map[k] === k) delete map[k];

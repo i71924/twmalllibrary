@@ -1,0 +1,43 @@
+---
+// 品牌歸戶紀錄（P0-1）：靜態網站沒有後台，品牌的合併、掛主品牌、拆分都由程式寫進 data/brand-changes.yaml，這頁公開列出。
+import Base from '../../layouts/Base.astro';
+import { brandChanges, db } from '../../lib/data';
+
+const { brandById } = db();
+const { log, legacy } = brandChanges();
+const ACTION = { merge: '合併', parent: '掛主品牌', unparent: '取消主品牌', split: '櫃位改掛' } as const;
+const link = (id: string | null) => {
+  if (!id) return null;
+  const b = brandById.get(id);
+  return b ? { href: `/brands/${b.id}/`, name: b.name } : { href: null, name: id };
+};
+---
+
+<Base title="品牌歸戶紀錄" description="台灣商場一站查的品牌合併、子品牌歸屬與拆分紀錄。">
+  <nav class="mt-8 text-sm text-muted"><a href="/brands/" class="hover:text-brand">品牌總覽</a> › 品牌歸戶紀錄</nav>
+  <h1 class="mb-2 mt-2 text-3xl font-black">品牌歸戶紀錄</h1>
+  <p class="mb-2 text-muted">同一品牌的不同寫法會合併，子品牌會掛到主品牌底下；每一筆變更都列在這裡，新的在最上面。判定原則見<a href="/about/#brand-master" class="text-brand underline">資料說明</a>，覺得歸錯了請<a href="/report/?target=品牌歸戶" class="text-brand underline">回報</a>。</p>
+  <p class="mb-6 text-xs text-muted">共 {log.length} 筆有日期的紀錄；另有 {legacy.toLocaleString()} 筆 2026-12-16 以前的合併只留下舊網址轉址，沒有逐筆日期。被合併掉的品牌名稱已成為主品牌的別名，搜尋仍找得到。</p>
+  <div class="overflow-x-auto rounded-3xl border border-line bg-card">
+    <table class="w-full text-sm">
+      <thead class="bg-paper text-left text-xs text-muted">
+        <tr><th class="px-3 py-2">日期</th><th class="px-3 py-2">動作</th><th class="px-3 py-2">品牌</th><th class="px-3 py-2">→</th><th class="px-3 py-2">說明</th></tr>
+      </thead>
+      <tbody>
+        {log.map((c) => {
+          const f = link(c.from);
+          const t = link(c.to);
+          return (
+            <tr class="border-t border-line">
+              <td class="whitespace-nowrap px-3 py-2 text-muted">{c.date}</td>
+              <td class="whitespace-nowrap px-3 py-2 font-bold">{ACTION[c.action]}</td>
+              <td class="px-3 py-2">{f?.href ? <a href={f.href} class="hover:text-brand">{f.name}</a> : <span class="text-muted">{f?.name}</span>}</td>
+              <td class="px-3 py-2">{t?.href ? <a href={t.href} class="hover:text-brand">{t.name}</a> : t?.name ?? '—'}</td>
+              <td class="px-3 py-2 text-xs text-muted">{c.note ?? ''}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+</Base>
