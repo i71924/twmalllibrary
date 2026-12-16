@@ -127,6 +127,9 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     const shown = scored.filter((c) => KEYS.every((k) => hit(c.el, k, state[k])));
     // 有關鍵字時，越相關的排越前面；沒有關鍵字時維持原本順序
     if (q) shown.sort((a, b) => b.s - a.s || a.i - b.i);
+    // 只看籌備中時，依預計開幕時間排（未公布的排最後）
+    else if (state.coverage === 'planned') shown.sort((a, b) => (a.el.dataset.open ?? '').localeCompare(b.el.dataset.open ?? '') || a.i - b.i);
+    else shown.sort((a, b) => a.i - b.i);
     for (const c of cards) c.el.hidden = true;
     for (const c of shown) {
       c.el.hidden = false;

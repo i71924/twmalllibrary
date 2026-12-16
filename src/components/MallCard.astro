@@ -1,6 +1,6 @@
 ---
 import MallArt from './MallArt.astro';
-import { MALL_STATUS, MALL_TYPE, coverageOf, db, levelOf, openUnits, ownerOf } from '../lib/data';
+import { MALL_STATUS, MALL_TYPE, coverageOf, db, expectedKey, fmtExpected, levelOf, openUnits, ownerOf } from '../lib/data';
 import type { Mall } from '../lib/schema';
 
 interface Props {
@@ -12,7 +12,7 @@ const { company, conglomerate } = ownerOf(mall);
 const cov = coverageOf(mall);
 const level = levelOf(mall);
 const summary =
-  cov === 'planned' ? '尚未開幕' : cov === 'closed' ? `${mall.closed_on ?? ''} 歇業` : cov === 'pending' ? '櫃位尚未收錄' : `${openUnits(mall).length} 個櫃位${level === 'partial' ? '（部分收錄）' : ''}`;
+  cov === 'planned' ? fmtExpected(mall.plan?.expected_open) + (mall.plan?.expected_open ? ' 開幕' : '') : cov === 'closed' ? `${mall.closed_on ?? ''} 歇業` : cov === 'pending' ? '櫃位尚未收錄' : `${openUnits(mall).length} 個櫃位${level === 'partial' ? '（部分收錄）' : ''}`;
 // 搜尋用：商場、地區、通路、營運公司（含簡稱、統編）、集團（含別名）
 const search = [
   mall.name,
@@ -38,6 +38,7 @@ const search = [
   data-type={mall.type}
   data-conglomerate={conglomerate?.id ?? ''}
   data-coverage={level}
+  data-open={mall.status === 'planned' ? expectedKey(mall.plan?.expected_open) : undefined}
   data-search={JSON.stringify(search)}
 >
   <MallArt id={mall.id} type={mall.type} class="h-28 w-full" />

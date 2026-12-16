@@ -98,6 +98,21 @@ export const Mall = z.object({
   parking_note: z.string().nullable().default(null),
   // 實體關係說明（園區與館、多棟合併的理由），見 docs/ENTITY.md
   entity_note: z.string().nullable().default(null),
+  // 籌備中商場的開幕資訊（P0-5）。查不到的欄位留 null，網站顯示「未公布」，不要猜。
+  plan: z
+    .object({
+      // 預計開幕：YYYY-MM-DD、YYYY-MM、YYYY-Qn 或 YYYY；未公布填 null
+      expected_open: z.string().regex(/^\d{4}(-(0[1-9]|1[0-2])(-\d{2})?|-Q[1-4])?$/).nullable().default(null),
+      expected_note: z.string().nullable().default(null), // 例如「媒體引述業者公布」「業者目標，尚未公告開幕日」
+      developer: z.string().nullable().default(null), // 開發商／營運商
+      floor_area: z.string().nullable().default(null), // 照原文口徑寫，例如「總樓地板面積約 6.2 萬坪」
+      leasing: z.enum(['recruiting', 'announced', 'unknown']).default('unknown'), // 招商中／已公布進駐品牌／未公布
+      leasing_note: z.string().nullable().default(null),
+      sources: z.array(Source).default([]),
+      verified_on: date, // 最後查證日
+    })
+    .nullable()
+    .default(null),
   buildings: z.array(Building),
   meta: z.object({
     source_url: z.string().url(),

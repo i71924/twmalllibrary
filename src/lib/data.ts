@@ -111,6 +111,31 @@ export function levelOf(mall: Mall): Level {
 }
 export const PARTIAL_DEFAULT_NOTE = `官網的櫃位清單看起來不完整（少於 ${PARTIAL_MIN} 個櫃位，或有館棟沒有櫃位），實際店家可能更多。`;
 
+/**
+ * 籌備案開幕資訊（P0-5）。expected_open 可能是 YYYY-MM-DD、YYYY-MM、YYYY-Qn、YYYY。
+ * - fmtExpected：顯示用文字；null → 「開幕時間未公布」
+ * - expectedKey：排序用（只寫年份的排在該年最後、季排在該季第一個月，未公布排最後）
+ * - planStale：最後查證日超過 PLAN_STALE_DAYS 天（以建置當天計）要標「待更新」
+ */
+export const PLAN_STALE_DAYS = 30;
+export const LEASING_LABEL = { recruiting: '招商中', announced: '已公布進駐品牌', unknown: '未公布' } as const;
+export function fmtExpected(s: string | null | undefined) {
+  if (!s) return '開幕時間未公布';
+  const [y, b, d] = s.split('-');
+  if (!b) return `預計 ${y} 年`;
+  if (b.startsWith('Q')) return `預計 ${y} 年第 ${b[1]} 季`;
+  return `預計 ${y} 年 ${Number(b)} 月${d ? ` ${Number(d)} 日` : ''}`;
+}
+export function expectedKey(s: string | null | undefined) {
+  if (!s) return '9999';
+  const [y, b, d] = s.split('-');
+  if (!b) return `${y}-12-99`;
+  if (b.startsWith('Q')) return `${y}-${String(Number(b[1]) * 3 - 2).padStart(2, '0')}-00`;
+  return `${y}-${b}-${d ?? '00'}`;
+}
+export const planAgeDays = (mall: Mall) => (mall.plan ? Math.floor((Date.now() - Date.parse(mall.plan.verified_on)) / 86400000) : null);
+export const planStale = (mall: Mall) => mall.status === 'planned' && (!mall.plan || (planAgeDays(mall) ?? 0) > PLAN_STALE_DAYS);
+
 /** 最後成功擷取日距離全站最新檢查日超過 STALE_DAYS 天，就標「資料可能過期」。 */
 export const STALE_DAYS = 14;
 export const staleDays = (mall: Mall) =>

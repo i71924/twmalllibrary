@@ -5,7 +5,7 @@ import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
 import Share from '../../components/Share.astro';
 import ExportBar from '../../components/ExportBar.astro';
-import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, categoryMix, coverageOf, db, fmtDate, floorCount, levelOf, ownerOf, staleDays } from '../../lib/data';
+import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, LEASING_LABEL, PLAN_STALE_DAYS, categoryMix, coverageOf, db, fmtDate, fmtExpected, floorCount, levelOf, ownerOf, planAgeDays, planStale, staleDays } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 import { fmtPct } from '../../lib/format';
 
@@ -79,6 +79,38 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
       )
     }
 
+    {
+      mall.status === 'planned' && (
+        <section class="mb-6 rounded-3xl border border-line bg-card p-5">
+          <h2 class="mb-3 text-lg font-black">🗓 開幕資訊</h2>
+          <dl class="grid gap-3 text-sm sm:grid-cols-2">
+            {[
+              ['預計開幕', mall.plan?.expected_open ? fmtExpected(mall.plan.expected_open).replace('預計 ', '') : null, mall.plan?.expected_note],
+              ['開發商／營運商', mall.plan?.developer ?? null, null],
+              ['面積', mall.plan?.floor_area ?? null, null],
+              ['招商狀態', mall.plan && mall.plan.leasing !== 'unknown' ? LEASING_LABEL[mall.plan.leasing] : null, mall.plan?.leasing_note],
+            ].map(([k, v, note]) => (
+              <div>
+                <dt class="text-xs text-muted">{k}</dt>
+                <dd>{v ?? <span class="text-muted">未公布</span>}{note && <span class="mt-0.5 block text-xs text-muted">{note}</span>}</dd>
+              </div>
+            ))}
+          </dl>
+          <p class="mt-4 text-xs text-muted">
+            {mall.plan ? <>最後查證：{mall.plan.verified_on}</> : '尚未查證開幕資訊'}
+            {planStale(mall) && <b class="ml-1 text-brand">・待更新{mall.plan && `（已 ${planAgeDays(mall)} 天，超過 ${PLAN_STALE_DAYS} 天）`}</b>}
+          </p>
+          {mall.plan && mall.plan.sources.length > 0 && (
+            <ul class="mt-2 space-y-1 text-xs">
+              {mall.plan.sources.map((s) => (
+                <li><a href={s.url} target="_blank" rel="noopener" class="text-brand underline">{s.note ?? s.url} ↗</a></li>
+              ))}
+            </ul>
+          )}
+          <p class="mt-2 text-xs text-muted">籌備中商場的資訊來自業者公告與新聞報導，開幕前可能變動；查不到的寫「未公布」，不用估計值。</p>
+        </section>
+      )
+    }
     {mall.entity_note && <p class="mb-6 rounded-2xl border border-line bg-card p-4 text-sm text-muted"><b class="text-ink">商場範圍：</b>{mall.entity_note} <a href="/about/#entity" class="underline">判定方式</a></p>}
 
     <section class="mb-8 grid gap-4 lg:grid-cols-3">

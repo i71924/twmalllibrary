@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
-import { MALL_TYPE, db, fmtDate, unitEvents } from '../lib/data';
+import { MALL_TYPE, db, expectedKey, fmtDate, fmtExpected, planStale, unitEvents } from '../lib/data';
 
 // 櫃位異動分類規則見 lib/data.ts 的 unitEvents（首次收錄不算新進、整層撤櫃合併成一筆）。
 // 公開網站只顯示近 3 個月（SPEC 第 8 節）。
@@ -31,7 +31,7 @@ mallEvents.sort((a, b) => b.date.localeCompare(a.date) || a.mall.name.localeComp
 // 籌備中的商場不列在上面，另外列出預計開幕時間
 const upcoming = malls
   .filter((m) => m.status === 'planned')
-  .sort((a, b) => (a.opened ?? '9999').localeCompare(b.opened ?? '9999'));
+  .sort((a, b) => expectedKey(a.plan?.expected_open).localeCompare(expectedKey(b.plan?.expected_open)));
 ---
 
 <Base title="本週異動" description="全台商場最新進櫃與撤櫃品牌，每週更新。">
@@ -77,7 +77,7 @@ const upcoming = malls
                     <b class="block truncate text-sm">{m.name}</b>
                     <span class="text-xs text-muted">{m.city}{m.district}・{MALL_TYPE[m.type]}</span>
                   </span>
-                  <span class="shrink-0 text-xs text-muted">{m.opened ? `預計 ${m.opened.replace('-', ' 年 ')} 月` : '開幕時間未定'}</span>
+                  <span class="shrink-0 text-right text-xs text-muted">{fmtExpected(m.plan?.expected_open)}{planStale(m) && <b class="block text-brand">待更新</b>}</span>
                 </a>
               </li>
             ))}
