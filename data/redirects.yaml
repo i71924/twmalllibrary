@@ -1,4 +1,7 @@
-# 品牌合併後的舊網址轉址（被併掉的品牌 id → 保留的品牌 id）。由合併程式自動寫入，建置時轉成 _redirects。
+# 合併後的舊網址轉址（被併掉的 id → 保留的 id），建置時轉成 _redirects。
+# malls：商場合併（人工寫，見 docs/ENTITY.md）；brands：品牌合併（由合併程式自動寫入）。
+malls:
+  eskyland: eskymall
 brands:
   1929居家生活館: 1929家居生活館
   1929英國比得兔寢具: 1929家居生活館

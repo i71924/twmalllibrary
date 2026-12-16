@@ -2,7 +2,7 @@
 // 資料說明：收錄標準、名詞定義、統計口徑、已知限制、引用授權、回報與聯絡。
 // 所有數字都從 siteStats()／coverageOf() 計算，與首頁、商場列表、集團頁同一口徑。
 import Base from '../layouts/Base.astro';
-import { COVERAGE_DEFAULT_NOTE, MALL_TYPE, activeBrandIds, coverageOf, db, isActive, lastChecked, openUnits, siteStats } from '../lib/data';
+import { COVERAGE_DEFAULT_NOTE, MALL_TYPE, PARTIAL_DEFAULT_NOTE, PARTIAL_MIN, activeBrandIds, coverageOf, db, isActive, lastChecked, levelOf, openUnits, siteStats } from '../lib/data';
 import { fmtPct, pctText } from '../lib/format';
 
 const { malls } = db();
@@ -15,6 +15,8 @@ const typeRows = Object.entries(MALL_TYPE)
   })
   .filter((r) => r.n > 0);
 const card = 'rounded-3xl border border-line bg-card p-6';
+const partial = malls.filter((m) => isActive(m) && levelOf(m) === 'partial').sort((a, b) => openUnits(a).length - openUnits(b).length);
+const entities = malls.filter((m) => m.entity_note);
 const unclassified = db().brands.filter((b) => activeBrandIds().has(b.id) && !b.category).length;
 ---
 
@@ -27,7 +29,7 @@ const unclassified = db().brands.filter((b) => activeBrandIds().has(b.id) && !b.
     </p>
 
     <nav class="flex flex-wrap gap-2 text-sm">
-      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#contact', '回報與聯絡']].map(([h, t]) => (
+      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#levels', '收錄完整度'], ['#entity', '商場怎麼算'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#contact', '回報與聯絡']].map(([h, t]) => (
         <a href={h} class="rounded-full border border-line bg-card px-3 py-1 hover:border-brand">{t}</a>
       ))}
     </nav>
@@ -39,8 +41,13 @@ const unclassified = db().brands.filter((b) => activeBrandIds().has(b.id) && !b.
           <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black" data-stat={key}>{v}</b><span class="text-xs text-muted">{k}</span></div>
         ))}
       </div>
+      <div class="mt-3 grid grid-cols-3 gap-2 text-center text-sm">
+        {[[s.mallsComplete, s.coverageComplete, '完整收錄', 'complete'], [s.mallsPartial, s.coveragePartial, '部分收錄', 'partial'], [s.mallsPending, s.coveragePending, '櫃位尚未收錄', 'pending']].map(([n, p, k, key]) => (
+          <a href={`/malls/?coverage=${key}`} class="rounded-2xl border border-line p-2 hover:border-brand"><b class="block text-lg" data-stat={`malls.${key}`}>{n}</b><span class="text-xs text-muted">{k}（<span data-stat={`coverage.${key}.pct`}>{fmtPct(p as number)}</span>%）</span></a>
+        ))}
+      </div>
       <p class="mt-3 text-sm text-muted">
-        營業中商場 {s.malls} 個，其中 {s.mallsListed} 個已收錄櫃位、{s.mallsPending} 個櫃位尚未收錄；另有籌備中 {s.mallsPlanned} 個、已歇業 {s.mallsClosed} 個（不算在商場數裡）。
+        營業中商場 {s.malls} 個，其中 {s.mallsListed} 個已收錄櫃位（完整 {s.mallsComplete}＋部分 {s.mallsPartial}）、{s.mallsPending} 個櫃位尚未收錄；另有籌備中 {s.mallsPlanned} 個、已歇業 {s.mallsClosed} 個（不算在商場數裡）。
         這些商場由 {s.companies} 家營運公司經營，分屬 {s.conglomerates} 個集團。
       </p>
       <div class="mt-4 overflow-x-auto">
@@ -78,6 +85,39 @@ const unclassified = db().brands.filter((b) => activeBrandIds().has(b.id) && !b.
       </ul>
     </section>
 
+    <section id="levels" class={card}>
+      <h2 class="mb-2 text-lg font-black">收錄完整度</h2>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li><b>完整收錄</b>：商場官網的櫃位清單都收進本站。</li>
+        <li><b>部分收錄</b>：有櫃位，但明顯不完整。判定方式：人工確認官網只列出部分店家；或自動規則——營業中櫃位少於 {PARTIAL_MIN} 個、或有館棟一個櫃位都沒有。部分收錄的商場櫃位數只是下限，比較與排名時請留意。</li>
+        <li><b>櫃位尚未收錄</b>：只有基本資料，櫃位數顯示「—」，不是 0。</li>
+      </ul>
+      <h3 class="mb-2 mt-5 font-bold">部分收錄的商場（{partial.length} 個）</h3>
+      <ul class="grid gap-1.5 text-sm">
+        {partial.map((m) => (
+          <li class="rounded-xl bg-paper px-3 py-2">
+            <a href={`/malls/${m.id}/`} class="font-bold hover:text-brand">{m.name}</a>
+            <span class="text-muted">・{openUnits(m).length} 個櫃位・{m.coverage_level === 'partial' ? '人工判定' : '自動規則'}：{m.coverage_note ?? PARTIAL_DEFAULT_NOTE}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="entity" class={card}>
+      <h2 class="mb-2 text-lg font-black">商場怎麼算「一個」</h2>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li>同一家公司營運、對外是同一個商場名稱與官網分店的多棟館，算一個商場，館棟分開標示（例如新光三越台北信義新天地 A4／A8／A9／A11）。地址、停車位只代表部分館棟時，商場頁會寫明範圍。</li>
+        <li>營運公司不同、或對外是不同商場名稱與官網的，即使相鄰也分開算。</li>
+        <li>園區名稱本身不算商場；園區裡的各館依上面兩條判定。</li>
+      </ul>
+      <h3 class="mb-2 mt-5 font-bold">逐案說明</h3>
+      <ul class="grid gap-1.5 text-sm">
+        {entities.map((m) => (
+          <li class="rounded-xl bg-paper px-3 py-2"><a href={`/malls/${m.id}/`} class="font-bold hover:text-brand">{m.name}</a><span class="text-muted">：{m.entity_note}</span></li>
+        ))}
+      </ul>
+    </section>
+
     <section id="terms" class={card}>
       <h2 class="mb-3 text-lg font-black">名詞定義與統計口徑</h2>
       <dl class="space-y-3 text-sm">
@@ -85,7 +125,8 @@ const unclassified = db().brands.filter((b) => activeBrandIds().has(b.id) && !b.
           ['商場', '營業中（含整修中）的案場。同一個營運者在同一地點的多棟館（例如信義新天地 A4／A8／A9／A11）算一個商場，館棟另外標示。籌備中、已歇業的另計，不算在全站商場數。'],
           ['櫃位', '商場官網列出的一個店家位置。同一品牌在同一商場不同樓層各算一個櫃位；整層的影城、超市算一個櫃位。'],
           ['品牌', '至少在一個營業中商場有營業中櫃位的品牌。店型字尾（期間限定店、Outlet）等常見寫法已合併；中英文名稱、子品牌（例如 CHANEL BEAUTY）的完整歸戶正在進行，目前品牌數會略為高估。'],
-          ['收錄率', '已收錄櫃位的商場 ÷ 營業中商場。全站的百分比一律四捨五入到小數第一位。'],
+          ['收錄率', '已收錄櫃位的商場 ÷ 營業中商場，再分完整收錄、部分收錄、尚未收錄三級分開呈現。全站的百分比一律四捨五入到小數第一位。'],
+          ['最後成功擷取', '本站最後一次成功讀到商場官網櫃位清單的日期。櫃位尚未收錄的商場是基本資料最後查證日。比全站最新一次檢查晚 14 天以上的，商場頁會標「資料可能過期」。'],
           ['各頁數字的母體', '首頁、資料說明、集團、地圖的商場數只算營業中（含整修中）；商場列表與它的篩選按鈕含籌備中、已歇業，按鈕上的數字會依其他已選條件即時更新；商場比較與「同類型平均」只算已收錄櫃位的商場；業種分類頁的數字是品牌數，不是櫃位數。每次建置都會自動核對各頁數字，對不上就不發布。'],
           ['營運公司', '商場的經營法人，依經濟部商工登記核對統一編號。受託經營的歸受託公司。'],
           ['集團', '由營運公司的關係企業推得（例如遠東集團、新光集團）。沒有可查證集團的商場不列集團。'],

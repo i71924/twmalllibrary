@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
-import { CITY_ORDER, MALL_TYPE, SCOPE, coverageOf, db, ownerOf, siteStats } from '../../lib/data';
+import { CITY_ORDER, LEVEL_LABEL, MALL_TYPE, SCOPE, db, levelOf, ownerOf, siteStats, type Level } from '../../lib/data';
 
 const { malls, conglomerates } = db();
 const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c));
@@ -15,7 +15,7 @@ for (const m of malls) {
 const noGroup = malls.filter((m) => !ownerOf(m).conglomerate).length;
 const stats = siteStats();
 const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => groupCount.get(b.id)! - groupCount.get(a.id)!);
-const cov = (v: string) => malls.filter((m) => coverageOf(m) === v).length;
+const cov = (v: Level) => malls.filter((m) => levelOf(m) === v).length;
 // 篩選按鈕：[值, 名稱, 初始數字（沒有任何篩選時）]
 const filters: { key: string; label: string; all: string; chips: [string, string, number][] }[] = [
   { key: 'city', label: '縣市', all: '全部縣市', chips: cities.map((c) => [c, c, malls.filter((m) => m.city === c).length]) },
@@ -23,12 +23,7 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     key: 'coverage',
     label: '狀態',
     all: '全部狀態',
-    chips: [
-      ['listed', '已收錄櫃位', cov('listed')],
-      ['pending', '櫃位尚未收錄', cov('pending')],
-      ['planned', '籌備中', cov('planned')],
-      ['closed', '已歇業', cov('closed')],
-    ],
+    chips: (['complete', 'partial', 'pending', 'planned', 'closed'] as Level[]).map((v) => [v, LEVEL_LABEL[v], cov(v)]),
   },
   { key: 'type', label: '類型', all: '全部類型', chips: types.map(([t, label]) => [t, label, malls.filter((m) => m.type === t).length]) },
   {
@@ -46,7 +41,7 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     顯示 <b id="count" data-stat="malls.all">{malls.length}</b> 個商場（含籌備中、已歇業）・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較商場 →</a>
   </p>
   <p class="mb-4 text-xs text-muted">
-    全站：營業中 <span data-stat="malls.active" title={SCOPE.active}>{stats.malls}</span> 個（已收錄櫃位 <span data-stat="malls.listed">{stats.mallsListed}</span>、<a href="/about/#coverage" class="underline">櫃位尚未收錄</a> <span data-stat="malls.pending">{stats.mallsPending}</span>），籌備中 <span data-stat="malls.planned">{stats.mallsPlanned}</span>、已歇業 <span data-stat="malls.closed">{stats.mallsClosed}</span>。篩選按鈕上的數字會依其他已選條件即時更新。
+    全站：營業中 <span data-stat="malls.active" title={SCOPE.active}>{stats.malls}</span> 個（已收錄櫃位 <span data-stat="malls.listed">{stats.mallsListed}</span>：完整 <span data-stat="malls.complete">{stats.mallsComplete}</span>、<a href="/about/#levels" class="underline">部分收錄</a> <span data-stat="malls.partial">{stats.mallsPartial}</span>；<a href="/about/#coverage" class="underline">櫃位尚未收錄</a> <span data-stat="malls.pending">{stats.mallsPending}</span>），籌備中 <span data-stat="malls.planned">{stats.mallsPlanned}</span>、已歇業 <span data-stat="malls.closed">{stats.mallsClosed}</span>。篩選按鈕上的數字會依其他已選條件即時更新。
   </p>
 
   <label class="mb-4 block">
@@ -116,8 +111,14 @@ const filters: { key: string; label: string; all: string; chips: [string, string
 
   const KEYS = ['city', 'type', 'conglomerate', 'coverage'] as const;
   // 單一條件是否符合；集團的 none＝不屬於任何集團
+  // 舊網址的 coverage=listed（已收錄）＝完整＋部分
   const hit = (el: HTMLElement, key: string, v: string) =>
-    !v || (key === 'conglomerate' && v === 'none' ? !el.dataset.conglomerate : el.dataset[key] === v);
+    !v ||
+    (key === 'conglomerate' && v === 'none'
+      ? !el.dataset.conglomerate
+      : key === 'coverage' && v === 'listed'
+        ? el.dataset.coverage === 'complete' || el.dataset.coverage === 'partial'
+        : el.dataset[key] === v);
 
   function apply() {
     const q = input.value.trim();

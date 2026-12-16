@@ -34,6 +34,11 @@ const REQUIRED: Record<string, string[]> = {
   'malls.listed': ['首頁', '商場列表', '比較'],
   'malls.pending': ['商場列表', '地圖', '比較'],
   'malls.all': ['商場列表'],
+  'malls.complete': ['首頁', '商場列表', '資料說明'],
+  'malls.partial': ['首頁', '商場列表', '資料說明'],
+  'coverage.complete.pct': ['首頁', '資料說明'],
+  'coverage.partial.pct': ['首頁', '資料說明'],
+  'coverage.pending.pct': ['首頁', '資料說明'],
   'units.active': ['首頁', '集團', '資料說明'],
   'brands.active': ['首頁', '資料說明', '品牌總覽', '業種分類'],
   'coverage.pct': ['首頁', '資料說明'],
@@ -96,7 +101,9 @@ rule('商場列表：各縣市按鈕加總＝全部商場', sum('list.city:'), g
 rule('商場列表：各狀態按鈕加總＝全部商場', sum('list.coverage:'), get('malls.all'));
 rule('商場列表：各類型按鈕加總＝全部商場', sum('list.type:'), get('malls.all'));
 rule('商場列表：各集團按鈕（含不屬於集團）加總＝全部商場', sum('list.conglomerate:'), get('malls.all'));
-rule('商場列表：已收錄按鈕＝全站已收錄', get('list.coverage:listed'), get('malls.listed'));
+rule('商場列表：完整收錄按鈕＝全站完整收錄', get('list.coverage:complete'), get('malls.complete'));
+rule('商場列表：部分收錄按鈕＝全站部分收錄', get('list.coverage:partial'), get('malls.partial'));
+rule('已收錄＝完整收錄＋部分收錄', get('malls.listed'), (get('malls.complete') ?? 0) + (get('malls.partial') ?? 0));
 rule('商場列表：尚未收錄按鈕＝全站尚未收錄', get('list.coverage:pending'), get('malls.pending'));
 rule('商場列表：籌備中按鈕＝全站籌備中', get('list.coverage:planned'), get('malls.planned'));
 rule('商場列表：已歇業按鈕＝全站已歇業', get('list.coverage:closed'), get('malls.closed'));
@@ -126,6 +133,9 @@ const pctRule = (name: string, key: string, n: string, d: string) => {
   if (shown !== fmtPct((a / b) * 100)) errors.push(`${name}：頁面寫 ${shown}%，應為 ${fmtPct((a / b) * 100)}%`);
 };
 pctRule('收錄率', 'coverage.pct', 'malls.listed', 'malls.active');
+pctRule('完整收錄比例', 'coverage.complete.pct', 'malls.complete', 'malls.active');
+pctRule('部分收錄比例', 'coverage.partial.pct', 'malls.partial', 'malls.active');
+pctRule('尚未收錄比例', 'coverage.pending.pct', 'malls.pending', 'malls.active');
 pctRule('已分類比例', 'brands.classified.pct', 'brands.classified', 'brands.active');
 
 // 分類細類加總不能超過大類（品牌可以只分到大類）
@@ -148,7 +158,7 @@ for (const [name, a, b] of rules) if (a === null || b === null || a !== b) error
 
 console.log(`全站數字對帳：${Object.keys(PAGES).length} 頁、${stats.size} 個數字標記、${rules.length + 2} 條口徑關係`);
 console.log(
-  `  營業中 ${get('malls.active')}（已收錄 ${get('malls.listed')}、尚未收錄 ${get('malls.pending')}）、籌備中 ${get('malls.planned')}、已歇業 ${get('malls.closed')}、全部 ${get('malls.all')}；櫃位 ${get('units.active')}；品牌 ${get('brands.active')}（已分類 ${get('brands.classified')}）；收錄率 ${stats.get('coverage.pct')?.[0]?.raw}%`,
+  `  營業中 ${get('malls.active')}（已收錄 ${get('malls.listed')}＝完整 ${get('malls.complete')}＋部分 ${get('malls.partial')}、尚未收錄 ${get('malls.pending')}）、籌備中 ${get('malls.planned')}、已歇業 ${get('malls.closed')}、全部 ${get('malls.all')}；櫃位 ${get('units.active')}；品牌 ${get('brands.active')}（已分類 ${get('brands.classified')}）；收錄率 ${stats.get('coverage.pct')?.[0]?.raw}%`,
 );
 if (errors.length) {
   console.error(`\n❌ 對帳失敗 ${errors.length} 項：`);

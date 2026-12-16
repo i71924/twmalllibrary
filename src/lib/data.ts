@@ -87,6 +87,35 @@ export const coverageOf = (mall: Mall): Coverage =>
 
 export const COVERAGE_DEFAULT_NOTE = '官網沒有可擷取的櫃位清單，本站暫時只收錄商場基本資料。';
 
+/**
+ * 收錄完整度（P0-4）：已收錄櫃位的商場再分「完整收錄」與「部分收錄」。
+ * - 人工判定（商場 yaml 的 coverage_level）優先；
+ * - 否則自動：營業中櫃位少於 PARTIAL_MIN，或有館棟一個櫃位都沒有 → 部分收錄。
+ * 部分收錄的原因寫在 coverage_note。門檻改這裡，對帳與各頁會一起變。
+ */
+export const PARTIAL_MIN = 20;
+export type Level = 'complete' | 'partial' | 'pending' | 'planned' | 'closed';
+export const LEVEL_LABEL: Record<Level, string> = {
+  complete: '完整收錄',
+  partial: '部分收錄',
+  pending: '櫃位尚未收錄',
+  planned: '籌備中',
+  closed: '已歇業',
+};
+export function levelOf(mall: Mall): Level {
+  const cov = coverageOf(mall);
+  if (cov !== 'listed') return cov;
+  if (mall.coverage_level) return mall.coverage_level;
+  const emptyBuilding = mall.buildings.length > 1 && mall.buildings.some((b) => !b.floors.some((f) => f.units.some((u) => !u.closed_on)));
+  return openUnits(mall).length < PARTIAL_MIN || emptyBuilding ? 'partial' : 'complete';
+}
+export const PARTIAL_DEFAULT_NOTE = `官網的櫃位清單看起來不完整（少於 ${PARTIAL_MIN} 個櫃位，或有館棟沒有櫃位），實際店家可能更多。`;
+
+/** 最後成功擷取日距離全站最新檢查日超過 STALE_DAYS 天，就標「資料可能過期」。 */
+export const STALE_DAYS = 14;
+export const staleDays = (mall: Mall) =>
+  Math.round((Date.parse(lastChecked()) - Date.parse(mall.meta.last_checked)) / 86400000);
+
 /** 營業中（含整修中）：全站「商場數」的母體。籌備中、已歇業另計。 */
 export const isActive = (m: Mall) => m.status === 'open' || m.status === 'renovating';
 
@@ -131,6 +160,8 @@ export function siteStats() {
     mallsAll: malls.length,
     malls: active.length,
     mallsListed: listed.length,
+    mallsComplete: active.filter((m) => levelOf(m) === 'complete').length,
+    mallsPartial: active.filter((m) => levelOf(m) === 'partial').length,
     mallsPending: active.length - listed.length,
     mallsPlanned: malls.filter((m) => m.status === 'planned').length,
     mallsClosed: malls.filter((m) => m.status === 'closed').length,
@@ -138,7 +169,11 @@ export function siteStats() {
     brands: activeBrandIds().size,
     conglomerates: conglomerates.filter((c) => activeCong.has(c.id)).length,
     companies: activeCompanies.size,
+    // 收錄率：已收錄（完整＋部分）÷ 營業中；另外分開給完整、部分、尚未收錄三級
     coverage: pct1(listed.length, active.length),
+    coverageComplete: pct1(active.filter((m) => levelOf(m) === 'complete').length, active.length),
+    coveragePartial: pct1(active.filter((m) => levelOf(m) === 'partial').length, active.length),
+    coveragePending: pct1(active.length - listed.length, active.length),
   };
 }
 

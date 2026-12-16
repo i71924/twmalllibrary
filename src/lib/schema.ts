@@ -88,8 +88,16 @@ export const Mall = z.object({
   transit: z.string().nullable().default(null),
   operator: z.string().nullable().default(null),
   company: z.string().nullable().default(null), // 營運公司 id（data/companies）
-  // 櫃位尚未收錄的原因（官網只有圖片、有人機驗證…），網站上取代「0 個櫃位」顯示
+  // 櫃位尚未收錄的原因（官網只有圖片、有人機驗證…），網站上取代「0 個櫃位」顯示；
+  // 部分收錄時寫哪些部分沒收錄
   coverage_note: z.string().nullable().default(null),
+  // 收錄完整度的人工判定（null＝依 data.ts 的自動規則）：complete 完整、partial 部分收錄
+  coverage_level: z.enum(['complete', 'partial']).nullable().default(null),
+  // 多棟商場：地址、停車只代表部分館棟時，寫清楚範圍與其他館棟
+  address_note: z.string().nullable().default(null),
+  parking_note: z.string().nullable().default(null),
+  // 實體關係說明（園區與館、多棟合併的理由），見 docs/ENTITY.md
+  entity_note: z.string().nullable().default(null),
   buildings: z.array(Building),
   meta: z.object({
     source_url: z.string().url(),

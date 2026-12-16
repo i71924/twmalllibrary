@@ -61,7 +61,7 @@ export function renameUnitBrands(malls: MallEntry[], rename: Map<string, string>
 export function recordRedirects(rename: Map<string, string>) {
   if (!rename.size) return;
   const file = path.join(DATA, 'redirects.yaml');
-  const doc = (fs.existsSync(file) ? (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) : {}) as { brands?: Record<string, string> };
+  const doc = (fs.existsSync(file) ? (YAML.parse(fs.readFileSync(file, 'utf8')) ?? {}) : {}) as { brands?: Record<string, string>; malls?: Record<string, string> };
   const map = { ...(doc.brands ?? {}) };
   for (const [from, to] of rename) if (from !== to) map[from] = to;
   const final = (id: string, seen = new Set<string>()): string => (map[id] && !seen.has(id) ? final(map[id], seen.add(id)) : id);
@@ -70,7 +70,9 @@ export function recordRedirects(rename: Map<string, string>) {
   const sorted = Object.fromEntries(Object.entries(map).sort(([a], [b]) => a.localeCompare(b)));
   fs.writeFileSync(
     file,
-    '# 品牌合併後的舊網址轉址（被併掉的品牌 id → 保留的品牌 id）。由合併程式自動寫入，建置時轉成 _redirects。\n' +
-      YAML.stringify({ brands: sorted }, { lineWidth: 0 }),
+    '# 合併後的舊網址轉址（被併掉的 id → 保留的 id），建置時轉成 _redirects。\n' +
+      '# malls：商場合併（人工寫，見 docs/ENTITY.md）；brands：品牌合併（由合併程式自動寫入）。\n' +
+      // 商場轉址是人工寫的，要原樣保留
+      YAML.stringify({ ...(doc.malls ? { malls: doc.malls } : {}), brands: sorted }, { lineWidth: 0 }),
   );
 }

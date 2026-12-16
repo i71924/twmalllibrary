@@ -31,7 +31,7 @@ const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).le
         <div title={SCOPE.units}><b class="block text-2xl font-black" data-stat="units.active">{stats.units.toLocaleString()}</b><span class="text-muted">個營業中櫃位</span></div>
       </div>
       <p class="mt-2 text-xs text-muted">
-        其中 <span data-stat="malls.listed">{stats.mallsListed}</span> 個商場已收錄櫃位（收錄率 <span data-stat="coverage.pct">{fmtPct(stats.coverage)}</span>%）；另有籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed} 個不計入。品牌數＝有營業中櫃位的品牌。・<a href="/about/#numbers" class="underline">統計口徑說明</a>
+        其中 <span data-stat="malls.listed">{stats.mallsListed}</span> 個商場已收錄櫃位（收錄率 <span data-stat="coverage.pct">{fmtPct(stats.coverage)}</span>%）：完整收錄 <span data-stat="malls.complete">{stats.mallsComplete}</span>（<span data-stat="coverage.complete.pct">{fmtPct(stats.coverageComplete)}</span>%）、部分收錄 <span data-stat="malls.partial">{stats.mallsPartial}</span>（<span data-stat="coverage.partial.pct">{fmtPct(stats.coveragePartial)}</span>%），櫃位尚未收錄 {stats.mallsPending}（<span data-stat="coverage.pending.pct">{fmtPct(stats.coveragePending)}</span>%）。另有籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed} 個不計入。品牌數＝有營業中櫃位的品牌。・<a href="/about/#levels" class="underline">收錄完整度說明</a>
       </p>
     </div>
   </section>

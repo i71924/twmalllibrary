@@ -77,7 +77,7 @@ const keys = ['a', 'b', 'c', 'd'];
 <script>
   import { downloadCsv } from '../lib/csv';
   import { fmtPct } from '../lib/format';
-  type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; floors: number; mix: Record<string, number>; brands: number[] };
+  type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; partial?: boolean; floors: number; mix: Record<string, number>; brands: number[] };
   type Data = {
     asOf: string;
     categories: { code: string; name: string; icon: string; color: string }[];
@@ -152,6 +152,8 @@ const keys = ['a', 'b', 'c', 'd'];
           el('b', 'block text-base sm:text-lg', m.name),
           el('span', 'block text-xs text-muted', `${m.city}${m.district ?? ''}・${m.type}`),
         );
+        // 部分收錄：櫃位數只是下限，比較時要提醒
+        if (m.partial) c.append(el('span', 'mt-1 inline-block rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand', '部分收錄・櫃位數只是下限'));
         const stats = el('div', 'mt-3 grid grid-cols-3 gap-1 text-center');
         for (const [n, label] of [[m.units, '櫃位'], [m.brands.length, '品牌'], [m.floors, '樓層']] as const) {
           const s = el('div', 'rounded-xl bg-paper p-2');

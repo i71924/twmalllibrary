@@ -5,7 +5,7 @@ import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
 import Share from '../../components/Share.astro';
 import ExportBar from '../../components/ExportBar.astro';
-import { COVERAGE_DEFAULT_NOTE, MALL_STATUS, MALL_TYPE, categoryMix, coverageOf, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
+import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, categoryMix, coverageOf, db, fmtDate, floorCount, levelOf, ownerOf, staleDays } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 import { fmtPct } from '../../lib/format';
 
@@ -23,6 +23,8 @@ const floors = mall.buildings.flatMap((b) =>
   b.floors.filter((f) => f.units.some(visible)).map((f) => ({ ...f, building: b, key: `${b.id}-${f.id}` })),
 );
 const cov = coverageOf(mall);
+const level = levelOf(mall);
+const stale = mall.status !== 'closed' ? staleDays(mall) : 0;
 // 匯出：館棟、樓層、櫃位、品牌、業種、首次出現、最後確認
 const exportRows = floors.flatMap((f) =>
   f.units.filter(visible).map((u) => {
@@ -37,15 +39,19 @@ const pct = (n: number) => (n / mix.total) * 100;
 const pctText = (n: number) => fmtPct(pct(n));
 
 const { company, conglomerate } = ownerOf(mall);
-const info: { k: string; v: string | null | undefined; href?: string }[] = [
-  { k: '地址', v: mall.address },
+const info: { k: string; v: string | null | undefined; href?: string; note?: string | null }[] = [
+  { k: '地址', v: mall.address, note: mall.address_note },
   { k: '電話', v: mall.phone },
   { k: '交通', v: mall.transit },
   { k: '開幕', v: mall.opened ? `${mall.opened.replace('-', ' 年 ')} 月` : null },
   ...(mall.closed_on ? [{ k: '歇業', v: fmtDate(mall.closed_on) }] : []),
   // 營業面積：資料存坪數，顯示約略值
   { k: '營業面積', v: mall.floor_area_ping ? `約 ${mall.floor_area_ping.toLocaleString('zh-TW')} 坪` : null },
-  { k: '停車', v: mall.parking.car ? `汽車 ${mall.parking.car} 格` : null },
+  {
+    k: '停車',
+    v: mall.parking.car || mall.parking.motorcycle ? [mall.parking.car && `汽車 ${mall.parking.car.toLocaleString()} 格`, mall.parking.motorcycle && `機車 ${mall.parking.motorcycle.toLocaleString()} 格`].filter(Boolean).join('、') : null,
+    note: mall.parking_note,
+  },
   { k: '營運公司', v: company?.name ?? mall.operator, href: company ? `/companies/${company.id}/` : undefined },
   { k: '集團', v: conglomerate?.name, href: conglomerate ? `/groups/${conglomerate.id}/` : undefined },
 ];
@@ -73,15 +79,18 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
       )
     }
 
+    {mall.entity_note && <p class="mb-6 rounded-2xl border border-line bg-card p-4 text-sm text-muted"><b class="text-ink">商場範圍：</b>{mall.entity_note} <a href="/about/#entity" class="underline">判定方式</a></p>}
+
     <section class="mb-8 grid gap-4 lg:grid-cols-3">
       <div class="rounded-3xl border border-line bg-card p-5 lg:col-span-2">
         <dl class="grid gap-3 sm:grid-cols-2">
           {
-            info.map(({ k, v, href }) => (
+            info.map(({ k, v, href, note }) => (
               <div>
                 <dt class="text-xs text-muted">{k}</dt>
                 <dd class="text-sm">
                   {v ? href ? <a href={href} class="text-brand hover:underline">{v}</a> : v : <span class="text-muted">資料補充中</span>}
+                  {v && note && <span class="mt-0.5 block text-xs text-muted">{note}</span>}
                 </dd>
               </div>
             ))
@@ -116,16 +125,29 @@ const info: { k: string; v: string | null | undefined; href?: string }[] = [
         <h2 class="mb-2 text-xs text-muted">營業時間</h2>
         <p class="whitespace-pre-line text-sm">{hours ?? '資料補充中'}</p>
         <div class="mt-4 grid grid-cols-2 gap-2 text-center">
-          {cov === 'pending' ? (
-            <div class="col-span-2 rounded-2xl border border-dashed border-line p-3 text-sm"><b class="block">櫃位尚未收錄</b><span class="text-xs text-muted">不代表沒有店家，見下方說明</span></div>
+          {cov === 'pending' || cov === 'planned' || (cov === 'closed' && units.length === 0) ? (
+            <div class="col-span-2 rounded-2xl border border-dashed border-line p-3 text-sm">
+              <b class="block">{cov === 'planned' ? '尚未開幕' : cov === 'closed' ? '已歇業' : '櫃位尚未收錄'}</b>
+              <span class="text-xs text-muted">櫃位、樓層：—{cov === 'pending' && '（不代表沒有店家，見下方說明）'}</span>
+            </div>
           ) : (
             <>
-              <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{units.length}</b><span class="text-xs text-muted">櫃位</span></div>
+              <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{units.length}</b><span class="text-xs text-muted">{cov === 'closed' ? '歇業前櫃位' : '櫃位'}</span></div>
               <div class="rounded-2xl bg-paper p-3"><b class="block text-2xl font-black">{floorCount(mall)}</b><span class="text-xs text-muted">樓層</span></div>
             </>
           )}
         </div>
-        <p class="mt-3 text-xs text-muted">最後確認：{mall.meta.last_checked}</p>
+        {(level === 'complete' || level === 'partial') && (
+          <p class="mt-3 text-xs">
+            <a href="/about/#levels" class={`rounded-full px-2 py-0.5 font-bold ${level === 'partial' ? 'bg-brand-soft text-brand' : 'bg-paper text-muted'}`}>{LEVEL_LABEL[level]}</a>
+            {level === 'partial' && <span class="mt-1 block text-muted">{mall.coverage_note ?? PARTIAL_DEFAULT_NOTE}櫃位數只是下限。</span>}
+          </p>
+        )}
+        <p class="mt-3 text-xs text-muted">
+          {cov === 'listed' || cov === 'closed' ? '最後成功擷取' : '基本資料查證'}：{mall.meta.last_checked}
+          {stale > STALE_DAYS && <b class="block text-brand">⚠ 已 {stale} 天沒有更新成功，資料可能過期</b>}
+          <a href={mall.meta.source_url} target="_blank" rel="noopener" class="block underline hover:text-brand">資料來源：商場官網 ↗</a>
+        </p>
       </div>
     </section>
 

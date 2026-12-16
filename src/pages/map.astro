@@ -2,7 +2,7 @@
 // 商場地圖：全台營業中商場的位置，可依類型篩選，也可以找離自己最近的商場。
 import Base from '../layouts/Base.astro';
 import LeafletHead from '../components/LeafletHead.astro';
-import { MALL_TYPE, SCOPE, coverageOf, db, isActive, openUnits } from '../lib/data';
+import { MALL_TYPE, SCOPE, coverageOf, db, isActive, levelOf, openUnits } from '../lib/data';
 
 const { malls, groupById } = db();
 // 口徑同首頁：營業中（含整修中）；沒有座標的另外註明
@@ -20,6 +20,7 @@ const points = malls
     area: `${m.city}${m.district ?? ''}`,
     units: openUnits(m).length,
     pending: coverageOf(m) === 'pending',
+    partial: levelOf(m) === 'partial',
   }));
 const pendingN = points.filter((p) => p.pending).length;
 const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MALL_TYPE[t], n: points.filter((p) => p.type === t).length }));
@@ -64,7 +65,7 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
 </style>
 
 <script>
-  type P = { id: string; name: string; lat: number; lng: number; type: string; typeName: string; group: string; area: string; units: number; pending: boolean };
+  type P = { id: string; name: string; lat: number; lng: number; type: string; typeName: string; group: string; area: string; units: number; pending: boolean; partial: boolean };
   declare const L: any;
   const points = JSON.parse(document.getElementById('points')!.textContent!) as P[];
 
@@ -85,7 +86,7 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
     b.textContent = p.name;
     const meta = document.createElement('div');
     meta.style.cssText = 'color:#7a6e66;font-size:12px;margin:2px 0 6px';
-    meta.textContent = `${p.area}・${p.typeName}・${p.pending ? '櫃位尚未收錄' : `${p.units} 個櫃位`}`;
+    meta.textContent = `${p.area}・${p.typeName}・${p.pending ? '櫃位尚未收錄' : `${p.units} 個櫃位${p.partial ? '（部分收錄）' : ''}`}`;
     const a = document.createElement('a');
     a.href = `/malls/${p.id}/`;
     a.textContent = '看樓層與品牌 →';
