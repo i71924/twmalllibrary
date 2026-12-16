@@ -76,6 +76,8 @@ for (const x of words) byFirst.set(x.w[0], [...(byFirst.get(x.w[0]) ?? []), x]);
 
 const parentOf = new Map<string, { to: string; note: string }>();
 const unsureParent: string[] = [];
+// 給第二輪 AI 查證用的配對（scripts/brand-master-batch.ts 讀取）
+const candPairs: { a: string; b: string; kind: string; hint: string }[] = [];
 for (const x of words) {
   if (x.w.length < 2) continue;
   // 最長的前綴當主品牌（ADIDAS ORIGINALS KIDS → ADIDAS ORIGINALS 而不是 ADIDAS）；主品牌本身不能是子品牌
@@ -86,7 +88,7 @@ for (const x of words) {
   if (!y) continue;
   const suffix = x.w.slice(y.w.length).join(' ');
   if (LINE_SUFFIX.has(suffix) && !SKIP_PARENT_NAMES.has(name(x.id))) parentOf.set(x.id, { to: y.id, note: `產品線字尾 ${suffix}` });
-  else unsureParent.push(`- ${name(x.id)}（${locs.get(x.id) ?? 0} 櫃）→ ${name(y.id)}（${locs.get(y.id) ?? 0} 櫃）？多出「${suffix}」`);
+  else candPairs.push({ a: y.id, b: x.id, kind: 'sub?', hint: `多出「${suffix}」` }), unsureParent.push(`- ${name(x.id)}（${locs.get(x.id) ?? 0} 櫃）→ ${name(y.id)}（${locs.get(y.id) ?? 0} 櫃）？多出「${suffix}」`);
 }
 for (const [c, p, note] of MANUAL_PARENT) if (brands.has(c) && brands.has(p)) parentOf.set(c, { to: p, note });
 // 主品牌被合併掉時改指向保留的；主品牌自己是子品牌時往上找一層（只能一層）
@@ -113,7 +115,7 @@ const typos: string[] = [];
 for (let i = 0; i < L.length; i++)
   for (let j = i + 1; j < L.length; j++)
     if (L[i].k !== L[j].k && Math.abs(L[i].k.length - L[j].k.length) <= 1 && lev(L[i].k, L[j].k) === 1)
-      typos.push(`- ${name(L[i].id)}（${locs.get(L[i].id) ?? 0} 櫃）／${name(L[j].id)}（${locs.get(L[j].id) ?? 0} 櫃）`);
+      candPairs.push({ a: L[i].id, b: L[j].id, kind: 'typo?', hint: '英文差一個字母' }), typos.push(`- ${name(L[i].id)}（${locs.get(L[i].id) ?? 0} 櫃）／${name(L[j].id)}（${locs.get(L[j].id) ?? 0} 櫃）`);
 const han = (s: string) => (s.normalize('NFKC').match(/\p{Script=Han}+/gu) ?? []).join('');
 const dict = new Map<string, string>();
 for (const { id, w } of words) if (w.join('').length >= 3 && han(name(id)).length >= 2) dict.set(han(name(id)), id);
@@ -121,7 +123,7 @@ const hanOnly: string[] = [];
 for (const { b } of brands.values()) {
   if (rename.has(b.id) || latin(b.name).length) continue;
   const t = dict.get(han(b.name));
-  if (t && t !== b.id) hanOnly.push(`- ${b.name}（${locs.get(b.id) ?? 0} 櫃）＝ ${name(t)}（${locs.get(t) ?? 0} 櫃）？`);
+  if (t && t !== b.id) candPairs.push({ a: t, b: b.id, kind: 'zh?', hint: '中文名相同' }), hanOnly.push(`- ${b.name}（${locs.get(b.id) ?? 0} 櫃）＝ ${name(t)}（${locs.get(t) ?? 0} 櫃）？`);
 }
 
 // ---- 寫入 ----
@@ -160,6 +162,7 @@ if (!DRY) {
 
 const out = path.join(DATA, '..', 'raw', 'brand-master');
 fs.mkdirSync(out, { recursive: true });
+fs.writeFileSync(path.join(out, 'candidates.json'), JSON.stringify(candPairs, null, 1));
 fs.writeFileSync(
   path.join(out, 'candidates.md'),
   [

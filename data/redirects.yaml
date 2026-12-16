@@ -3,6 +3,7 @@
 malls:
   eskyland: eskymall
 brands:
+  "1929": 1929家居生活館
   1929居家生活館: 1929家居生活館
   1929英國比得兔寢具: 1929家居生活館
   21風味館: 21plus風味館
@@ -14,6 +15,7 @@ brands:
   4f-dalla: dalla
   5-0-fifty-percent: 50-fifty-percent
   7-11: 7-eleven
+  8happy-group: 8happy
   aape: aape-by-a-bathing-ape
   abc-mart-grand-stage: abc-mart
   abc-mart-mega-stage: abc-mart
@@ -22,6 +24,7 @@ brands:
   adidas-outlets: adidas-愛迪達
   adidas-sports-wear: adidas-愛迪達
   aili-luggage: aili-旅行箱-愛力
+  aili-montagut皮件-nyc紐約貓: aili-montagut-皮包-行李箱
   aisle: aisle-by-abcense
   animate-高雄站-pop-up-shop: animate
   anny-安妮公主-童裝: anny-princess-安妮公主
@@ -31,12 +34,16 @@ brands:
   asics-factory-outlet: asics亞瑟士
   aveda-salon: aveda-hair-salon
   babycoccole: 寶貝可可麗
+  backbone-studio: backbone-專業人體工學傢俱
   bbc: billionaire-boys-club
   bbl: bbl-premium
   beams-outlet: beams
   beard-papa-日樂芙台灣: beard-papas
+  bedroom-story-寢室物語: 寢室物語
   bisou-bisou-label: bisou-bisou
+  bonny-and-read-accessory: bonny-and-read
   boss-hugo-boss-雨果博斯: boss
+  bottega-veneta-bv: bottega-veneta
   bruno-café-不二弄咖啡: 不二弄咖啡
   bt-batier: 芭蒂爾-batier
   buger-king-漢堡王: 漢堡王
@@ -44,14 +51,21 @@ brands:
   butter-by-nail-nail: nail-nail
   caco-2: caco
   caco-ip-cafe: caco-cafe
+  caltan-design: caltan
+  calvin-klein-ck: calvin-klein
+  cama-現烘咖啡專門店: cama-cafe
   cambridge: university-of-cambridge
   cambridge-of-university: university-of-cambridge
   camel: camel-active
+  cellini皇齊家居-hembo: cellini-皇齊國際
   check-2-check: check-2-check-c2c
+  chickabiddy奇哥: 奇哥
   cle-de-peau-肌膚之鑰: clé-de-peau-beauté-肌膚之鑰
   cloudness: galeries-cloudness
   coach-outlet: coach
+  coco-jasmine可可茉: 可可茉
   cold-stone-café: cold-stone-酷聖石
+  cold-stone-creamery酷聖石冰淇淋: cold-stone-酷聖石
   cw: cw手機配件
   dailo-shop: dailo
   daiso: daiso-japan-大創百貨
@@ -59,6 +73,7 @@ brands:
   decorte-黛珂: cosme-decorte-黛珂
   desgin-pocket: design-pocket
   de德誼數位-apple專賣店: 德誼數位
+  dinner-jewelry-and-gift: dinner
   discovery: discovery-expedition
   dita-mart: dita
   diva-life: diva-life-chocolatier
@@ -67,8 +82,11 @@ brands:
   dycteam: dycteam-select-lab
   e001-classic: e001
   ea: ea女鞋
+  earth-music: earth-music-and-ecology
   earth-music-and-ecology-select-store-outlet: earth-music-and-ecology-select-store
   earth-music-and-ecology-super-premium-store: earth-music-and-ecology
+  ea流行女鞋: ea女鞋
+  erica-store-watch: erica-store
   estee-lauder-skin-longevity-institute: estee-lauder-雅詩蘭黛
   familymart: 全家便利超商
   fansfassiii-kryolan歌劇魅影: kryolan歌劇魅影
@@ -85,10 +103,13 @@ brands:
   gba吉比鮮釀: 吉比鮮釀餐廳gba-brewery-restaurant
   gbo-萬代官方扭蛋專賣店: gashapon萬代扭蛋店
   gennies-奇妮: gennies-maternity奇妮孕哺
+  gianni-chiarini-firenze: gianni-chiarini
   giorgid-varalli: giorgio-varalli
   giorgio-armani-beauty亞曼尼: giorgio-armani
+  gish: gish-beauty
   gloria-eyewear: gloria-葛洛麗雅
   glr: green-label-relaxing
+  gogo-sports: gogo-sport
   guang-an-jie廣安階: 廣安階
   gucci-men: gucci
   h-s-m: hart-schaffner-marx
@@ -107,6 +128,7 @@ brands:
   i-t-outlet: i-t
   ispo-outdoor: ispo
   jack-and-jones: jack-and-jones-2
+  jaeger-lecoulte: jaeger-lecoultre
   jepoque-entrepôt: jepoque
   jewerly-box: jewelry-box
   jieyune國際精品: jieyun
@@ -124,6 +146,7 @@ brands:
   ke嘉儀企業: ke嘉儀家電
   khun-rikon-瑞康屋: kuhn-rikon-瑞康屋
   kobe-sweets-cafe: kobe-sweets神戶果實
+  krispy-kreme-doughnuts: krispy-kreme
   k組曲: 組曲
   lartisan-parfumeur: l-and-lsquo-artisan-parfumeur
   lauren: lauren-ralph-lauren
@@ -136,13 +159,16 @@ brands:
   levis-2: levis
   levis-denim-iconic-store: levis
   lg-家電: lg
+  lg-集雅社: 集雅社
   life8-select-百貨全新概念店: life8
   little-house: the-little-house
   little-planet: little-planet-リトルプラネット
+  lock-and-lock: locknlock-樂扣樂扣
   lopia: lopia-japan
   lopia-premio: lopia-japan
   louis-vuitton-lv: louis-vuitton
   louis-vuitton-men: louis-vuitton
+  louisa: louisa-coffee
   lucyˊs: lucys
   ma-tsu-mi-2: ma-tsu-mi
   magic-touch点爭鮮: 点爭鮮
@@ -153,6 +179,8 @@ brands:
   maru: maru-a
   mauviel1830: mauviel
   mcs: mcs-marlboro-classics
+  mi-小米: 小米之家
+  mia-cbon-market: mia-cbon
   michael-kors-mk: michael-kors
   miss: miss-21
   mk-女性服飾: mk
@@ -161,12 +189,14 @@ brands:
   moss-cub: moss-club
   mother-goose-usa: mothergoose-鼎王鵝媽媽鍋具
   movenpick莫凡彼: 莫凡彼
+  moz-sweden: moz-瑞典駝鹿
   mr-咖哩mini: mr-咖哩
   mrs-fields-cookies-美國菲爾斯太太餅乾: mrs-fields-美國菲爾斯太太餅乾
   nara-camiciee: nara-camicie
   national-geographic: national-geographic-apparel-國家地理服飾
   nb: new-balance
   nb1906: new-balance
+  né-jewelry-and-life: ne-jewelry
   nespresso-boutique: nespresso
   new-balance-1906: new-balance
   new-balance-grey: new-balance
@@ -179,10 +209,12 @@ brands:
   nu: nu-健康守護鍺
   nu恩悠數位: nu-健康守護鍺
   oakley-ostore: oakley
+  ootoya-大戶屋: 大戶屋
   oright-spa香氛: oright-歐萊德
   ortr: oriental-traffic
   oshkosh-and-carters: carters-oshkosh
   otto2x玩劇寶貝: otto2-玩劇寶貝
+  pacez-rainbow-3c: pacez-rainbow
   palette: little-garden-palette
   pc休閒: pierre-cardin休閒服
   pepper-lunch-express-胡椒廚房: pepper-lunch-胡椒廚房
@@ -193,6 +225,8 @@ brands:
   philips-飛利浦-ph: philips-飛利浦
   phone-case-瘋殼子: 瘋殼子
   ping-golf: ping
+  polo-ralph-lauren-factory-store: polo-ralph-lauren
+  pop-mart-robo-shop: pop-mart-泡泡瑪特
   porter: porter-international
   poya: poya-beauty-寶雅
   ps-company: p-s-company
@@ -203,6 +237,8 @@ brands:
   rim: jins
   rim-by-jins: jins
   rs-and-bcg-頂級汽車維護中心: bcg汽車維護中心
+  saint-laurent-ysl: saint-laurent
+  samsonite-bag-store: samsonite-新秀麗
   samsonite-factory-outlet: samsonite-新秀麗
   samsung-體驗館維修中心-2f: samsung
   sanrio-gift-gate: sanrio
@@ -213,11 +249,14 @@ brands:
   sharp-tv: sharp
   socie-hair-salon: socie-hair施舒雅美髮沙龍
   sony: sony-store
+  sony-台北-101-直營店: sony-store
   spanconny飾品控: spanconny-accessory
+  spingle: spingle-move
   starbucks: starbucks-coffee-星巴克
   starbucks-星巴克-2f: starbucks-coffee-星巴克
   sun-orange: 陽光橘子
   switch-遊戲達人: 遊戲達人
+  syabu-yo-涮乃葉: 涮乃葉日式涮涮鍋
   t-and-z: trine-and-zen
   tai-yang-tang-太陽堂老店: 太陽堂
   taylormade-golf: taylormade
@@ -230,6 +269,7 @@ brands:
   the-premium-yamazaki: yamazaki山崎麵包
   the-whoo-后: whoo-后
   tiara-goods: tiara-tiara-goods
+  timberland-w: timberland-天柏嵐
   tion-belini-皮鞋: tino-bellini
   tod: tods
   tom-ford: tom-ford-beauty
@@ -241,20 +281,29 @@ brands:
   trendy-select-uniarts: uniarts
   trudon: cire-trudon
   tsuchiya-kaban: 土屋鞄製造所
+  tsutaya-bookstore-大直noke店: tsutaya-bookstore
   u-re: ure
   ugg-australia: ugg
   uniqlo-lifewear: uniqlo
+  unique-slime-lab-史萊姆實驗室: 史萊姆實驗室
+  unique史萊姆實驗室: 史萊姆實驗室
   united-arrows-ltd-outlet: united-arrows
   urban-research-outlet: urban-research
   vacanza: vacanza-accessory-假期飾品
+  vacheron-constantin-vc: vacheron-constantin-江詩丹頓
+  van-cleef-and-arpels-vca: van-cleef-and-arpels
   vicxxo-gallery: vicxxo
+  xolar-by-projext: xolar
   ybg: ybg-inc
   yen-line許艷玲: yen-lin-hsu-許艷玲
   yong-full-select: yong-full
   young-boss-group: ybg-inc
   ys: ys-yohji-yamamoto
   ysl: ysl-beaute-聖羅蘭
+  yves-saint-laurent-beauté-ysl-beauté: ysl-beaute-聖羅蘭
+  yves-saint-laurent-ysl: ysl-beaute-聖羅蘭
   zara-2f: zara
+  zara-man: zara
   うなぎ四代目菊川: うなぎ四代目菊かわ
   くら寿司: くら寿司-kura-sushi
   くら寿司-藏壽司: くら寿司-kura-sushi
@@ -281,11 +330,14 @@ brands:
   伊勢路-勝勢日式豬排: 伊勢路勝勢日式豬排
   伊甸按摩: 伊甸視障按摩
   伊聖詩: cosmescents-伊聖詩
+  伊聖詩芳療生活館: cosmescents-伊聖詩
   你滋美得: nutrimate-你滋美得
   佳佳甜品: 佳佳甜品-kaikai-dessert
   佳醫健康生活館: 佳醫
+  佳麗寶: kanebo-佳麗寶
   來思比: roomba-來思比
   依夢國際有限公司: 依夢京站店
+  倍優: biochem-倍優
   優迪: yodee-優迪
   元暉家電: 元暉綜合家電
   元氣熊: 元氣熊創意生活家居
@@ -303,13 +355,17 @@ brands:
   其曜玩具-bandai-hasbro孩之寶-bandi-sony-任天堂: toy-park其曜玩具
   冉冉: maison-zanzan
   凡蒂妮: sheridan-凡蒂妮
+  凱莉小姐: lady-kelly-凱莉小姐
   創作蛋包飯-蘋果樹: 創作蛋包飯-蘋果樹-pommes-ポムの樹
   力雄普洱茶專賣店: 力雄茶行
   動漫空間: myanime-square
   勝勢豬排: 伊勢路勝勢日式豬排
   勝博殿日式炸豬排: 勝博殿
   勝明文具: sanmin
-  古拉爵: 義式屋古拉爵
+  北陸: ho-ku-ri-ku-北陸
+  原燒: oh-my-原燒
+  古拉爵: café-grazie-義式屋古拉爵
+  台湾スシロー台灣壽司郎: 壽司郎
   台灣阿卡將本舖: akachan-honpo
   司康小売所: tutukaki-司康小売所
   合點壽司: 合點壽司gatten-sushi
@@ -323,13 +379,16 @@ brands:
   和民手作廚房-台灣和民: 和民手作廚房
   和牛涮-日式鍋物放題: 和牛涮
   咖哩咖哩-辰玟: 咖哩咖哩
-  咖樂迪: 咖樂迪咖啡農場
+  咖哩樹: curry-tree咖哩樹
+  咖樂迪: 咖樂迪咖啡農場-kaldi-coffee-farm
+  咖樂迪咖啡農場: 咖樂迪咖啡農場-kaldi-coffee-farm
   品東西: piin-品東西
   品東西家居: piin-品東西
   哈玩具: 哈玩具-hobby-toy
   哥本哈根: royalcopenhagen-皇家哥本哈根
-  喫茶趣: 天仁喫茶趣
+  喫茶趣: cha-for-tea天仁喫茶趣
   喬山: johnson-喬山
+  喬山健康器材: johnson-喬山
   喬治皮鞋: george喬治皮鞋
   喬義思窯烤手作廚房: 喬義思
   嘉丹妮爾: vecs-gardenia嘉丹妮爾
@@ -337,28 +396,37 @@ brands:
   嘉儀家品: ke嘉儀家電
   嘉儀家電: ke嘉儀家電
   嘉裕: carnival-嘉裕
+  噶瑪蘭威士忌: kavalan-whisky-噶瑪蘭威士忌
   坂角総本舖: 坂角總本舖
   均岱: 均岱鍋具
+  均岱鍋具kitchenspring: 均岱鍋具
   城市綠洲單車戶外生活館: 城市綠洲
   城市綠洲戶外生活館: 城市綠洲
   培芝: 培芝家電
   培芝家電-小家電: 培芝家電
   夏之戀: summer-love-夏之戀
   夏姿-陳: shiatzy-chen-夏姿
+  大創百貨: daiso-japan-大創百貨
   大古鐵器: 大古鑄鐵taku
+  大師修shifu: 大師修
   大師兄-大師兄國際: 大師兄銷魂麵舖
   大心: 大心新泰式麵食
   大心-瓦城泰統: 大心新泰式麵食
+  大心noodle-express: 大心新泰式麵食
   大慶: atunas-歐都納
   大戶屋-全家國際餐飲: 大戶屋
   大河屋-大河屋: 大河屋
   大河屋燒肉丼-串燒: 大河屋
   大漢酵素: biozyme-大漢酵素
+  天仁喫茶趣: cha-for-tea天仁喫茶趣
   天仁茗茶: ten-ren-天仁茗茶
   天仁釀茶所-天仁: 天仁釀茶所
+  太曼妮: kyocera-太曼妮
   太陽堂老店-太陽堂老店: 太陽堂
+  奇哥嬰童用品: 奇哥
   奇妮: gennies-maternity奇妮孕哺
   奇華: 奇華餅家
+  奎士咖啡: curista-coffee-奎士咖啡
   奧斯汀寢飾-austin-home: 奧斯汀寢飾
   好漢: good-guy-好漢
   好漢童鞋: good-guy-好漢
@@ -367,15 +435,20 @@ brands:
   安妮莎琳: anne-de-solene-安妮莎琳
   安心巧廚熟食櫃: 安心巧廚
   安心巧廚精肉櫃: 安心巧廚
+  安琪兒: angelbaby-安琪兒
   安琪麗娜-angelina: 安琪麗娜
   宏亞: 宏亞香水
   宗家-源吉兆庵-k-minamoto: minamoto-kitchoan-源吉兆庵
+  宜得利: nitori宜得利家居
   宜得利家居: nitori宜得利家居
   客美多咖啡-komeda-s-coffee: 客美多咖啡
   宮武讃岐烏龍麵: 本場香川宮武讃岐烏龍麵
+  寇比手工皮件colbie-leather: 寇比手工皮件
   富士健康館: fuji按摩椅
   富居山丘: 富山香堂
-  富發牌古著鞋: 富發牌
+  富發牌: 富發牌-fufa
+  富發牌古著鞋: 富發牌-fufa
+  富足康科技足墊: footdisc-富足康
   寬庭寢飾: kuan-s-living-寬庭
   寶儷妮可: poliniq
   寶雅: poya-beauty-寶雅
@@ -394,11 +467,13 @@ brands:
   山頂鳥: hilltop-山頂鳥
   巢家居: nest-巢家居
   帕泰家: baan-phadthai-帕泰家
+  席伊麗床墊: sealy-席伊麗
   席夢思: simmons-席夢思
   幸福台灣-宏遠: 幸福台灣
   康寧餐具: corelle-brands-康寧餐具
   康寧餐具-world-kitchen: corelle-brands-康寧餐具
   康是美藥妝店: cosmed-康是美
+  康是美藥粧店: cosmed-康是美
   康步: kybun
   康齡酒藏: corning-wine-house-康齡酒藏
   引雅: city-diamond-引雅
@@ -408,6 +483,7 @@ brands:
   彌生軒日式定食餐廳: yayoi-彌生軒
   彼得兔: peter-rabbit-home-studio
   御奉: 御奉茗茶
+  微兜: petit-doux微兜
   德國農莊餐茶館: b-and-g德國農莊複合式茶館
   德國雙人: zwilling-雙人
   德誼數位科技-data-express: 德誼數位
@@ -418,13 +494,16 @@ brands:
   快電商: check-2-check-c2c
   思薇爾: swear-思薇爾
   怡眾: 怡眾國際
+  怡眾國際-飛利浦ph: 怡眾國際
   恆隆行outlet-wmf: 恆隆行
+  惠而麗: 惠而麗-fairy
   愛力皮件: aili-旅行箱-愛力
   愛威-飽食食品: 愛威鐵盒餅乾
   愛德蘭絲: aderans愛德蘭絲
   愛維福: airweave愛維福
   戀家小鋪: 戀家小舖
   成真咖啡: 成真咖啡come-true-coffee
+  我挺你健康鞋: ustini我挺你健康鞋
   我適文創: i-am-我適文創
   戶外用品墾趣生活: 墾趣
   手信坊-手信坊: 手信坊
@@ -437,13 +516,18 @@ brands:
   摩洛索夫: morozoff-摩洛索夫
   撈八生: 撈八生海南雞飯-express
   敬統奧斯汀: 奧斯汀寢飾
+  文森先生: vincents-world文森先生
   斐利領帶: 斐利phelly
+  新宿勝博殿日式豬排: 勝博殿
   新巴黎香草麻辣滷味: 新巴黎
   新東陽: hsin-tung-yang-新東陽
+  新肌霓: ingeni-新肌霓
   新馬辣經典麻辣鍋: 新馬辣
   新高軒-南港新高軒: 新高軒
   施巴: sebamed-施巴
+  施華洛世奇: swarovski-施華洛世奇
   日出茶太-六角: 日出茶太
+  日式勝博殿炸豬排: 勝博殿
   日本丸亀製麵: 丸亀製麵
   日本橋浜町-大河屋: 大河屋
   旭集: 旭集-和食集錦
@@ -460,6 +544,7 @@ brands:
   春上布丁蛋糕-春上: 春上布丁蛋糕
   春水堂人文茶館: 春水堂
   時時香: 時時香shann-rice-bar
+  普格爾: puregear-普格爾
   晶澈: btp晶澈
   晶璽健康生活館: j-and-h-晶璽健康生活館
   晶碩光學: pegavision
@@ -472,9 +557,11 @@ brands:
   月之戀人: 月之戀人moon-lovers
   有情門: strauss有情門
   有情門style-and-design: strauss有情門
+  有記名茶: wang-tea-有記名茶
   未來實驗室: future-lab
   本村炸雞: bonchon-chicken-本村韓食炸雞
   本村炸雞-好食: bonchon-chicken-本村韓食炸雞
+  本村韓食炸雞: bonchon-chicken-本村韓食炸雞
   札幌藥粧: 札幌藥妝
   朱記餡餅: 朱記餡餅粥店
   朵茉麗蔻: domohorn-wrinkle-朵茉麗蔻
@@ -494,6 +581,7 @@ brands:
   松本清-matsukiyo: 松本清
   松本清-台灣松本清: 松本清
   松本清マツモトキヨシ: 松本清
+  板前中山: 板前中山-itamae-zonzen
   林曉同: lin-shiao-tung林曉同
   林曉同珠寶: lin-shiao-tung林曉同
   林臣英: nadia-lin-林臣英
@@ -504,10 +592,13 @@ brands:
   楊雪琪: shirley-yang-楊雪琪
   楓月: brand楓月
   楽玩多: waytofun
+  樂子: the-diner樂子
   樂澄童年書桌椅: 樂澄
   樂玩多: waytofun
   樺達奶茶-高雄車站店: 樺達奶茶
+  橋村炸雞: kyochon-taiwan-橋村炸雞
   橫山銘制三明治: 橫山銘制
+  檀島香港茶餐廳: honolulu-caf-and-eacute-檀島香港茶餐廳
   檀島香港餐廳: honolulu-caf-and-eacute-檀島香港茶餐廳
   歐莉寶: aurogem歐莉寶
   歐莉寶珠寶: aurogem歐莉寶
@@ -522,7 +613,8 @@ brands:
   法倈麗香水: 三宅一生香水
   法倈麗香水-三宅一生香水: 三宅一生香水
   法國的秘密甜點-薩摩亞: 法國的秘密甜點
-  法蝶: 法蝶珠寶
+  法蝶: 法蝶珠寶papillon-jewelry
+  法蝶珠寶: 法蝶珠寶papillon-jewelry
   洪瑞珍-良品嚴選: 洪瑞珍
   洪瑞珍三明治: 洪瑞珍
   海壽司togo: 海壽司
@@ -544,6 +636,8 @@ brands:
   漢來海港自助餐廳: 漢來海港餐廳
   漢堡排-嘉-ハンバーグ嘉: 漢堡排-嘉
   漢堡王-台鋼漢堡王: 漢堡王
+  潔麗雅: jollyard-潔麗雅
+  潤米: 潤米-roomy
   瀧厚-set-meal: 瀧厚牛排-瀧厚
   無印良品: muji
   牛品牛排: 牛品牛排專門店
@@ -551,6 +645,7 @@ brands:
   牛喜寿喜燒-水坎鍋: 牛喜-壽喜燒-水炊鍋
   牛頭牌: buffalo-牛頭
   特福: tefal
+  犀牛盾: 犀牛盾-rhinoshield
   王師父-王師父: 王師父餅舖
   王德傳: wang-de-chuan-王德傳
   玩具-反-斗城: 玩具-反-斗城-toys-r-us
@@ -559,28 +654,34 @@ brands:
   玩具反斗城-期間限定店: 玩具-反-斗城-toys-r-us
   玩的夥: wonderful-玩的夥
   珍有福: joyfull
+  瑞康屋: kuhn-rikon-瑞康屋
   瑞康屋life: kuhn-rikon-瑞康屋
   瑪登瑪朵: modern-girl-瑪登瑪朵
   瑪麗蓮: marilyn-瑪麗蓮
   璽味鱻: 壐品鱻
   璽品鱻: 壐品鱻
   璽星: jstar-璽星珠寶
+  璽星珠寶: jstar-璽星珠寶
   瓦城-瓦城泰統: 瓦城
   瓦城大心: 大心新泰式麵食
   瓦城大心新泰式麵食: 大心新泰式麵食
   瓦城泰國料理: 瓦城
+  瓦城泰式料理: 瓦城
   甜蜜約定: 2sweet甜蜜約定
   生活好品二店: 生活好品一店
   田原香-田原香: 田原香
   田原香滴雞精-baby-food: 田原香
   瘋水晶國際貿易有限公司: 瘋水晶
+  皇宣緣: mirror-皇宣緣
   益康屋: ucom-益康屋
   真愛密碼: jcode真愛密碼
   真珠: 真珠-台灣佳味
   知品縫紉: 知品兒童縫紉手作
   知覺: 知覺優格
+  石頭科技: roborock-石頭科技
   祿大-祿大: 祿大食品
   福湯岩盤浴-日式岩盤健美房: 福湯岩盤浴
+  萬國行李箱: eminent萬國
   科羅沙: croissant-科羅沙
   穿針引線: 穿針引線修改室
   竹云: zuyun竹云沉香
@@ -594,22 +695,28 @@ brands:
   紀伊國屋書店: books-kinokuniya紀伊國屋
   統一超商: 7-eleven
   綠藤生機: 綠藤生機greenvines
+  繼光香香雞: j-and-g-fried-chicken繼光香香雞
   羅德: braun-buffel羅德皮件
   羅絲美睡衣: rosemaid-羅絲美睡衣
   美國鵝媽媽: mothergoose-鼎王鵝媽媽鍋具
   美壽多: mr-cobbler美壽多
   美壽多修鞋: mr-cobbler美壽多
+  美威鮭魚: supreme-salmon美威鮭魚
   美珍香: bee-cheng-hiang-美珍香
   美珍香-台灣美珍香: bee-cheng-hiang-美珍香
   美體小舖: the-body-shop-美體小舖
+  義式屋古拉爵: café-grazie-義式屋古拉爵
   老乾杯: kanpai-classic-老乾杯
   老乾杯-乾杯: kanpai-classic-老乾杯
   老董牛肉麵-老董: 老董牛肉麵
+  老虎歡樂世界: 老虎歡樂世界-tigers-world
   老行家: lohongka-老行家
   老行家燕窩: lohongka-老行家
   耕讀園書香茶坊: 耕讀園
   聖瑪莉-歐立: 聖瑪莉
   聖荃: 聖荃童鞋
+  肯德基: kfc肯德基
+  脆司肯: crisken脆司肯
   膳魔師: thermos-膳魔師
   自由区: 自由區-area-free
   自由區: 自由區-area-free
@@ -622,11 +729,16 @@ brands:
   花田囍飾-昱馨: 花田囍飾
   花蓮扁食-拓荒者: 花蓮扁食
   花蓮扁食-蚵仔煎: 花蓮扁食
-  英格莉莉-六角: 英格莉莉
+  英格莉莉: engolili-英格莉莉
+  英格莉莉-六角: engolili-英格莉莉
   英茶香: hardy-and-ivy-英茶香
+  茉茉: more-cute茉茉
+  茶萃: 茶萃-cha-trade
   草本24-thymes: 草本24
   荷柏園: herbox-荷柏園
+  莆田: 莆田putien
   莎薇: savvy-莎薇
+  莎薇-and-嬪婷: savvy莎薇-been-teen嬪婷
   莎露: salute-莎露
   莫凡彼咖啡: 莫凡彼
   莫凡彼咖啡館: 莫凡彼
@@ -636,6 +748,7 @@ brands:
   華爾滋-and-歐威爾: orware-waltz華爾滋
   華齊堂: hua-chi-tang-華齊堂
   華齊堂真燕窩: hua-chi-tang-華齊堂
+  菲洛米娜: feilomina-菲洛米娜
   萊爾富超商: 萊爾富便利商店
   葡吉: 葡吉手工包子
   葡吉小廚-小吃-葡其: 葡吉手工包子
@@ -644,14 +757,18 @@ brands:
   蔬坊: the-greenery-蔬坊
   蕾莉歐: lerbolario-蕾莉歐
   蕾黛絲: ladies-蕾黛絲
-  薄多義義式手工披薩: 薄多義
+  薄多義: 薄多義bite-to-eat
+  薄多義義式手工披薩: 薄多義bite-to-eat
   藍天畫布azure-canvas: 藍天畫布
   藍天畫布有機棉: 藍天畫布
   藏壽司: くら寿司-kura-sushi
+  藏壽司-くら寿司: くら寿司-kura-sushi
   蘇菲亞: sophia-蘇菲亞
   蘇菲亞珠寶: sophia-蘇菲亞
+  蘋果泳裝: apple泳裝-蘋果泳裝
   虎牌: 虎牌-tiger
   西華: silwa-西華名鍋
+  訪韓國傳統豆腐鍋: fond-訪韓國傳統豆腐鍋
   許艷玲: yen-lin-hsu-許艷玲
   詩特莉: aunt-stella-詩特莉
   詩特莉手工餅乾: aunt-stella-詩特莉
@@ -668,12 +785,14 @@ brands:
   豬帽子boarhat-模型玩具店: 豬帽子
   豬帽子模型: 豬帽子
   貓茶町-台灣茶食: 貓茶町
+  貝印: kai貝印
   貝里尼: tino-bellini
   貳樓-貳樓: 貳樓
   貳樓餐廳: 貳樓
   貳樓餐廳second-floor: 貳樓
   資生堂-國際櫃: shiseido國際櫃-資生堂國際櫃
   賴山嶼麻辣燙: 賴山嶼
+  起士公爵: cheese-duke-起士公爵
   路人咖啡-7-號店: 路人咖啡
   輝葉: huei-yeh-輝葉
   輝葉良品: huei-yeh-輝葉
@@ -682,9 +801,11 @@ brands:
   追風奇幻島-愛力獅的奇幻漂流: 追風奇幻島
   這味泰泰-mrs-thai: 這味泰泰
   進發家jin-fa-jia: 進發家
+  遊戲巨蛋: games-pro-遊戲巨蛋
   遊戲愛樂園: 遊戲愛樂園yu-kids-island
   遊戲達人任天堂授權商品旗艦店: 遊戲達人
   達橙生活館: 達橙生活館-dr-origins
+  邱明珠: 邱明珠chiu-min-chu
   郡是: gunze
   郭元益-郭元益: 郭元益
   郭榮市-郭榮市: 郭榮市手工火腿
@@ -694,13 +815,17 @@ brands:
   酷聖石冰淇淋: cold-stone-酷聖石
   重要的小事-littlematter: 重要的小事
   野獸國: beast-kingdom野獸國
+  野獸國自動販賣機: beast-kingdom野獸國
   金子半之助-金御賞: 金子半之助
   金子半之助天婦羅: 金子半之助
   金安德森皮件-i館-2f-室內區-gozo前: 金安德森皮件
   金格名床: 金格名床king-koil
   金格長崎蛋糕: konig-金格
   金石堂書店: 金石堂
+  金華歌爾: la-vie-aisee-金華歌爾
+  金鈿珠寶: gindian-金鈿珠寶
   金鹿睡衣: 金鹿
+  銀世代: silver-g-銀世代
   銀座杏子-王座國際: 銀座杏子日式豬排
   銀座杏子豬排: 銀座杏子日式豬排
   銀座白石: ginza-diamond-shiraishi
@@ -710,6 +835,7 @@ brands:
   鑽石屋: diamond-house-鑽石屋
   鑽石屋珠寶: diamond-house-鑽石屋
   長-魚屋-豊漁: 長浜魚屋
+  閃動格子: 閃動格子-cybercube
   開丼: 開丼-燒肉vs丼飯
   開丼-燒肉vs丼飯-by-胡同: 開丼-燒肉vs丼飯
   開飯: 開飯川食堂
@@ -724,6 +850,8 @@ brands:
   阿聰師-沃農士食品: 阿聰師
   阿默蛋糕-新默: amo-阿默蛋糕
   陶板屋: 陶板屋和風創作料理
+  隨想園: casual-living隨想園
+  雅聞倍優: biochem-倍優
   集雅社av家電: 集雅社
   集雅社gseven: 集雅社
   集雅社智慧生活體驗館: 集雅社
@@ -731,6 +859,7 @@ brands:
   雙木林手作包子饅頭: 雙木林
   雞三和-王座國際: 雞三和
   雪坊: snow-factory-雪坊優格
+  雪坊優格: snow-factory-雪坊優格
   雪坊精品優格: snow-factory-雪坊優格
   雪嶽山: 雪嶽山韓式料理
   雪花秀: sulwhasoo-雪花秀
@@ -745,6 +874,7 @@ brands:
   頂呱呱-頂呱呱: tkk-頂呱呱
   順成蛋糕-順成食品: 順成蛋糕
   飛利浦-宏星: 宏星飛利浦智能居家
+  飛利浦家電: philips-飛利浦
   飛利浦美容家電: philips-飛利浦
   香港啟泰: kaitai-香港啟泰
   香草集: 香草集-just-herb
@@ -752,6 +882,7 @@ brands:
   高島-takasima: takashima-高島
   高美芬: 高美芬kao-mei-fen
   高麗園mini: 高麗園
+  高麗園銅盤烤肉: 高麗園
   鬆鶴張力平衡專家: 鬆鶴
   鬍子茶: 鬍子茶whos-tea
   鬍子茶-樂陶: 鬍子茶whos-tea
@@ -759,6 +890,7 @@ brands:
   鶿克米: tsukumi
   鷄湯桑: 雞湯桑
   麗嬰房: les-enphants-麗嬰房
+  麗嬰房嬰童用品: les-enphants-麗嬰房
   麥當勞: mcdonalds-麥當勞
   麥當勞-和德昌: mcdonalds-麥當勞
   麥當勞-和德昌-免稅: mcdonalds-麥當勞
@@ -766,10 +898,13 @@ brands:
   黑橋牌-黑橋牌: 黑橋牌
   黑毛屋-乾杯: 黑毛屋
   黛安芬: triumph-黛安芬
+  黛珂: cosme-decorte-黛珂
   點8號-星級名廚點心專賣: 點8號
+  點睛品chow-sang-sang-group: 點睛品
   點石齋: 點石齋-jade-com
   點點心: 點點心-dimdimsum-taiwan
   點點心-點點心: 點點心-dimdimsum-taiwan
+  點點心dim-dim-sum: 點點心-dimdimsum-taiwan
   點點心signature: 點點心-dimdimsum-taiwan
   鼎泰豐: dintaifung-鼎泰豐
   鼎王鵝媽媽鍋具: mothergoose-鼎王鵝媽媽鍋具
