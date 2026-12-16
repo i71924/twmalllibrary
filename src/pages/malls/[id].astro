@@ -7,6 +7,7 @@ import Share from '../../components/Share.astro';
 import ExportBar from '../../components/ExportBar.astro';
 import { COVERAGE_DEFAULT_NOTE, MALL_STATUS, MALL_TYPE, categoryMix, coverageOf, db, fmtDate, floorCount, ownerOf } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
+import { fmtPct } from '../../lib/format';
 
 export function getStaticPaths() {
   return db().malls.map((mall) => ({ params: { id: mall.id }, props: { mall } }));
@@ -33,7 +34,7 @@ const multiBuilding = mall.buildings.length > 1;
 const hours = mall.hours?.replace(/\n{2,}/g, '\n');
 const mix = categoryMix(mall);
 const pct = (n: number) => (n / mix.total) * 100;
-const pctText = (n: number) => (pct(n) < 1 ? '<1' : Math.round(pct(n)).toString());
+const pctText = (n: number) => fmtPct(pct(n));
 
 const { company, conglomerate } = ownerOf(mall);
 const info: { k: string; v: string | null | undefined; href?: string }[] = [

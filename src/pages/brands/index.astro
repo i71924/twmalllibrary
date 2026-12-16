@@ -1,11 +1,13 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { db, initialOf } from '../../lib/data';
+import { SCOPE, activeBrandIds, db, initialOf } from '../../lib/data';
 
 const { brands, locationsByBrand } = db();
+// 口徑同首頁「品牌」：有營業中櫃位的品牌
+const ids = activeBrandIds();
 const rows = brands
+  .filter((b) => ids.has(b.id))
   .map((b) => ({ b, n: new Set(locationsByBrand.get(b.id)?.map((l) => l.mall.id)).size, g: initialOf(b.name) }))
-  .filter((r) => r.n > 0)
   .sort((a, b) => a.b.name.localeCompare(b.b.name, 'zh-Hant', { sensitivity: 'base' }));
 const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => rows.some((r) => r.g === g));
 ---
@@ -13,7 +15,7 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
 <Base title="品牌總覽" description="依字首瀏覽全台商場的品牌，查看每個品牌開在哪些商場。">
   <h1 class="mb-2 mt-8 text-3xl font-black">品牌總覽</h1>
   <p class="mb-4 text-muted">
-    共 {rows.length.toLocaleString()} 個品牌・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>
+    共 <span data-stat="brands.active" title={SCOPE.brands}>{rows.length.toLocaleString()}</span> 個品牌（有營業中櫃位的）・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>
   </p>
   <input
     id="q"

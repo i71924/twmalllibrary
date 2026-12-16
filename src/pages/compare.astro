@@ -3,10 +3,10 @@
 // 網址參數 ?a=&b=&c=&d=（c、d 可省略），可以直接分享。結果可下載 CSV。
 import Base from '../layouts/Base.astro';
 import Share from '../components/Share.astro';
-import { CITY_ORDER, coverageOf, db } from '../lib/data';
+import { CITY_ORDER, coverageOf, db, isActive } from '../lib/data';
 
 const { malls } = db();
-const open = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'listed');
+const open = malls.filter((m) => isActive(m) && coverageOf(m) === 'listed');
 // 櫃位尚未收錄的商場不能比較，但網址帶到時要說明原因（不能讓人誤以為 0 櫃位）
 const pending = Object.fromEntries(malls.filter((m) => coverageOf(m) === 'pending').map((m) => [m.id, m.name]));
 const cities = [...new Set(open.map((m) => m.city))].sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
@@ -37,7 +37,7 @@ const keys = ['a', 'b', 'c', 'd'];
     }
   </div>
 
-  <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 {open.length} 個商場；另有 {Object.keys(pending).length} 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。</p>
+  <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 <span data-stat="malls.listed">{open.length}</span> 個營業中商場；另有 <span data-stat="malls.pending">{Object.keys(pending).length}</span> 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。「同類型平均」也只用已收錄櫃位的商場計算，每館權重相同。百分比四捨五入到小數第一位。</p>
   <script type="application/json" id="pending" set:html={JSON.stringify(pending)} />
   <p id="hint" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選至少兩個不同的商場。</p>
   <p id="loading" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
@@ -76,6 +76,7 @@ const keys = ['a', 'b', 'c', 'd'];
 
 <script>
   import { downloadCsv } from '../lib/csv';
+  import { fmtPct } from '../lib/format';
   type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; floors: number; mix: Record<string, number>; brands: number[] };
   type Data = {
     asOf: string;
@@ -112,7 +113,7 @@ const keys = ['a', 'b', 'c', 'd'];
     return data;
   }
   const pct = (n: number, d: number) => (d ? (n / d) * 100 : 0);
-  const fmt = (p: number) => (p > 0 && p < 1 ? '<1' : Math.round(p).toString());
+  const fmt = fmtPct;
 
   async function render() {
     const ids = sels.map((s) => s.value);
@@ -165,7 +166,7 @@ const keys = ['a', 'b', 'c', 'd'];
     // 對照的類型：預設第一個商場的類型
     const typeSel = $<HTMLSelectElement>('avg-type');
     if (!avgType || !d.typeAvg[avgType]) avgType = ms[0].type;
-    typeSel.replaceChildren(...Object.entries(d.typeAvg).map(([t, v]) => new Option(`${t}平均（${v.n} 館）`, t, false, t === avgType)));
+    typeSel.replaceChildren(...Object.entries(d.typeAvg).map(([t, v]) => new Option(`${t}平均（已收錄 ${v.n} 館）`, t, false, t === avgType)));
     typeSel.onchange = () => ((avgType = typeSel.value), render());
     const avg = d.typeAvg[avgType];
 
@@ -173,7 +174,7 @@ const keys = ['a', 'b', 'c', 'd'];
     const cats = [...d.categories, { code: '', name: '尚未分類', icon: '', color: 'var(--color-line)' }];
     const bars: { label: string; share: (code: string) => number }[] = [
       ...ms.map((m) => ({ label: `${letter(m)}．${m.name}`, share: (code: string) => pct(m.mix[code] ?? 0, m.units) })),
-      { label: `${avgType}平均（${avg.n} 館）`, share: (code: string) => (avg.mix[code] ?? 0) * 100 },
+      { label: `${avgType}平均（已收錄櫃位的 ${avg.n} 館）`, share: (code: string) => (avg.mix[code] ?? 0) * 100 },
     ];
     $('mix').replaceChildren(
       ...bars.map((b, i) => {

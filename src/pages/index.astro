@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import MallCard from '../components/MallCard.astro';
 import BrandAvatar from '../components/BrandAvatar.astro';
 import Search from '../components/Search.astro';
-import { CITY_ORDER, db, openUnits, siteStats } from '../lib/data';
+import { CITY_ORDER, SCOPE, db, isActive, openUnits, siteStats } from '../lib/data';
+import { fmtPct } from '../lib/format';
 
 const { malls, brands, locationsByBrand, categories } = db();
 const stats = siteStats();
@@ -12,7 +13,8 @@ const topBrands = brands
   .filter((x) => x.n > 1)
   .sort((a, b) => b.n - a.n || a.b.name.localeCompare(b.b.name))
   .slice(0, 12);
-const cities = CITY_ORDER.map((c) => ({ c, n: malls.filter((m) => m.city === c && m.status !== 'closed' && m.status !== 'planned').length })).filter((x) => x.n > 0);
+// 縣市數字的口徑同首頁統計：營業中（含整修中）；商場列表的縣市篩選另含籌備中、已歇業
+const cities = CITY_ORDER.map((c) => ({ c, n: malls.filter((m) => m.city === c && isActive(m)).length })).filter((x) => x.n > 0);
 const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).length).slice(0, 6);
 ---
 
@@ -24,11 +26,13 @@ const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).le
       <p class="mx-auto mt-3 max-w-xl text-muted">一次查遍全台百貨、購物中心與 Outlet 的樓層和品牌。</p>
       <div class="mx-auto mt-6 max-w-2xl text-left"><Search /></div>
       <div class="mt-6 flex justify-center gap-6 text-sm">
-        <div><b class="block text-2xl font-black">{stats.malls}</b><span class="text-muted">個營業中商場</span></div>
-        <div><b class="block text-2xl font-black">{stats.brands.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
-        <div><b class="block text-2xl font-black">{stats.units.toLocaleString()}</b><span class="text-muted">個櫃位</span></div>
+        <div title={SCOPE.active}><b class="block text-2xl font-black" data-stat="malls.active">{stats.malls}</b><span class="text-muted">個營業中商場</span></div>
+        <div title={SCOPE.brands}><b class="block text-2xl font-black" data-stat="brands.active">{stats.brands.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
+        <div title={SCOPE.units}><b class="block text-2xl font-black" data-stat="units.active">{stats.units.toLocaleString()}</b><span class="text-muted">個營業中櫃位</span></div>
       </div>
-      <p class="mt-2 text-xs text-muted">其中 {stats.mallsListed} 個商場已收錄櫃位（{stats.coverage}%）・<a href="/about/#coverage" class="underline">收錄範圍說明</a></p>
+      <p class="mt-2 text-xs text-muted">
+        其中 <span data-stat="malls.listed">{stats.mallsListed}</span> 個商場已收錄櫃位（收錄率 <span data-stat="coverage.pct">{fmtPct(stats.coverage)}</span>%）；另有籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed} 個不計入。品牌數＝有營業中櫃位的品牌。・<a href="/about/#numbers" class="underline">統計口徑說明</a>
+      </p>
     </div>
   </section>
 
@@ -62,9 +66,10 @@ const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).le
 
   <section class="mb-12 grid gap-6 lg:grid-cols-2">
     <div>
-      <h2 class="mb-4 text-xl font-black">依縣市瀏覽</h2>
+      <h2 class="mb-1 text-xl font-black">依縣市瀏覽</h2>
+      <p class="mb-3 text-xs text-muted">數字是營業中商場數；點進去的商場列表另含籌備中、已歇業。</p>
       <div class="flex flex-wrap gap-2">
-        {cities.map(({ c, n }) => <a href={`/malls/?city=${encodeURIComponent(c)}`} class="rounded-full border border-line bg-card px-4 py-2 text-sm hover:border-brand">{c} <span class="text-muted">{n}</span></a>)}
+        {cities.map(({ c, n }) => <a href={`/malls/?city=${encodeURIComponent(c)}`} class="rounded-full border border-line bg-card px-4 py-2 text-sm hover:border-brand">{c} <span class="text-muted" data-stat={`city.active:${c}`}>{n}</span></a>)}
       </div>
     </div>
     <div>

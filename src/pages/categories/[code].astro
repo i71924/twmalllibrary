@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import ExportBar from '../../components/ExportBar.astro';
-import { db } from '../../lib/data';
+import { activeBrandIds, db } from '../../lib/data';
 import type { CategoryNode, Mall } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -22,9 +22,10 @@ const code = child?.code ?? parent.code;
 const title = child ? child.name : parent.name;
 const inCat = (c: string | null) => !!c && (c === code || c.startsWith(code + '.'));
 
-// 品牌：只列目前有營業中櫃位的
+// 品牌：只列目前有營業中櫃位的（口徑同首頁「品牌」）
+const ids = activeBrandIds();
 const rows = brands
-  .filter((b) => inCat(b.category))
+  .filter((b) => inCat(b.category) && ids.has(b.id))
   .map((b) => {
     const locs = locationsByBrand.get(b.id) ?? [];
     return { b, malls: new Set(locs.map((l) => l.mall.id)).size, sub: categoryName.get(b.category!)?.name };
@@ -46,7 +47,7 @@ const maxBrands = topMalls[0]?.brands.size ?? 1;
 
 const subs = parent.children.map((ch) => ({
   ...ch,
-  n: brands.filter((b) => (b.category === ch.code || b.category?.startsWith(ch.code + '.')) && (locationsByBrand.get(b.id)?.length ?? 0) > 0).length,
+  n: brands.filter((b) => (b.category === ch.code || b.category?.startsWith(ch.code + '.')) && ids.has(b.id)).length,
 }));
 ---
 
@@ -61,7 +62,7 @@ const subs = parent.children.map((ch) => ({
   <h1 class="mb-2 mt-2 flex items-center gap-2 text-3xl font-black">
     <span>{parent.icon}</span>{title}
   </h1>
-  <p class="mb-5 text-muted">共 {rows.length.toLocaleString()} 個品牌，分布在 {byMall.size} 個商場</p>
+  <p class="mb-5 text-muted">共 <span data-stat={`cat.brands:${code}`}>{rows.length.toLocaleString()}</span> 個品牌（品牌數，只算有營業中櫃位的），共 {[...byMall.values()].reduce((n, m) => n + m.units, 0).toLocaleString()} 個營業中櫃位，分布在 {byMall.size} 個商場</p>
 
   <ul class="mb-8 flex flex-wrap gap-1.5 text-sm">
     {child && (

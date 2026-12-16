@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { Agent, Brand, CategoryNode, Company, Conglomerate, Group, Mall, type Unit } from './schema';
+import { pct1 } from './format';
 
 const DATA = path.resolve(process.cwd(), 'data');
 
@@ -86,32 +87,58 @@ export const coverageOf = (mall: Mall): Coverage =>
 
 export const COVERAGE_DEFAULT_NOTE = '官網沒有可擷取的櫃位清單，本站暫時只收錄商場基本資料。';
 
+/** 營業中（含整修中）：全站「商場數」的母體。籌備中、已歇業另計。 */
+export const isActive = (m: Mall) => m.status === 'open' || m.status === 'renovating';
+
+/**
+ * 數字口徑的標準說法。頁面上每個數字旁邊的口徑說明一律從這裡取，同一個口徑全站同一句話。
+ * 對帳腳本 scripts/check-numbers.ts 也以這些口徑為準。
+ */
+export const SCOPE = {
+  active: '營業中（含整修中）的商場，不含籌備中、已歇業',
+  all: '全部商場，含營業中、籌備中、已歇業',
+  listed: '營業中且已收錄櫃位的商場',
+  units: '營業中商場裡營業中的櫃位',
+  brands: '目前至少有一個營業中櫃位的品牌（品牌數，不是櫃位數）',
+  conglomerates: '旗下有營業中商場的集團',
+} as const;
+
+let activeBrandCache: Set<string> | null = null;
+/** 至少有一個營業中櫃位（在營業中商場）的品牌 id：品牌總覽、分類、首頁、資料說明共用。 */
+export function activeBrandIds() {
+  if (activeBrandCache) return activeBrandCache;
+  const { brands, locationsByBrand } = db();
+  return (activeBrandCache = new Set(brands.filter((b) => locationsByBrand.get(b.id)?.some((l) => isActive(l.mall))).map((b) => b.id)));
+}
+
 /**
  * 全站統計口徑（首頁、商場列表、集團、資料說明等處一律從這裡取數字）：
  * - 商場：營業中（含整修中）的才算「商場」，籌備中、已歇業另計
  * - 櫃位：營業中商場裡營業中的櫃位
  * - 品牌：至少有一個營業中櫃位的品牌
  * - 集團、營運公司：至少有一個營業中商場的才算
+ * - 收錄率：已收錄櫃位的商場 ÷ 營業中商場，一位小數
  */
 export function siteStats() {
-  const { malls, brands, locationsByBrand, conglomerates, companies } = db();
-  const active = malls.filter((m) => m.status === 'open' || m.status === 'renovating');
+  const { malls, conglomerates, companies } = db();
+  const active = malls.filter(isActive);
   const listed = active.filter((m) => coverageOf(m) === 'listed');
   const activeCompanies = new Set(active.map((m) => m.company).filter(Boolean) as string[]);
   const activeCong = new Set(
     companies.filter((c) => activeCompanies.has(c.id) && c.conglomerate).map((c) => c.conglomerate as string),
   );
   return {
+    mallsAll: malls.length,
     malls: active.length,
     mallsListed: listed.length,
     mallsPending: active.length - listed.length,
     mallsPlanned: malls.filter((m) => m.status === 'planned').length,
     mallsClosed: malls.filter((m) => m.status === 'closed').length,
     units: active.reduce((n, m) => n + openUnits(m).length, 0),
-    brands: brands.filter((b) => locationsByBrand.get(b.id)?.some((l) => l.mall.status !== 'closed')).length,
+    brands: activeBrandIds().size,
     conglomerates: conglomerates.filter((c) => activeCong.has(c.id)).length,
     companies: activeCompanies.size,
-    coverage: active.length ? Math.round((listed.length / active.length) * 100) : 0,
+    coverage: pct1(listed.length, active.length),
   };
 }
 

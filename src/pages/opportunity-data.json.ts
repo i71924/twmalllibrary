@@ -1,11 +1,11 @@
 // 招商開發清單的資料（品牌頁按下「看清單」才載入）：
 // 每個業種中類 → 各商場裡這個業種的品牌。只含營業中、已收錄櫃位的商場。
 import type { APIRoute } from 'astro';
-import { coverageOf, db, lastChecked } from '../lib/data';
+import { coverageOf, db, isActive, lastChecked } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const { malls, brandById } = db();
-  const list = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'listed');
+  const list = malls.filter((m) => isActive(m) && coverageOf(m) === 'listed');
   const brandIdx = new Map<string, number>();
   const brands: [string, string][] = [];
   const cats: Record<string, Record<number, number[]>> = {};

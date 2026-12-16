@@ -2,11 +2,13 @@
 // 商場地圖：全台營業中商場的位置，可依類型篩選，也可以找離自己最近的商場。
 import Base from '../layouts/Base.astro';
 import LeafletHead from '../components/LeafletHead.astro';
-import { MALL_TYPE, coverageOf, db, openUnits } from '../lib/data';
+import { MALL_TYPE, SCOPE, coverageOf, db, isActive, openUnits } from '../lib/data';
 
 const { malls, groupById } = db();
+// 口徑同首頁：營業中（含整修中）；沒有座標的另外註明
+const noGeo = malls.filter((m) => isActive(m) && !m.geo);
 const points = malls
-  .filter((m) => m.geo && m.status === 'open')
+  .filter((m) => m.geo && isActive(m))
   .map((m) => ({
     id: m.id,
     name: m.name,
@@ -26,11 +28,13 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
 <Base title="商場地圖" description="在地圖上查看全台百貨公司、購物中心、Outlet 的位置，找離你最近的商場。">
   <LeafletHead slot="head" />
   <h1 class="mb-2 mt-8 text-3xl font-black">商場地圖</h1>
-  <p class="mb-4 text-muted">全台 {points.length} 個營業中的商場，點標記看櫃位數與連結。空心標記的 {pendingN} 個商場櫃位尚未收錄。</p>
+  <p class="mb-4 text-muted">
+    全台 <span data-stat="map.total" title={SCOPE.active}>{points.length}</span> 個營業中（含整修中）的商場，不含籌備中、已歇業；點標記看櫃位數與連結。空心標記的 <span data-stat="malls.pending">{pendingN}</span> 個商場櫃位尚未收錄。{noGeo.length > 0 && <>另有 <span data-stat="map.nogeo">{noGeo.length}</span> 個商場還沒有座標，沒有出現在地圖上（{noGeo.map((m) => m.name).join('、')}）。</>}
+  </p>
 
   <div class="mb-3 flex flex-wrap items-center gap-1.5 text-sm" id="types">
     <button type="button" data-type="" class="map-chip" aria-pressed="true">全部 {points.length}</button>
-    {types.map((x) => <button type="button" data-type={x.t} class="map-chip" aria-pressed="false">{x.name} {x.n}</button>)}
+    {types.map((x) => <button type="button" data-type={x.t} class="map-chip" aria-pressed="false">{x.name} <span data-stat={`map.type:${x.name}`}>{x.n}</span></button>)}
     <button type="button" id="near" class="ml-auto rounded-full bg-brand px-4 py-1.5 font-bold text-white hover:opacity-90">📍 離我最近</button>
   </div>
 

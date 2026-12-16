@@ -1,25 +1,52 @@
 ---
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
-import { CITY_ORDER, MALL_TYPE, db, ownerOf, siteStats } from '../../lib/data';
+import { CITY_ORDER, MALL_TYPE, SCOPE, coverageOf, db, ownerOf, siteStats } from '../../lib/data';
 
 const { malls, conglomerates } = db();
 const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c));
 const types = Object.entries(MALL_TYPE).filter(([t]) => malls.some((m) => m.type === t));
-// 集團依旗下商場數排序
+// 集團依旗下商場數排序（這裡的數字是全部狀態，與篩選結果同一口徑；集團頁只算營業中）
 const groupCount = new Map<string, number>();
 for (const m of malls) {
   const c = ownerOf(m).conglomerate;
   if (c) groupCount.set(c.id, (groupCount.get(c.id) ?? 0) + 1);
 }
+const noGroup = malls.filter((m) => !ownerOf(m).conglomerate).length;
 const stats = siteStats();
 const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => groupCount.get(b.id)! - groupCount.get(a.id)!);
+const cov = (v: string) => malls.filter((m) => coverageOf(m) === v).length;
+// 篩選按鈕：[值, 名稱, 初始數字（沒有任何篩選時）]
+const filters: { key: string; label: string; all: string; chips: [string, string, number][] }[] = [
+  { key: 'city', label: '縣市', all: '全部縣市', chips: cities.map((c) => [c, c, malls.filter((m) => m.city === c).length]) },
+  {
+    key: 'coverage',
+    label: '狀態',
+    all: '全部狀態',
+    chips: [
+      ['listed', '已收錄櫃位', cov('listed')],
+      ['pending', '櫃位尚未收錄', cov('pending')],
+      ['planned', '籌備中', cov('planned')],
+      ['closed', '已歇業', cov('closed')],
+    ],
+  },
+  { key: 'type', label: '類型', all: '全部類型', chips: types.map(([t, label]) => [t, label, malls.filter((m) => m.type === t).length]) },
+  {
+    key: 'conglomerate',
+    label: '集團',
+    all: '全部集團',
+    chips: [...groups.map((c): [string, string, number] => [c.id, c.name, groupCount.get(c.id)!]), ['none', '不屬於集團', noGroup]],
+  },
+];
 ---
 
 <Base title="全台商場" description="依縣市、類型、營運公司與集團查詢全台百貨公司、購物中心、Outlet。">
   <h1 class="mb-2 mt-8 text-3xl font-black">全台商場</h1>
-  <p class="mb-4 text-muted">
-    顯示 <b id="count">{malls.length}</b> 個・營業中 {stats.malls} 個（已收錄櫃位 {stats.mallsListed}、<a href="/about/#coverage" class="underline">櫃位尚未收錄</a> {stats.mallsPending}），籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed}・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較兩個商場 →</a>
+  <p class="mb-1 text-muted">
+    顯示 <b id="count" data-stat="malls.all">{malls.length}</b> 個商場（含籌備中、已歇業）・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較商場 →</a>
+  </p>
+  <p class="mb-4 text-xs text-muted">
+    全站：營業中 <span data-stat="malls.active" title={SCOPE.active}>{stats.malls}</span> 個（已收錄櫃位 <span data-stat="malls.listed">{stats.mallsListed}</span>、<a href="/about/#coverage" class="underline">櫃位尚未收錄</a> <span data-stat="malls.pending">{stats.mallsPending}</span>），籌備中 <span data-stat="malls.planned">{stats.mallsPlanned}</span>、已歇業 <span data-stat="malls.closed">{stats.mallsClosed}</span>。篩選按鈕上的數字會依其他已選條件即時更新。
   </p>
 
   <label class="mb-4 block">
@@ -34,32 +61,20 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
   </label>
 
   <div class="mb-6 space-y-3">
-    <div class="flex flex-wrap gap-2" data-filter="city">
-      <button data-v="" class="chip is-on">全部縣市</button>
-      {cities.map((c) => <button data-v={c} class="chip">{c}</button>)}
-    </div>
-    <div class="flex flex-wrap gap-2" data-filter="coverage">
-      <button data-v="" class="chip is-on">全部狀態</button>
-      <button data-v="listed" class="chip">已收錄櫃位 <span class="opacity-70">{stats.mallsListed}</span></button>
-      <button data-v="pending" class="chip">櫃位尚未收錄 <span class="opacity-70">{stats.mallsPending}</span></button>
-      <button data-v="planned" class="chip">籌備中 <span class="opacity-70">{stats.mallsPlanned}</span></button>
-      <button data-v="closed" class="chip">已歇業 <span class="opacity-70">{stats.mallsClosed}</span></button>
-    </div>
-    <div class="flex flex-wrap gap-2" data-filter="type">
-      <button data-v="" class="chip is-on">全部類型</button>
-      {types.map(([t, label]) => <button data-v={t} class="chip">{label}</button>)}
-    </div>
     {
-      groups.length > 0 && (
-        <div class="flex flex-wrap gap-2" data-filter="conglomerate">
-          <button data-v="" class="chip is-on">全部集團</button>
-          {groups.map((c) => (
-            <button data-v={c.id} class="chip">
-              {c.name} <span class="opacity-70">{groupCount.get(c.id)}</span>
+      filters.map((f) => (
+        <div class="flex flex-wrap items-center gap-2" data-filter={f.key} role="group" aria-label={`依${f.label}篩選`}>
+          <span class="w-9 shrink-0 text-xs font-bold text-muted">{f.label}</span>
+          <button data-v="" class="chip is-on" aria-pressed="true">
+            {f.all} <span class="n opacity-70">{malls.length}</span>
+          </button>
+          {f.chips.map(([v, name, n]) => (
+            <button data-v={v} class="chip" aria-pressed="false">
+              {name} <span class="n opacity-70" data-stat={`list.${f.key}:${v}`}>{n}</span>
             </button>
           ))}
         </div>
-      )
+      ))
     }
   </div>
 
@@ -74,6 +89,9 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
   }
   .chip.is-on {
     @apply border-brand bg-brand text-white;
+  }
+  .chip.is-zero:not(.is-on) {
+    @apply opacity-45;
   }
 </style>
 
@@ -96,20 +114,16 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
     hay: JSON.parse(el.dataset.search ?? '[]') as string[],
   }));
 
+  const KEYS = ['city', 'type', 'conglomerate', 'coverage'] as const;
+  // 單一條件是否符合；集團的 none＝不屬於任何集團
+  const hit = (el: HTMLElement, key: string, v: string) =>
+    !v || (key === 'conglomerate' && v === 'none' ? !el.dataset.conglomerate : el.dataset[key] === v);
+
   function apply() {
     const q = input.value.trim();
-    const shown = cards
-      .map((c) => ({
-        ...c,
-        s:
-          (!state.city || c.el.dataset.city === state.city) &&
-          (!state.type || c.el.dataset.type === state.type) &&
-          (!state.conglomerate || c.el.dataset.conglomerate === state.conglomerate) &&
-          (!state.coverage || c.el.dataset.coverage === state.coverage)
-            ? score(q, c.hay)
-            : 0,
-      }))
-      .filter((c) => c.s > 0);
+    // 先算關鍵字分數，篩選計數也要跟著關鍵字走
+    const scored = cards.map((c) => ({ ...c, s: score(q, c.hay) })).filter((c) => c.s > 0);
+    const shown = scored.filter((c) => KEYS.every((k) => hit(c.el, k, state[k])));
     // 有關鍵字時，越相關的排越前面；沒有關鍵字時維持原本順序
     if (q) shown.sort((a, b) => b.s - a.s || a.i - b.i);
     for (const c of cards) c.el.hidden = true;
@@ -119,9 +133,19 @@ const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => 
     }
     document.getElementById('count')!.textContent = String(shown.length);
     document.getElementById('empty')!.hidden = shown.length > 0;
-    document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) =>
-      g.querySelectorAll<HTMLElement>('button').forEach((b) => b.classList.toggle('is-on', b.dataset.v === state[g.dataset.filter!])),
-    );
+    // 篩選計數連動：每個按鈕的數字＝套用「其他組」目前條件後、再選這個按鈕會得到的商場數
+    document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) => {
+      const key = g.dataset.filter!;
+      const base = scored.filter((c) => KEYS.every((k) => k === key || hit(c.el, k, state[k])));
+      g.querySelectorAll<HTMLElement>('button').forEach((b) => {
+        const v = b.dataset.v ?? '';
+        const n = v ? base.filter((c) => hit(c.el, key, v)).length : base.length;
+        b.querySelector('.n')!.textContent = String(n);
+        b.classList.toggle('is-on', v === state[key]);
+        b.classList.toggle('is-zero', n === 0);
+        b.setAttribute('aria-pressed', String(v === state[key]));
+      });
+    });
     // 網址記住搜尋條件，可以分享
     const u = new URL(location.href);
     u.search = new URLSearchParams(

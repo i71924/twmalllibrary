@@ -10,7 +10,7 @@ import Share from '../components/Share.astro';
 <Base title="商圈查詢" description="在地圖上選一個位置和半徑，看範圍內的商場、櫃位數、業種組成與重複出現的品牌。">
   <LeafletHead slot="head" />
   <h1 class="mb-2 mt-8 text-3xl font-black">商圈查詢</h1>
-  <p class="mb-3 text-muted">在地圖上點一下選中心點，再選半徑，就能看範圍內有哪些商場、品牌與業種組成。距離是直線距離。</p>
+  <p class="mb-3 text-muted">在地圖上點一下選中心點，再選半徑，就能看範圍內有哪些商場、品牌與業種組成。距離是直線距離。只計算已收錄櫃位的營業中商場；櫃位尚未收錄的商場不在統計內，實際商場密度可能更高。</p>
   <Share title="商圈查詢" class="mb-4" />
 
   <div class="mb-3 flex flex-wrap items-center gap-2 text-sm no-print">
@@ -63,6 +63,7 @@ import Share from '../components/Share.astro';
 
 <script>
   import { downloadCsv } from '../lib/csv';
+  import { pctText } from '../lib/format';
   declare const L: any;
   type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; mix: Record<string, number>; brands: number[]; geo: [number, number] | null };
   type Data = { asOf: string; categories: { code: string; name: string; icon: string; color: string }[]; brands: [string, string, string][]; malls: M[] };
@@ -120,7 +121,7 @@ import Share from '../components/Share.astro';
     const count = new Map<number, number>();
     for (const { m } of inside) for (const i of m.brands) count.set(i, (count.get(i) ?? 0) + 1);
     const overlap = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || data.brands[a[0]][1].localeCompare(data.brands[b[0]][1], 'zh-Hant'));
-    $('title').textContent = `半徑 ${r} 公里內：${inside.length} 個商場`;
+    $('title').textContent = `半徑 ${r} 公里內：${inside.length} 個已收錄櫃位的商場`;
     $('stats').replaceChildren(
       ...([[inside.length, '商場'], [units.toLocaleString(), '櫃位'], [count.size.toLocaleString(), '不重複品牌'], [overlap.length.toLocaleString(), '重複出現的品牌']] as const).map(([v, k]) => {
         const box = el('div', 'rounded-2xl border border-line bg-card p-3');
@@ -142,7 +143,7 @@ import Share from '../components/Share.astro';
         return s;
       }),
     );
-    $('mix').replaceChildren(...cats.map((c) => el('li', '', `${c.icon} ${c.name}　${Math.round((mix.get(c.code)! / units) * 100)}%（${mix.get(c.code)} 櫃）`)));
+    $('mix').replaceChildren(...cats.map((c) => el('li', '', `${c.icon} ${c.name}　${pctText(mix.get(c.code)!, units)}%（${mix.get(c.code)} 櫃）`)));
 
     $('malls').replaceChildren(
       ...inside.map(({ m, d }) => {

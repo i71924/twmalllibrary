@@ -1,11 +1,12 @@
 // 商場比較頁用的資料（建置時產生靜態 JSON，瀏覽器端讀取後比對）。
 // 為了檔案小：品牌只存一次（名稱、大類），各商場只存品牌的索引。
 import type { APIRoute } from 'astro';
-import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, lastChecked, MALL_TYPE } from '../lib/data';
+import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, isActive, lastChecked, MALL_TYPE } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const { malls, brands, brandById, categories } = db();
-  const open = malls.filter((m) => m.status === 'open' && coverageOf(m) === 'listed');
+  // 口徑同比較頁：營業中（含整修中）且已收錄櫃位
+  const open = malls.filter((m) => isActive(m) && coverageOf(m) === 'listed');
   const used = new Set<string>();
   const mallBrands = new Map<string, string[]>();
   for (const m of open) {

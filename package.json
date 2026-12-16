@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist && tsx scripts/gen-redirects.ts",
+    "build": "astro build && pagefind --site dist && tsx scripts/gen-redirects.ts && tsx scripts/check-numbers.ts",
+    "check:numbers": "tsx scripts/check-numbers.ts",
     "preview": "astro preview",
     "scrape:breeze": "tsx scrapers/breeze.ts",
     "check:data": "tsx scripts/check-data.ts",
