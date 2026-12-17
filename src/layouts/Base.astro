@@ -28,6 +28,7 @@ const more = [
   { href: '/subscribe/', label: '📡 訂閱異動（RSS）' },
   { href: '/brands/find/', label: '找品牌（進階篩選）' },
   { href: '/about/', label: '資料說明' },
+  { href: '/quality/', label: '資料品質' },
   { href: '/report/', label: '回報錯誤' },
 ];
 const path = Astro.url.pathname;
@@ -105,7 +106,7 @@ const path = Astro.url.pathname;
       <div class="mx-auto grid max-w-6xl gap-2 px-4 py-8 text-sm text-muted sm:grid-cols-2">
         <p>
           資料最後檢查：{lastChecked()}・資料來自各商場官網，每週更新<br />
-          <a href="/about/" class="underline">資料說明與引用授權</a>・<a href="/report/" class="underline">回報錯誤</a>
+          <a href="/about/" class="underline">資料說明與引用授權</a>・<a href="/quality/" class="underline">資料品質</a>・<a href="/report/" class="underline">回報錯誤</a>
         </p>
         <p class="sm:text-right">© 台灣商場一站查・非各商場官方網站</p>
       </div>

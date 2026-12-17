@@ -278,7 +278,7 @@ const pick = open
       ['收錄完整度', (m) => m.level],
       ['類型', (m) => m.type],
       ['縣市', (m) => `${m.city}${m.district ?? ''}`],
-      ['和 A 的距離', (m) => (m === ms[0] ? '—' : m.geo && ms[0].geo ? `${km(ms[0].geo, m.geo).toFixed(1)} 公里` : NA)],
+      ['和 A 的距離', (m) => (m === ms[0] ? '—' : m.geo && ms[0].geo ? `約 ${km(ms[0].geo, m.geo).toFixed(1)} 公里` : NA)],
       ['開幕', (m) => (m.opened ? `${m.opened.replace('-', ' 年 ')} 月` : NA)],
       ['營業面積', (m) => (m.area ? `約 ${m.area.toLocaleString()} 坪` : NA)],
       ['集團／營運公司', (m) => m.group ?? NA],

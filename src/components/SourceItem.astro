@@ -1,0 +1,20 @@
+---
+// 一筆來源（P2-17 統一格式）：來源名稱 ↗（查閱 YYYY-MM-DD）：原文或說明
+import { sourceName } from '../lib/sources';
+import type { SourceRef } from '../lib/schema';
+interface Props {
+  s: SourceRef;
+  /** 這些網址同網域的來源顯示為「商場官網」 */
+  official?: (string | null | undefined)[];
+  label?: string;
+}
+const { s, official = [], label } = Astro.props;
+const name = sourceName(s, official);
+---
+
+<span class="source-item">
+  {label && <b class="text-ink">{label}：</b>}
+  {s.url ? <a href={s.url} target="_blank" rel="noopener" class="text-brand underline">{name} ↗</a> : <span>{name}</span>}
+  <span class="text-muted">（{s.checked_on ? `查閱 ${s.checked_on}` : '查閱日未記錄'}）</span>
+  {s.note && <span class="text-muted">：{s.note}</span>}
+</span>

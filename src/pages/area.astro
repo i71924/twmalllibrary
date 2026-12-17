@@ -228,7 +228,7 @@ const places = [
         a.href = `/malls/${m.id}/`;
         const t = el('span', 'min-w-0');
         t.append(el('b', 'block truncate text-sm', m.name), el('span', 'text-xs text-muted', `${m.type}・${m.units} 櫃・${m.brands.length} 品牌${m.partial ? '・部分收錄' : ''}`));
-        a.append(t, el('span', 'shrink-0 text-xs font-bold text-brand', `${d.toFixed(1)} km`));
+        a.append(t, el('span', 'shrink-0 text-xs font-bold text-brand', `約 ${d.toFixed(1)} 公里`));
         li.append(a);
         return li;
       }),
@@ -238,7 +238,7 @@ const places = [
         a.href = `/malls/${u[0]}/`;
         const t = el('span', 'min-w-0');
         t.append(el('b', 'block truncate text-sm', u[1]), el('span', 'text-xs text-muted', `${u[2]}・${u[5]}，不計入櫃位與品牌`));
-        a.append(t, el('span', 'shrink-0 text-xs font-bold text-muted', `${d.toFixed(1)} km`));
+        a.append(t, el('span', 'shrink-0 text-xs font-bold text-muted', `約 ${d.toFixed(1)} 公里`));
         li.append(a);
         return li;
       }),

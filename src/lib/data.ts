@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
-import { Agent, Brand, CategoryNode, Company, Conglomerate, Group, Mall, type Unit } from './schema';
+import { Agent, Brand, CategoryNode, Company, Conglomerate, Group, Mall, type Unit, FieldSource } from './schema';
 import { pct1 } from './format';
 import { allEvents } from './events';
 
@@ -42,6 +42,14 @@ function build() {
   for (const c of companies)
     if (c.conglomerate && !conglomerateById.has(c.conglomerate)) throw new Error(`公司 ${c.id} 指向不存在的集團 ${c.conglomerate}`);
   for (const m of malls) if (m.company && !companyById.has(m.company)) throw new Error(`${m.id} 指向不存在的營運公司 ${m.company}`);
+  // 商場基本資料欄位的來源（P2-17）
+  const fieldSources = new Map<string, Record<string, FieldSource>>();
+  const fsFile = path.join(DATA, 'sources/malls.yaml');
+  if (fs.existsSync(fsFile))
+    for (const [id, fields] of Object.entries((YAML.parse(fs.readFileSync(fsFile, 'utf8')) ?? {}) as Record<string, Record<string, unknown>>)) {
+      if (!malls.some((m) => m.id === id)) throw new Error(`data/sources/malls.yaml：商場 ${id} 不存在`);
+      fieldSources.set(id, Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, FieldSource.parse(v)])));
+    }
   const categories = (YAML.parse(fs.readFileSync(path.join(DATA, 'taxonomy/categories.yaml'), 'utf8')) as unknown[]).map(
     (c) => CategoryNode.parse(c),
   );
@@ -88,7 +96,7 @@ function build() {
     masterLocations.set(m, list);
   }
 
-  return { childrenOf, masterLocations, groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand, companies, companyById, conglomerates, conglomerateById };
+  return { fieldSources, childrenOf, masterLocations, groups, groupById, malls, brands, brandById, agents, categories, categoryName, locationsByBrand, companies, companyById, conglomerates, conglomerateById };
 }
 
 let cache: ReturnType<typeof build> | null = null;

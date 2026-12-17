@@ -235,7 +235,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
         .sort((a, b) => SORT[sortSel.value](a, b) || data.malls[b.mi][5] - data.malls[a.mi][5]);
     const why = (r: Row) => {
       const m = data.malls[r.mi];
-      return `同業 ${r.comp.length} 個（占商場品牌 ${Math.round(r.share * 100)}%）・${m[5]} 個櫃位${r.km !== null ? `・離最近據點 ${r.km < 1 ? '不到 1' : r.km.toFixed(1)} 公里` : ''}`;
+      return `同業 ${r.comp.length} 個（占商場品牌 ${Math.round(r.share * 100)}%）・${m[5]} 個櫃位${r.km !== null ? `・離最近據點約 ${r.km < 1 ? '不到 1' : r.km.toFixed(1)} 公里（直線）` : ''}`;
     };
     const render = () => {
       const shown = shownRows();

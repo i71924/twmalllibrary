@@ -56,6 +56,10 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
   { k: '營運公司', v: company?.name ?? mall.operator, href: company ? `/companies/${company.id}/` : undefined },
   { k: '集團', v: conglomerate?.name, href: conglomerate ? `/groups/${conglomerate.id}/` : undefined },
 ];
+import SourceItem from '../../components/SourceItem.astro';
+// 欄位來源（P2-17）：有值的欄位都列出來源；沒有紀錄的寫「來源未記錄」
+import { FIELD_LABEL, mallFieldSources } from '../../lib/quality';
+const fieldSrc = mallFieldSources(mall);
 ---
 
 <Base title={mall.name} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
@@ -103,7 +107,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
           {mall.plan && mall.plan.sources.length > 0 && (
             <ul class="mt-2 space-y-1 text-xs">
               {mall.plan.sources.map((s) => (
-                <li><a href={s.url} target="_blank" rel="noopener" class="text-brand underline">{s.note ?? s.url} ↗</a></li>
+                <li><SourceItem s={{ ...s, checked_on: s.checked_on ?? mall.plan!.verified_on }} official={[mall.website]} /></li>
               ))}
             </ul>
           )}
@@ -128,6 +132,20 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
             ))
           }
         </dl>
+        {(fieldSrc.length > 0 || cov === 'listed') && (
+          <details class="mt-3 text-xs">
+            <summary class="cursor-pointer text-muted">這些資料從哪裡來？</summary>
+            <ul class="mt-2 space-y-1">
+              {(cov === 'listed' || cov === 'closed') && (
+                <li><SourceItem label="櫃位" s={{ url: mall.meta.source_url, name: '商場官網（每週擷取）', checked_on: mall.meta.last_checked }} /></li>
+              )}
+              {fieldSrc.map(({ field, src }) => (
+                <li>{src ? <SourceItem label={FIELD_LABEL[field]} s={src} official={[mall.website, mall.meta.source_url]} /> : <span><b class="text-ink">{FIELD_LABEL[field]}：</b><span class="text-muted">來源未記錄（待補查證）</span></span>}</li>
+              ))}
+            </ul>
+            <a href="/quality/" class="mt-1 inline-block py-1 text-brand underline">全站資料品質 →</a>
+          </details>
+        )}
         <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
           {mall.website && <a href={mall.website} target="_blank" rel="noopener" class="text-brand">官方網站 ↗</a>}
           {units.length > 0 && mall.status !== 'closed' && <a href={`/compare/?a=${mall.id}`} class="text-brand">和其他商場比較 →</a>}

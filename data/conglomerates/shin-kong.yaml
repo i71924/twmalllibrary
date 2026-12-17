@@ -9,6 +9,8 @@ aliases:
 note: "新光三越百貨由新光集團與日本三越伊勢丹合資。"
 sources:
   - url: "https://www.skm.com.tw/PrivacyStatement"
+    checked_on: '2026-12-03'
     note: "新光集團（吳家）與日本三越伊勢丹控股合資（官網隱私權聲明原文把公司名寫成「新光三越百貨百貨」，是筆誤）"
   - url: "https://www.skmpark.com/CooprationFunc/AboutUsInfo?LangCode=zhtw"
+    checked_on: '2026-12-03'
     note: "新光集團（吳家）與日本三越伊勢丹控股合資（官網隱私權聲明原文把公司名寫成「新光三越百貨百貨」，是筆誤）"

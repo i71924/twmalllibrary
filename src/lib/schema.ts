@@ -13,7 +13,13 @@ export const Group = z.object({
   operator: z.string().optional(),
 });
 
-const Source = z.object({ url: z.string().url(), note: z.string().optional() });
+// 來源（P2-17 統一格式）：來源名稱（沒寫時依網域推得）＋連結＋查閱日＋原文或說明
+const Source = z.object({ url: z.string().url(), name: z.string().optional(), checked_on: date.optional(), note: z.string().optional() });
+
+/** 商場基本資料欄位的來源：data/sources/malls.yaml（商場 id → 欄位 → 來源）；網址可省略（例如當時未記錄條目網址） */
+export const FieldSource = z.object({ url: z.string().url().optional(), name: z.string().optional(), checked_on: date, note: z.string().optional() });
+export type FieldSource = z.infer<typeof FieldSource>;
+export type SourceRef = { url?: string; name?: string; checked_on?: string; note?: string };
 
 /** 集團（例如遠東集團、新光集團）：data/conglomerates/<id>.yaml */
 export const Conglomerate = z.object({

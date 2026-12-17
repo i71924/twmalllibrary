@@ -1,0 +1,159 @@
+---
+// 資料品質（P2-17）：每館擷取日、完整度、來源、待確認事件；全站對帳狀態；欄位來源與估計值說明。
+// 頁面上的數字都有 data-stat，建置時和其他頁面自動對帳（scripts/check-numbers.ts）。
+import Base from '../layouts/Base.astro';
+import ExportBar from '../components/ExportBar.astro';
+import { LEVEL_LABEL, STALE_DAYS, coverageOf, db, isActive, lastChecked, levelOf, openUnits, siteStats } from '../lib/data';
+import { recentEvents } from '../lib/events';
+import { FRESH, ageDays, fieldStats, listedActive, mallFieldSources } from '../lib/quality';
+import { sourceName } from '../lib/sources';
+
+const s = siteStats();
+const { malls } = db();
+const active = malls.filter(isActive);
+const listed = listedActive();
+const { events } = recentEvents(90);
+const pending = events.filter((e) => e.pending);
+const official = events.filter((e) => !e.pending);
+const pendingBy = new Map<string, number>();
+for (const e of pending) pendingBy.set(e.mall.id, (pendingBy.get(e.mall.id) ?? 0) + 1);
+const fresh = FRESH.map((f) => ({ ...f, malls: listed.filter((m) => f.test(ageDays(m))) }));
+const stale = listed.filter((m) => ageDays(m) > STALE_DAYS).sort((a, b) => ageDays(b) - ageDays(a));
+const fields = fieldStats();
+const unsourced = fields.reduce((n, f) => n + f.filled - f.sourced, 0);
+
+// 全站對帳：收錄過的櫃位－撤櫃＝營業中櫃位
+const unitsOf = (m: (typeof malls)[number]) => m.buildings.flatMap((b) => b.floors.flatMap((f) => f.units));
+const ever = malls.reduce((n, m) => n + unitsOf(m).length, 0);
+const closed = malls.reduce((n, m) => n + unitsOf(m).filter((u) => u.closed_on).length, 0);
+
+const rows = active
+  .map((m) => {
+    const fs = mallFieldSources(m);
+    return {
+      m,
+      level: levelOf(m),
+      units: coverageOf(m) === 'listed' ? openUnits(m).length : null,
+      age: ageDays(m),
+      pend: pendingBy.get(m.id) ?? 0,
+      src: fs.filter((x) => x.src).length,
+      fields: fs.length,
+      site: sourceName({ url: m.meta.source_url }, [m.website, m.meta.source_url]),
+    };
+  })
+  .sort((a, b) => b.age - a.age || a.m.name.localeCompare(b.m.name, 'zh-Hant'));
+---
+
+<Base title="資料品質" description="台灣商場一站查的資料品質：每個商場的擷取日、收錄完整度、來源、待確認異動，以及全站數字對帳狀態。">
+  <h1 class="mb-2 mt-8 text-3xl font-black">資料品質</h1>
+  <p class="mb-6 text-muted">公開每個商場的資料從哪裡來、什麼時候確認的、收錄到什麼程度。資料確認日 {lastChecked()}。數字定義見<a href="/about/" class="text-brand underline">資料說明</a>，更正紀錄見<a href="/corrections/" class="text-brand underline">更正紀錄</a>。</p>
+
+  <section class="mb-8 grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+    <div class="rounded-2xl border border-line bg-card p-3"><b class="block text-2xl font-black" data-stat="malls.active">{s.malls}</b><span class="text-xs text-muted">營業中商場</span></div>
+    <div class="rounded-2xl border border-line bg-card p-3"><b class="block text-2xl font-black" data-stat="malls.complete">{s.mallsComplete}</b><span class="text-xs text-muted">完整收錄</span></div>
+    <div class="rounded-2xl border border-line bg-card p-3"><b class="block text-2xl font-black" data-stat="malls.partial">{s.mallsPartial}</b><span class="text-xs text-muted">部分收錄</span></div>
+    <div class="rounded-2xl border border-line bg-card p-3"><b class="block text-2xl font-black" data-stat="malls.pending">{s.mallsPending}</b><span class="text-xs text-muted">櫃位尚未收錄</span></div>
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-1 text-xl font-black">全站對帳狀態</h2>
+    <p class="mb-3 text-sm text-muted">每次更新網站時，程式會核對全站各頁的數字和下列關係；只要有一項不一致，網站就不會更新。所以你看到的版本都通過對帳。</p>
+    <table class="w-full text-sm">
+      <tbody>
+        <tr class="border-t border-line"><td class="py-1.5">營業中商場＝完整收錄＋部分收錄＋櫃位尚未收錄</td><td class="text-right font-bold">✅ <span data-stat="malls.active">{s.malls}</span>＝{s.mallsComplete}＋{s.mallsPartial}＋{s.mallsPending}</td></tr>
+        <tr class="border-t border-line"><td class="py-1.5">收錄過的櫃位－已撤櫃＝營業中櫃位</td><td class="text-right font-bold">✅ <span data-stat="recon.ever">{ever.toLocaleString()}</span>－<span data-stat="recon.closed">{closed.toLocaleString()}</span>＝<span data-stat="units.active">{s.units.toLocaleString()}</span></td></tr>
+        <tr class="border-t border-line"><td class="py-1.5">近 90 天異動：正式事件＋待確認</td><td class="text-right font-bold"><span data-stat="events.total">{official.length}</span>＋<span data-stat="events.pending">{pending.length}</span></td></tr>
+        <tr class="border-t border-line"><td class="py-1.5">各頁同一個數字（商場數、品牌數、櫃位數、收錄率…）</td><td class="text-right font-bold">✅ 一致</td></tr>
+      </tbody>
+    </table>
+    <p class="mt-2 text-xs text-muted">待確認的異動（資料補錄、官網下架、改名候選）不算進正式數字，見<a href="/updates/#pending" class="underline">近期異動</a>。</p>
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-1 text-xl font-black">櫃位擷取日</h2>
+    <p class="mb-3 text-sm text-muted">已收錄櫃位的 <span data-stat="malls.listed">{listed.length}</span> 個商場，最後一次成功從官網擷取，距全站最新確認日幾天。每週日自動檢查；官網擋存取或改版時會擷取失敗，超過 {STALE_DAYS} 天的商場頁會標「資料可能過期」。</p>
+    <div class="mb-3 grid grid-cols-3 gap-2 text-center">
+      {fresh.map((f) => (
+        <div class="rounded-2xl bg-paper p-3"><b class="block text-xl font-black" data-stat={`quality.fresh:${f.key}`}>{f.malls.length}</b><span class="text-xs text-muted">{f.label}</span></div>
+      ))}
+    </div>
+    {stale.length > 0 && (
+      <p class="text-sm">超過 {STALE_DAYS} 天：{stale.map((m, i) => <>{i > 0 && '、'}<a href={`/malls/${m.id}/`} class="text-brand underline">{m.name}</a>（{ageDays(m)} 天）</>)}</p>
+    )}
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-1 text-xl font-black">基本資料的來源</h2>
+    <p class="mb-3 text-sm text-muted">營業中商場的基本資料欄位：有資料的，記錄了來源（名稱、網址、查閱日）的有多少。來源未記錄的是早期建檔時沒有留下紀錄，值不一定錯，會逐步重新查證；在商場頁「這些資料從哪裡來？」可以看到每一欄。</p>
+    <table class="w-full text-sm">
+      <thead><tr class="text-left text-xs text-muted"><th class="py-1">欄位</th><th class="px-2 text-right">有資料</th><th class="px-2 text-right">有來源紀錄</th><th class="px-2 text-right">來源未記錄</th><th class="px-2 text-right">沒有資料</th></tr></thead>
+      <tbody>
+        {fields.map((f) => (
+          <tr class="border-t border-line"><td class="py-1.5">{f.label}</td><td class="px-2 text-right">{f.filled}</td><td class="px-2 text-right font-bold">{f.sourced}</td><td class="px-2 text-right">{f.filled - f.sourced}</td><td class="px-2 text-right text-muted">{f.missing}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="mt-2 text-xs text-muted">合計來源未記錄 {unsourced} 欄。櫃位資料一律來自商場官網，來源與擷取日寫在每個商場頁。營運公司、集團的來源列在各自頁面下方。</p>
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5" id="estimates">
+    <h2 class="mb-2 text-xl font-black">估計值與約略值</h2>
+    <ul class="ml-4 list-disc space-y-1 text-sm">
+      <li><b>營業面積</b>：只採官方或報導明寫「營業面積」的數字（原文多半就是概數，例如「約 1 萬坪」），所以標「約」。建築、基地、樓地板面積不採用。</li>
+      <li><b>距離</b>（比較、商圈、招商清單）：兩個座標的<b>直線距離</b>，不是路程，標「約」。座標來自 OpenStreetMap，可能和入口位置差幾十公尺。</li>
+      <li><b>籌備中商場的位置</b>：地圖上標的是基地的大約位置。</li>
+      <li><b>百分比</b>：一律四捨五入到小數第一位，加總可能差 0.1。</li>
+      <li><b>部分收錄的商場</b>：櫃位數只是下限，實際更多。</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-xl font-black">每個營業中商場</h2>
+      <ExportBar
+        filename="資料品質_各商場"
+        header={['商場', '縣市', '收錄', '營業中櫃位', '最後確認日（櫃位擷取或基本資料查證）', '距最新確認日（天）', '櫃位來源', '近90天待確認異動', '基本資料有來源／有資料']}
+        rows={rows.map((r) => [r.m.name, r.m.city, LEVEL_LABEL[r.level], r.units, r.m.meta.last_checked, r.age, r.m.meta.source_url, r.pend, `${r.src}/${r.fields}`])}
+      />
+    </div>
+    <p class="mb-2 w-full text-xs text-muted">「最後確認」：已收錄櫃位的商場是最後一次成功擷取櫃位的日期，櫃位尚未收錄的是基本資料查證日。「基本資料來源」＝有來源紀錄的欄位／有資料的欄位。</p>
+    <input id="qq" type="search" aria-label="篩選商場" placeholder="篩選商場名稱或縣市" class="mb-3 w-full rounded-2xl border border-line bg-card px-4 py-2.5 outline-none focus:border-brand" />
+    <p id="qlive" class="sr-only" aria-live="polite"></p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-muted">
+            <th class="py-1">商場</th><th class="px-2">收錄</th><th class="px-2 text-right">櫃位</th><th class="px-2">最後確認</th><th class="px-2">來源</th><th class="px-2 text-right">待確認</th><th class="px-2 text-right">基本資料來源</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr class="border-t border-line align-top" data-q={`${r.m.name} ${r.m.city}`}>
+              <td class="py-1.5"><a href={`/malls/${r.m.id}/`} class="font-bold hover:text-brand">{r.m.name}</a><span class="block text-xs text-muted">{r.m.city}{r.m.district ?? ''}</span></td>
+              <td class="px-2 text-xs">{LEVEL_LABEL[r.level]}</td>
+              <td class="px-2 text-right">{r.units === null ? '—' : r.units.toLocaleString()}</td>
+              <td class:list={['px-2 text-xs', r.age > STALE_DAYS && 'font-bold text-brand']}>{r.m.meta.last_checked}{r.age > 0 && <span class="block">{r.age} 天前{r.age > STALE_DAYS && '・可能過期'}</span>}</td>
+              <td class="px-2 text-xs"><a href={r.m.meta.source_url} target="_blank" rel="noopener" class="text-brand underline">{r.site} ↗</a></td>
+              <td class="px-2 text-right">{r.pend || '—'}</td>
+              <td class="px-2 text-right text-xs">{r.fields ? `${r.src}/${r.fields}` : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const q = document.getElementById('qq') as HTMLInputElement;
+  q.addEventListener('input', () => {
+    const v = q.value.trim();
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('tr[data-q]').forEach((tr) => {
+      const ok = !v || tr.dataset.q!.includes(v);
+      tr.hidden = !ok;
+      n += ok ? 1 : 0;
+    });
+    document.getElementById('qlive')!.textContent = v ? `${n} 個商場` : '';
+  });
+</script>

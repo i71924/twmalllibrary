@@ -7,8 +7,11 @@ aliases:
 website: https://www.feg.com.tw/
 sources:
   - url: "https://www.gardencity.com.tw/gc/terms"
+    checked_on: '2026-12-03'
     note: "遠東SOGO（太平洋崇光）2002 年加入遠東集團；大巨蛋 BOT 屬遠雄集團"
   - url: "https://company.g0v.ronny.tw/api/show/83416573"
+    checked_on: '2026-12-03'
     note: "亞東百貨董監事全部代表遠東百貨股份有限公司（遠百子公司）"
   - url: "https://www.feds.com.tw/tw/About"
+    checked_on: '2026-12-03'
     note: "遠東百貨董事代表法人：遠東新世紀、亞洲水泥、裕利投資等（遠東集團，徐旭東）"

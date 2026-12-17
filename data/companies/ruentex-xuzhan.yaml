@@ -6,6 +6,8 @@ conglomerate: ruentex
 aliases: []
 sources:
   - url: "https://www.citylink.tw/"
+    checked_on: '2026-12-04'
     note: "CITYLINK 南港店官網頁尾：潤泰旭展股份有限公司"
   - url: "https://company.g0v.ronny.tw/api/show/28449085"
+    checked_on: '2026-12-04'
     note: "潤泰旭展股份有限公司（統一編號 28449085）"

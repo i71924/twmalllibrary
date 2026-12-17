@@ -1,0 +1,1161 @@
+# 商場基本資料的欄位來源（P2-17）：每個欄位的來源名稱、網址、查閱日與原文。
+# 2026-12-17 依 git 紀錄回填：找出每個欄位是哪次提交寫入的，只採用當次有留下來源的
+# （M5 查證結果 m5-result.yaml、提交說明寫明的官網首頁或維基百科、擷取程式從官網取得的）。
+# 沒有紀錄的不寫，網站的資料品質頁會標「來源未記錄」。之後補資料時請一併寫在這裡。
+6plaza:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.6plaza.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+att4fun:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「俏江南延到11月開張 記者 林惠琴 報導 2011-10-20 儘管氣溫驟降」；卡優新聞網 2011-10-20 報導「ATT 4 FUN 開幕」；Tnet 2011 年大事記載 2011.10.20 正式開幕（原訂 10.01），該頁為動態頁 curl 讀不到，已列入需瀏覽器核對；8/29 為試營運
+    url: https://www.cardu.com.tw/news/detail.php?14167=
+bellavita:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「週日至週四11:00-21:30， 週五、週六及假日前夕 11:00-22:00」
+    url: https://www.bellavita.com.tw/cht/about.php
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「物中心 ，2009年9月21日開幕啟用。 簡介」；工商時報 2009.09.22「BELLAVITA開幕」報導與此一致
+    url: https://zh.wikipedia.org/wiki/%E5%AF%B6%E9%BA%97%E5%BB%A3%E5%A1%B2
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「00 服務專線(02)8729-2771 關於」
+    url: https://www.bellavita.com.tw/cht/about.php
+beyond-plaza:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.beyondbeyond.com.tw/official/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+breeze-academia-sinica:
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/011
+breeze-center:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/001
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/001
+breeze-east-coast:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/014
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/014
+breeze-nanjing:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/005
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/005
+breeze-nanshan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/012
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/012
+breeze-ntuh:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/006
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/006
+breeze-songgao:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/007
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/007
+breeze-xinyi:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/009
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.breeze.com.tw/branches/009
+chungyo:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間： 週一~週五 11:00~22:00 週六~週日 10:30~22:00」；台中市政府觀光旅遊局
+    url: https://fun.taichung.gov.tw/shop/view/14102
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+chunplace:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.chunplace.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「鄰而居。但春大直2020年9月開幕時，深受疫情」；2022/4 重新招商後「重新開幕」（整體換品牌，非拆除重建），此處填首次開幕；是否改填 2022-04 請董事長定義
+    url: https://ctinews.com/news/items/Jpnq0dE1xM
+citylink-songshan2:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「CITYLINK松山貳號店正式開幕 潤泰創新董事長簡滄圳架構人文與生活的新商圈概念 Wow!NEWS Wow!NEWS/ 發布： 2017/11/24」
+    url: https://n.yam.com/Article/20171124910459
+cityplaza:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「月26日） 开业日期 2015年6月 ，​11」；僅維基；前身名統百貨（2012-12 正式開幕、2014-09 結束），大都會廣場為接手後的新商場，故填 2015-06
+    url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E9%83%BD%E6%9C%83%E5%BB%A3%E5%A0%B4
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+dadun:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2016年1月，大墩食衣生活廣場試營運，4月30日正式開幕」；2016/1 試營運；中時 2016/04/30 報導「大墩食衣廣場4月30日盛大開幕」，原家樂福大墩店改裝
+    url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%A2%A9%E9%A3%9F%E8%A1%A3%E7%94%9F%E6%B4%BB%E5%BB%A3%E5%A0%B4
+daliart:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間： 【平日】 營業時間：10:00~20:00 星光票：18:00~20:00 最後售票時間：19:00 【假日】 營業時間：10:00-21:00」；此為園區門票營業時間（平日 10:00-20:00、假日 10:00-21:00），含星光票與最後售票時間說明
+    url: https://www.daliartplaza.com.tw/daliart/contact
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「。 服務專線： 04-24919345 營業」
+    url: https://www.daliartplaza.com.tw/daliart/contact
+dayeh-takashimaya:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.dayeh-takashimaya.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+dcc-square:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週一至週日 上午11:00 – 晚間21:30」
+    url: https://dccsquare.com.tw/contact/
+dols:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.dols.com.tw/tw
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「營運，經改裝轉型後於2011年7月重新開業。基」；2011-07 為民族店改裝轉型後以「大樂購物中心」重新開業（前身 1992 年大樂倉儲批發）；依任務書「改建後重新開業填重新開業」填 2011-07
+    url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E6%A8%82%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
+dream-plaza:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週日~週四 11:00~21:30。週五、週六、假日前 11:00~22:00。」；官網屬任務書列為會擋的網站，本次以一般 curl 抓得到；與統一時代百貨 台北店同址（松高路11號），疑為同一館
+    url: https://www.uni-ustyle.com.tw/zh-tw/about-us/38
+edamall:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.edamall.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「義大世界開幕 打造華人旅遊新地標， 102年營收目標百億元 2010.12.19」；義大世界整體於 2010/12/18 正式開幕（維基）；2010/6/19 試營運；此為園區整體報導，購物廣場是否同日未獨立查證
+    url: https://www.ctee.com.tw/news/20101219700065-439901
+edora-park:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://edora-park.com/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2013 年 3 月 23 日 ：瀚星百貨在原址開幕」；2014/6/6 一至四樓改裝後「重新開幕」；此處填首次開幕 2013-03（前身漢神百貨景美店）
+    url: https://edora-park.com/about-us/
+eskymall:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.esky-mall.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「義享時尚廣場則公佈將於2021年3月20日開市營運，A館全館將於2021年4月3日正式盛大開幕」；同 eskyland：2021/3/20 開市營運（試營運）、4/3 全館正式開幕；為事前預告
+    url: https://www.e-united.com.tw/news/news_content/55
+everrich-kinmen:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.everrich-group.com/downtown/kinmen
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「昇恆 昌金湖廣場及飯店開幕冠蓋雲集 發布日期： 2015/03/20」；金門日報報導日期 2015/03/20，工商時報同日報導「金湖廣場、金湖大飯店開幕」
+    url: https://www.kmdn.gov.tw/1117/1271/1272/251112/
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「服務專線 +886-800-098-668」；官網寫法為 +886-800-098-668；為昇恆昌集團服務專線（金湖廣場頁面列為該館服務專線）
+    url: https://www.everrich-group.com/downtown/kinmen
+far-eastern-garden-city:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.gardencity.com.tw/gc/floors
+far-eastern-plaza-mall:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.themall.com.tw/store/floor.aspx?store=1
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://www.themall.com.tw/store/floor.aspx?store=1
+feds-banqiao-mega-city:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/54/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/54/MallInfo?tab=floor
+feds-banqiao-zhongshan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/50/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/50/MallInfo?tab=floor
+feds-chiayi:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/37/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/37/MallInfo?tab=floor
+feds-hsinchu-big-city:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/42/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/42/MallInfo?tab=floor
+feds-hualien:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/52/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/52/MallInfo?tab=floor
+feds-kaohsiung:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/51/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/51/MallInfo?tab=floor
+feds-taichung-top-city:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/53/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/53/MallInfo?tab=floor
+feds-tainan-chenggong:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/48/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/48/MallInfo?tab=floor
+feds-tainan-park:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/34/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/34/MallInfo?tab=floor
+feds-taoyuan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/40/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/40/MallInfo?tab=floor
+feds-xinyi-a13:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/55/MallInfo?tab=floor
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/55/MallInfo?tab=floor
+feds-zhubei:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/72/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.feds.com.tw/tw/72/MallInfo?tab=floor
+focus-tainan:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「全館營業時間 平日(週一至週五)及假日 11：00～22：00」；營業服務頁；首頁頁尾則寫「週日至週四 11:00-21:30；週五至週六、國定假日及連續假期前一日 11:00-22:00」，兩處不一致，採專頁
+    url: https://www.focusquare.com.tw/operations.php
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「FOCUS時尚流行館（FOCUS SQUARE） 於2000年12月22日開幕」
+    url: https://www.focusquare.com.tw/about.php
+focus13:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.focus13.com.tw/
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+g11:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間：週日~週四11:00-21:30；週五~週六及例假日前一天11:00-22:00」
+    url: https://www.marieclaire.com.tw/lifestyle/travel/81355
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「桃園新商場「桃知道」今正式開幕 記者李春台 2024-09-23」
+    url: https://tyenews.com/2024/09/711038/
+globalmall-a8:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「環球購物林口A8店開幕 首年營收拚9億 更新： 2016年03月25日 環球林口A8店正式揭幕」
+    url: https://www.epochtimes.com.tw/n161705/%E7%92%B0%E7%90%83%E8%B3%BC%E7%89%A9%E6%9E%97%E5%8F%A3A8%E5%BA%97%E9%96%8B%E5%B9%95-%E9%A6%96%E5%B9%B4%E7%87%9F%E6%94%B6%E6%8B%9A9%E5%84%84.html
+globalmall-a9:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間： 週一~週日 / 11：00 ~ 22：00」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜林口A9」
+    url: https://www.twglobalmall.com/branch/4/5
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「環球A9店開幕 餐飲名店齊聚 2017.05.25」；報導日期 2017.05.25；維基/搜尋摘要為 2017/5/25 開幕
+    url: https://www.ctee.com.tw/news/20170525700096-439901
+globalmall-banqiao:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週一 ~ 週五 11:00 - 21:30 / 週六、日11:00 - 22:00」；新北市觀光旅遊網
+    url: https://newtaipei.travel/zh-tw/shop/detail/211409
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「於2010年4月開幕，是繼Global Mall新北中和後第2家開幕店，也是全台第二家位於車站內開設的百貨商場」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜板橋車站」
+    url: https://www.twglobalmall.com/branch/6/7
+globalmall-nangang:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「於2016年7月開幕，是Global Mall全臺第7家開幕店」；中央社 2016/7/26 亦報導南港店開幕
+    url: https://www.twglobalmall.com/branch/8/9
+globalmall-pingtung:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「週一至週五 / 11：00 ~ 22：00 週六、週日、國定假日 / 10：30 ~ 22：00」；已排除「國賓影城每日 10：00 ~ 清晨」；curl 抓回的頁面標題為「分店簡介｜屏東市」
+    url: https://www.twglobalmall.com/branch/2/3
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+globalmall-zhonghe:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間： 週一~週日 / 11：00 ~ 22：00」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜新北中和」
+    url: https://www.twglobalmall.com/branch/1/2
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「於2005年12月開幕，是Global Mall第1家開幕店」；官網分店簡介；中國時報/華視 2005-12-23 亦報導購物中心開幕
+    url: https://www.twglobalmall.com/branch/1/2
+globalmall-zuoying:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「本店---Global Mall新左營車站於2013年4月開幕，是繼Global Mall板橋車站後第2家與台鐵合作的車站型購物商場」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜新左營車站」
+    url: https://www.twglobalmall.com/branch/7/8
+gloria-outlets:
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.gloriaoutlets.com/chi/brand_list/
+hanshin-arena:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw
+hanshin-department-store:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8/tw
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8/tw
+hanshin-intercontinental:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E6%B4%B2%E9%9A%9B/tw
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E6%B4%B2%E9%9A%9B/tw
+hayashi:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.hayashi.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2014年06月14日 18:25 快訊／台南「林百貨」今重新開幕 昭和遊行向歷史致敬」；林百貨 1932 年 12 月首次開幕（官網載 1932年12月5日），2014/6/14 古蹟修復後重新開幕；依任務書「改建後重新開業填重新開業」填 2014-06，請董事長確認定義
+    url: https://travel.ettoday.net/article/367837.htm
+honhui:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週一–週四 11:00 – 21:30、週五–週六 11:00 – 22:00、週日 11:00 – 21:30」；TVBS 食尚玩家店家資訊
+    url: https://supertaste.tvbs.com.tw/infocard/14457
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「發佈日期： 2020-09-26 發佈單位： 新北市政府經濟發展局 類 別： 機關新聞 新北市新莊AU捷運商城BOT案─宏匯廣場正式開幕」；2020-07 底試營運
+    url: https://www.ntpc.gov.tw/ch/home.jsp?dataserno=b88e439c092b25aa595fdf51087eb2c4&id=e8ca970cde5c00e1
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+ifg-hsinchu:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「iFG遠雄廣場台中店、新竹店於7月24日正式開幕」；報導日期 2026 年 7 月 24 日
+    url: https://hoomedia.com.tw/2026/07/24/155888/
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+ifg-taichung:
+  hours:
+    checked_on: '2026-12-10'
+    note: '原文：「開放時間 : 週一~週五 11:00~22:00，例假日 10:30~22:00」'
+    url: https://tcod.taichung.gov.tw/tw/artspots/location_show.aspx?num=147
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「iFG遠雄廣場台中店、新竹店於7月24日正式開幕」；報導日期 2026 年 7 月 24 日
+    url: https://hoomedia.com.tw/2026/07/24/155888/
+  phone:
+    checked_on: '2026-12-10'
+    note: '原文：「:00 電話 : 04-36118888 簡介」'
+    url: https://tcod.taichung.gov.tw/tw/artspots/location_show.aspx?num=147
+ifg-xizhi:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.fg-retail.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「遠雄汐止購物中心10/23開幕，多達200個品牌進駐 人氣( 0 ) 2015/10/20」；2015/10/20 報導預告 10/23 開幕
+    url: https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=11c6d4c2-b78f-46a8-94c5-c12285257d98
+iplaza:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「全館營運時間 徐匯廣場 週日~週四 11:00~21:30 週五~周六 11:00~22:00」
+    url: https://www.iplaza.com.tw/service_view.php?sn=6
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「樓商店 徐匯廣場於2012年3月2日開業，為」；僅維基，未找到非維基佐證
+    url: https://zh.wikipedia.org/wiki/%E5%BE%90%E5%8C%AF%E5%BB%A3%E5%A0%B4
+jcpark-taoyuan:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.jcpark.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「運，桃園春日館於2017/8/20盛大開幕,」
+    url: https://www.jcpark.com.tw/about.php?sn=1
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「區春日路618號(經國、春日路口) 電話： (02)2279-6566」；桃園市政府頁面；JC PARK 食尚廣場官網頁頭亦列 (02)2279-6566，為連鎖品牌共用電話
+    url: https://typass.tycg.gov.tw/store/view/9aea2b9e-785e-4f9d-9053-6f81d307e32f?home=true
+jcpark-xinzhuang:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.jcpark.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「能。 新莊幸福館於2015/12正式營運，為「」
+    url: https://www.jcpark.com.tw/about.php?sn=1
+jcpark-zhongli:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.jcpark.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「商場，中壢中正館於2016/01正式營運，桃園」；亞太新聞網 2016/01/28 稱 1 月為試營運
+    url: https://www.jcpark.com.tw/about.php?sn=1
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「區中正路51號(桃園客運總站旁) 電話： (02)2279-6566」；桃園市政府頁面；為連鎖品牌共用電話
+    url: https://typass.tycg.gov.tw/store/view/93bfe3f1-e67c-4180-a22e-8f34359adc4c?index=true
+jindong:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://jindong-shoppingmall.com.tw/
+jingguan:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「週一至週五 / 11:00-22:00 週六至週日 / 10:30-22:00」
+    url: https://www.jingguan.com.tw/service_time.php
+jmall:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://j-mall.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「於2011年9月3日以「J-Mall食尚廣場」為名開業」；僅維基
+    url: https://zh.wikipedia.org/wiki/JMall
+kssogo-taichung:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.kssogo.com.tw/floor.php
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.kssogo.com.tw/floor.php
+kw2:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.kw2.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2018 年3月31日「棧貳庫KW2」高雄港區土地開發公司自有商場品牌開幕」
+    url: https://www.kpld.com.tw/warehouse/3
+lalaport-nangang:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/shopguide.html
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/shopguide.html
+lalaport-taichung:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/lalaport/taichung/tw/shopguide.html
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/lalaport/taichung/tw/shopguide.html
+lihpao-outlet:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「星期四 11:00–21:30 星期五 11:00–22:00 星期六 10:30–22:00 星期日 10:30–21:30」；台中市政府觀旅局店家頁，逐日列出；官網為動態頁抓不到
+    url: https://fun.taichung.gov.tw/shop/view/53208
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「麗寶Outlet Mall 2017年1月15日正式開幕」
+    url: https://news.tnn.tw/news/2017/01/news-111804
+liveyoung:
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+lunaplaza:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.lunaplaza.com.tw/
+m-square:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間：11:00-22:00」；2026-12-10 以瀏覽器核對，程式抓取讀不到原文（http 空回應、https 憑證不符）；quote 只有 16 字，未達任務書 20～80 字；原文不足 20 字，董事長 2026/12/10 決定保留
+    url: http://www.m-square.com.tw/about.php
+metrowalk:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.metrowalk.com.tw/newweb/home.aspx
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2001年： 大江國際購物中心 於3月開幕」；僅維基（中壢區條目）
+    url: https://zh.wikipedia.org/zh-hant/%E4%B8%AD%E5%A3%A2%E5%8D%80
+mingyao:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.mingyao.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+miramar:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週一–週日 11:00 – 22:00」；美麗華官網依任務書不查；TVBS 食尚玩家店家資訊
+    url: https://supertaste.tvbs.com.tw/infocard/11724
+  opened:
+    checked_on: '2026-12-10'
+    note: '原文：「美麗華開幕挺熱鬧 超高摩天輪吸人潮 人氣: 2 【字號】 大 中 小 更新: 2004-11-19」'
+    url: https://www.epochtimes.com/b5/4/11/19/n722701.htm
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+mitsui-outlet-linkou:
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/mop/linkou/tw/shopguide.html
+mitsui-outlet-taichung-port:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/mop/taichungport/tw/shopguide.html
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/mop/taichungport/tw/shopguide.html
+mitsui-outlet-tainan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/mop/tainan/tw/shopguide.html
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.mitsui-shopping-park.com.tw/mop/tainan/tw/shopguide.html
+mld:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「標下經營權，2015年7月2日開幕。 [ 1」；僅維基；MLD台鋁生活商場（舊台鋁廠房改造）
+    url: https://zh.wikipedia.org/wiki/MLD%E5%8F%B0%E9%8B%81%E7%94%9F%E6%B4%BB%E5%95%86%E5%A0%B4
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「： MLD服務專線 07-536-5388 M」
+    url: https://mld.com.tw/about/
+mofan-formosa:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「墨凡・美麗島商場盛大開幕 引爆2022夏戀高捷動漫魔力 發布日期： 2022-07-16」；高雄捷運公司公告
+    url: https://www.krtc.com.tw/Information/news_more?id=f1bec256cada4c90b5f438f4020a21e5
+mofan-kaohsiung-station:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「高雄車站 B1 - B3 捷運站｜高雄市 每日9am-10pm（櫃位營業時間依實際營運狀況而定)」；美麗島頁（KHMLT2021）寫 08:00-22:00，董事長選一番街頁；原寫「週日至週四 11:00-20:00；週五至週六 11:00-21:00」（同頁另一處，見 v2）
+    url: https://www.mofan.co.com/mall-detail/KHHC2023/
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「：00 聯絡電話：07-236-0898 Fa」；同上
+    url: https://www.mofan.co.com/mall-detail/KHHC2023/
+newparadiso:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://newparadiso.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2018年12月26日展開試營運，並於12月29日正式開幕」
+    url: https://zh.wikipedia.org/wiki/%E6%96%B0%E5%A4%A9%E5%A0%82%E6%A8%82%E5%9C%92_(%E5%95%86%E5%A0%B4)
+niceplaza:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.niceplaza.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2006年10月18日 耐斯集團旗下耐斯廣場（Ｎｉｃｅ Ｐｌａｚａ）預定１０月２９日將正式開幕」；2006/10/18 事前預告 10/29 正式開幕
+    url: https://www.unlistedstock.com.tw/news/detail/33200599
+noke:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「週日至週四11:00 ～ 21:30 週五至週六(含例假日前一日)11:00 ～ 22:00」；餐廳營業時間以各店公告為準
+    url: https://noke.jutretail.com.tw/floor-guide
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「NOKE 忠泰樂生活 6/9正式開幕 四家主力店壓軸同步登場 十分好 十分好/編輯部 發布： 2023/06/09」
+    url: https://n.yam.com/Article/20230609340483
+pacific-fengyuan:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間：週一至 週五 11:00～22:00 、週六、週日、例假日10:30～22:00」
+    url: https://www.pacific-mall.com.tw/about.php
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「1991年11月，太平洋百貨 豐原店 開業。」；地方媒體 lai-media 亦寫 1991年11月正式開幕；僅一則佐證
+    url: https://zh.wikipedia.org/wiki/%E5%A4%AA%E5%B9%B3%E6%B4%8B%E7%99%BE%E8%B2%A8
+parklanes:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「開放時間 商場 週一~週五 11:00 ~ 21:30 例假日 10:30-22:00」；第六市場另有 10:00-20:30（每週一休市），不含
+    url: https://parklanes.com.tw/guide
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「金典綠園道 18日開幕 台中第2家新百貨商場 2012.01.10」；報導日期 2012.01.10 預告 18 日開幕
+    url: https://www.ctee.com.tw/news/20120110700088-439901
+pier3:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 11:00-21:00 B1美食街：11:00-21:00」
+    url: https://www.profond.com.tw/tw/pier3
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+qsquare:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.qsquare.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+qsquare-bitan:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.qsquare.com.tw/xiaobitan
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「京站小碧潭店開幕 日勝生林榮顯父女同台亮相 記者許家禎 / 台北報導 2020-03-06」；新北市政府 2020-03-06 新聞稿亦載「今(6)日正式開幕營運」；2022/12 更名新美河
+    url: https://www.nownews.com/news/3971784
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+s-outlet:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「66 營業時間： 11:00–22:00 官方」；台中觀旅局頁面未分平日假日；cosme.net.tw（非可用來源）寫假日 10:30 起，未採用
+    url: https://fun.taichung.gov.tw/shop/view/15682
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+sanzaru:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「本館營業時間 週日至週四 11:00~21:30 週五、週六 及 例假日前一日 11:00~22:00」；官網「交通及營業時間」分頁（p1_about.php?nid=4）
+    url: https://www.sanzaru.com.tw/p1_about.php?nid=4
+shine-square:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「林口店及青埔店 全館營業時間 週一至週四：11:00~21:30 週五及週六：11:00~22:00 週日：11:00~21:30」；頁面同時涵蓋林口店與青埔店
+    url: https://www.shine-square.com.tw/about.aspx?id=traffic_info
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「林口昕境廣場 周六開幕 憑會員卡享消費滿3,000送200優惠活動，更有豐富大獎等您抽回家 2015.07.16」；2015.07.16 報導「周六開幕」即 7/18
+    url: https://www.ctee.com.tw/news/20150716700094-439901
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+shinshin:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週一–週四 11:00 – 21:30、週五–週六 11:00 – 22:00、週日 11:00 – 21:30」；TVBS 食尚玩家店家資訊，與其他館同格式，建議核對
+    url: https://supertaste.tvbs.com.tw/infocard/34636
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+showtime-chiayi:
+  hours:
+    checked_on: '2026-12-10'
+    note: '原文：「嘉義市西區文化路299號 05-227-7177 營業時間 : 11:00 - 22:00」；秀泰生活 Google Sites 官方頁'
+    url: https://sites.google.com/splaza.com.tw/showtimelive/index/CHY
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「影城跨商場，嘉義秀泰廣場30日開幕 16:01 2016/01/26」；2016/1/26 預告 30 日開幕；前身名稱嘉義秀泰廣場
+    url: https://www.chinatimes.com/realtimenews/20160126003687-260410
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+showtime-shulin:
+  hours:
+    checked_on: '2026-12-10'
+    note: '原文：「秀泰生活 樹林店 新北市樹林區樹新路 40-6號 02-2686-8769 營業時間 : 11:00 - 22:00」；秀泰生活 Google Sites 官方頁'
+    url: https://sites.google.com/splaza.com.tw/showtimelive/index/SHL
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+showtime-taichung-station:
+  hours:
+    checked_on: '2026-12-10'
+    note: '原文：「營業時間 :  平日 11:00 - 22:00、周末例假日 10:30 - 22:00」；秀泰生活 Google Sites 官方頁'
+    url: https://sites.google.com/splaza.com.tw/showtimelive/index/STA
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「台中秀泰廣場 9日開幕 2017.03.08」；2017.03.08 預告 9 日開幕；前身名稱台中秀泰廣場站前店
+    url: https://www.ctee.com.tw/news/20170308700082-439901
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+showtime-wenxin:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間： 平日 11：00 am - 10：00 pm 例假日 10：30 am - 10：00 pm」
+    url: https://fun.taichung.gov.tw/shop/view/33146
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「秀泰文心店開張 第三座鎖定台中洲際 2018年10月28日 | 台中 秀泰集團台中文心店26日正式開幕」；維基稱 2018/6/22 試營運、2018/8/8 正式開業；中央社 2018/8/8 報導「台中秀泰旗艦館開幕」；大紀元/TNN 稱 10/26 正式（盛大）開幕，兩說不同
+    url: https://m.epochtimes.com.tw/n264169/%E7%A7%80%E6%B3%B0%E6%96%87%E5%BF%83%E5%BA%97%E9%96%8B%E5%BC%B5-%E7%AC%AC%E4%B8%89%E5%BA%A7%E9%8E%96%E5%AE%9A%E5%8F%B0%E4%B8%AD%E6%B4%B2%E9%9A%9B.html
+  phone:
+    checked_on: '2026-12-07'
+    name: 全站查核報告（2026-12-06，使用者提供）
+skm-chiayi:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/8
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/8
+skm-diamond-towers:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/13
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/13
+skm-kaohsiung-sanduo:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/11
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/11
+skm-kaohsiung-zuoying:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/12
+  parking:
+    checked_on: '2026-12-16'
+    name: 見停車備註
+    note: 兩館合計。本館汽車 421／機車 780、彩虹市集汽車 228／機車 340（新光三越官網各館頁，2026-12-16 查閱）
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/12
+skm-park-outlets:
+  hours:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://www.skmpark.com/BrandView/BrandIndex?LangCode=zhtw
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skmpark.com/BrandView/BrandIndex?LangCode=zhtw
+skm-taichung:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/7
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/7
+skm-tainan-place:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/10
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/10
+skm-tainan-xiaobeimen:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/15
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/15
+skm-tainan-zhongshan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/9
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/9
+skm-taipei-main-station:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/16
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/16
+skm-taipei-nanxi:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/3
+  parking:
+    checked_on: '2026-12-16'
+    name: 見停車備註
+    note: 只有一館有停車場（B3–B4），三館官網沒有列停車位（新光三越官網各館頁，2026-12-16 查閱）
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/3
+skm-taipei-station-front:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/2
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/2
+skm-taipei-tianmu:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/4
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/4
+skm-taipei-xinyi:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/1
+  parking:
+    checked_on: '2026-12-16'
+    name: 見停車備註
+    note: 四館合計。A4 汽車 212／機車 406、A8 汽車 284／機車 482、A9 汽車 186／機車 420、A11 汽車 284／機車 554（新光三越官網各館頁，2026-12-16 查閱）
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/1
+skm-taoyuan:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/6
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.skm.com.tw/brand_list/6
+sogo-hsinchu:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/hcbc/floors
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/hcbc/floors
+sogo-kaohsiung:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/ks/floors
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/ks/floors
+sogo-taipei-fuxing:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/tp2/floors
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/tp2/floors
+sogo-taipei-zhongxiao:
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/tp1/floors
+sogo-tianmu:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/tm/floors
+sogo-zhongli:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/zl/floors
+  phone:
+    checked_on: '2026-11-29'
+    name: 商場官網（擷取程式）
+    url: https://info.sogo.com.tw/zl/floors
+ss-plaza:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「尚順購物中心 日期 營業時間 週一~週日 11:00~ 21:30」；官網「營業時間公告」頁（月公告），育樂天地另有不同時段
+    url: https://www.ss-plaza.com.tw/%e5%8d%81%e4%ba%8c%e6%9c%88%e7%87%9f%e6%a5%ad%e6%99%82%e9%96%93%e5%85%ac%e5%91%8a/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「苗栗尚順育樂世界開幕慶送百萬奧迪汽車 記者許素蘭／苗栗報導 2016-10-08」；報導日期 2016-10-08（開幕慶）
+    url: https://www.nownews.com/news/2264712
+syntrend:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.syntrend.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「三創生活園區今開幕 柯文哲缺席 鉅亨網新聞中心 2015-05-15」
+    url: https://news.cnyes.com/news/id/535209
+taimall:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.taimall.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「於1999年7月4日開幕，為台灣第一家大型購物中心」
+    url: https://taimall.com.tw/about.php
+tainan-nanfang:
+  hours:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.tsrd.com.tw/nanfang-floor/brand-search
+  phone:
+    checked_on: '2026-10-24'
+    name: 商場官網（擷取程式）
+    url: https://www.tsrd.com.tw/nanfang-floor/brand-search
+taipei-mall:
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「。 2000年3月29日：台北地下街開幕，安」；僅維基；站前地下街為另一處（2004-03）
+    url: https://zh.wikipedia.org/wiki/%E5%8F%B0%E5%8C%97%E5%9C%B0%E4%B8%8B%E8%A1%97
+taipei101:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「周日至周四 11:00-21:30 周五、周六及國定假日前一天 11:00-22:00」
+    url: https://www.taipei-101.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2003年11月14日總統陳水扁、台北市長馬英九主持下開幕」
+    url: https://time.udn.com/udntime/story/122835/6736426
+talee:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.talee.com.tw/tw
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「2006年大統集團斥資50億元重建為精品百貨，於2008年11月開業」；重建後重新開業（原大立百貨 1984 年開幕）；依任務書填重新開業；僅維基
+    url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E7%AB%8B%E7%99%BE%E8%B2%A8
+tigercity:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.tigercity.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「設計。老虎城購物中心於2002年1月開業，商場」；僅維基
+    url: https://zh.wikipedia.org/wiki/%E8%80%81%E8%99%8E%E5%9F%8E%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
+tonlin:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://www.tonlin.com.tw/
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+uni-ustyle-taipei:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週日~週四 11:00~21:30。週五、週六、假日前 11:00~22:00。」；同 dream-plaza；官網屬任務書列為會擋的網站，本次以一般 curl 抓得到
+    url: https://www.uni-ustyle.com.tw/zh-tw/about-us/38
+wemall:
+  hours:
+    checked_on: '2026-12-10'
+    name: 商場官網首頁
+    url: https://wemallsite.wixsite.com/asewemall
+  opened:
+    checked_on: '2026-12-10'
+    name: 中文維基百科條目資訊框
+    note: 當時未記錄條目網址
+yuloncity:
+  hours:
+    checked_on: '2026-12-10'
+    note: 原文：「營業時間 週日～週四 11:00~21:30 週五、週六 11:00~22:00」
+    url: https://www.yuloncity.com.tw/about
+  opened:
+    checked_on: '2026-12-10'
+    note: 原文：「裕隆城28日開幕 趕迎中秋連假營運高潮 2023.09.24」；報導 2023.09.24 稱 28 日開幕；經濟日報/中央社 2023/9/21 亦預告
+    url: https://www.ctee.com.tw/news/20230924700240-430105
+  phone:
+    checked_on: '2026-12-10'
+    note: 原文：「02-2910-0667 新北市新店區中興路三段70號」
+    url: https://www.yuloncity.com.tw/about

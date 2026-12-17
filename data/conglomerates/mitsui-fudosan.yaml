@@ -11,6 +11,8 @@ website: https://www.mitsui-shopping-park.com.tw/
 note: "各館由台灣三井不動產商業管理受託營運，所有權屬各館開發公司。"
 sources:
   - url: "https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/privacy-usage.html"
+    checked_on: '2026-12-03'
     note: "三井不動產集團；台灣三井不動產商業管理由台灣三井不動產 100% 持有（董監事皆代表之），台灣三井不動產股東為日商三井不動產株式會社"
   - url: "https://company.g0v.ronny.tw/api/show/90430895"
+    checked_on: '2026-12-03'
     note: "三井不動產集團；台灣三井不動產商業管理由台灣三井不動產 100% 持有（董監事皆代表之），台灣三井不動產股東為日商三井不動產株式會社"

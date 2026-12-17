@@ -12,6 +12,7 @@ const { c } = Astro.props as { c: Company };
 const { malls, conglomerateById } = db();
 const g = c.conglomerate ? conglomerateById.get(c.conglomerate) : null;
 const own = malls.filter((m) => m.company === c.id);
+import SourceItem from '../../components/SourceItem.astro';
 ---
 
 <Base title={`${c.name}｜營運公司`} description={`${c.name}${c.tax_id ? `（統一編號 ${c.tax_id}）` : ''}營運的 ${own.length} 個商場。`}>
@@ -39,7 +40,7 @@ const own = malls.filter((m) => m.company === c.id);
     c.sources.length > 0 && (
       <section class="mt-10 text-xs text-muted">
         <h2 class="mb-1 font-bold">資料來源</h2>
-        <ul>{c.sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener" class="underline">{s.note ?? s.url}</a></li>)}</ul>
+        <ul class="space-y-1">{c.sources.map((s) => <li><SourceItem s={s} official={[g?.website, ...own.flatMap((m) => [m.website, m.meta.source_url])]} /></li>)}</ul>
       </section>
     )
   }

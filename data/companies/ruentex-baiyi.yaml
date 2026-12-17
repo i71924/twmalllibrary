@@ -6,6 +6,8 @@ conglomerate: ruentex
 aliases: []
 sources:
   - url: "https://www.citylink.tw/songshan/"
+    checked_on: '2026-12-04'
     note: "CITYLINK 松山壹號店、松山貳號店官網頁尾：潤泰百益股份有限公司"
   - url: "https://company.g0v.ronny.tw/api/show/28480557"
+    checked_on: '2026-12-04'
     note: "潤泰百益股份有限公司（統一編號 28480557）"

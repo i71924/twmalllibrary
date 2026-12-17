@@ -10,10 +10,14 @@ aliases:
   - "崇光"
 sources:
   - url: "https://www.gardencity.com.tw/gc/terms"
+    checked_on: '2026-12-03'
     note: "「太平洋崇光百貨股份有限公司」所經營遠東Garden City官網或APP"
   - url: "https://www.gardencity.com.tw/gc/about"
+    checked_on: '2026-12-03'
     note: "太平洋崇光百貨股份有限公司於1987年11月11日開幕 (通稱「遠東SOGO」)，2002年加入遠東集團，2026年大巨蛋店(遠東Garden City)開幕後"
   - url: "https://info.sogo.com.tw/home/terms"
+    checked_on: '2026-12-03'
     note: "「太平洋崇光百貨股份有限公司」所經營遠東SOGO官網或APP"
   - url: "https://info.sogo.com.tw/"
+    checked_on: '2026-12-03'
     note: "© 2018 Pacific SOGO Department Stores Co., Ltd All Rights Reserved."

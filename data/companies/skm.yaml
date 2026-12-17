@@ -8,10 +8,14 @@ aliases:
   - "Shin Kong Mitsukoshi"
 sources:
   - url: "https://www.skm.com.tw/PrivacyStatement"
+    checked_on: '2026-12-03'
     note: "係由「新光三越百貨百貨股份有限公司」（以下稱本公司）所經營"
   - url: "https://company.g0v.ronny.tw/api/show/23525871"
+    checked_on: '2026-12-03'
     note: "新光三越百貨股份有限公司，董監事代表法人含日商 ISETAN MITSUKOSHI HOLDINGS LTD.、新和資本、東興投資等"
   - url: "https://www.skmpark.com/CooprationFunc/AboutUsInfo?LangCode=zhtw"
+    checked_on: '2026-12-03'
     note: "2022年開啟旗下首家Lifestyle Outlets-SKM Park"
   - url: "https://www.skmpark.com/"
+    checked_on: '2026-12-03'
     note: "© skmpark Taiwan. All rights reserved."

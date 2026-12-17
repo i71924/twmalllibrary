@@ -6,6 +6,8 @@ conglomerate: eslite
 aliases: []
 sources:
   - url: "https://meet.eslite.com/"
+    checked_on: '2026-12-04'
     note: "誠品生活各店門市頁"
   - url: "https://company.g0v.ronny.tw/api/show/27952966"
+    checked_on: '2026-12-04'
     note: "誠品生活股份有限公司（統一編號 27952966）"
