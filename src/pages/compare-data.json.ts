@@ -38,6 +38,11 @@ export const GET: APIRoute = () => {
       categories: categories.map((c) => ({ code: c.code, name: c.name, icon: c.icon, color: CATEGORY_COLOR[c.code] ?? '#999' })),
       // [id, 名稱, 大類]
       brands: brandList.map((b) => [b.id, b.name, masterCategory(b.id)?.split('.')[0] ?? '']),
+      // 營業中但櫃位尚未收錄的商場：商圈查詢要算進商場數（標示未收錄），不能比較櫃位
+      // [id, 名稱, 類型, 緯度, 經度, 完整度說明]
+      unlisted: malls
+        .filter((m) => isActive(m) && coverageOf(m) !== 'listed' && m.geo)
+        .map((m) => [m.id, m.name, MALL_TYPE[m.type], m.geo![0], m.geo![1], LEVEL_LABEL[levelOf(m)]]),
       malls: open.map((m) => {
         const mix = categoryMix(m);
         const { conglomerate, company } = ownerOf(m);

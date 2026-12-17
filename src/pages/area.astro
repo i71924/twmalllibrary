@@ -5,13 +5,47 @@
 import Base from '../layouts/Base.astro';
 import LeafletHead from '../components/LeafletHead.astro';
 import Share from '../components/Share.astro';
+import { AREAS, areaStats } from '../lib/areas';
+import { db, isActive } from '../lib/data';
+import { norm } from '../lib/search';
+
+const presets = AREAS.map((a) => ({ ...a, ...areaStats(a) }));
+// 地標搜尋（本機比對，不送出）：預設商圈＋所有營業中商場。[名稱, 緯度, 經度, 說明, 比對字串, 半徑]
+const places = [
+  ...presets.map((a) => [a.name, a.center[0], a.center[1], `預設商圈・${a.city}`, norm(a.name + a.city), a.r]),
+  ...db()
+    .malls.filter((m) => isActive(m) && m.geo)
+    .map((m) => [m.name, m.geo![0], m.geo![1], `商場・${m.city}${m.district ?? ''}`, norm([m.name, ...m.aliases, m.city, m.district].join(' ')), 0]),
+];
 ---
 
 <Base title="商圈查詢" description="在地圖上選一個位置和半徑，看範圍內的商場、櫃位數、業種組成與重複出現的品牌。">
   <LeafletHead slot="head" />
   <h1 class="mb-2 mt-8 text-3xl font-black">商圈查詢</h1>
-  <p class="mb-3 text-muted">在地圖上點一下選中心點，再選半徑，就能看範圍內有哪些商場、品牌與業種組成。距離是直線距離。只計算已收錄櫃位的營業中商場；櫃位尚未收錄的商場不在統計內，實際商場密度可能更高。</p>
+  <p class="mb-3 text-muted">選一個預設商圈、搜尋地址或地標，或在地圖上點一下選中心點，再選半徑，就能看範圍內有哪些商場、品牌與業種組成。距離是直線距離。</p>
   <Share title="商圈查詢" class="mb-4" />
+
+  <section class="mb-5 no-print">
+    <h2 class="mb-2 text-sm font-bold text-muted">預設商圈</h2>
+    <ul class="flex flex-wrap gap-1.5 text-sm" id="presets">
+      {presets.map((a) => (
+        <li>
+          <button type="button" class="area-chip" data-lat={a.center[0]} data-lng={a.center[1]} data-pr={a.r} data-name={a.name}>
+            {a.name} <span class="text-muted">{a.malls}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-1 text-xs text-muted">中心是幾個代表商場座標的平均，半徑 1～1.5 公里；按鈕上的數字是範圍內的營業中商場數（含櫃位尚未收錄的）。<a href="#preset-table" class="underline">各商圈數字</a></p>
+  </section>
+
+  <form id="find" class="relative mb-3 flex gap-2 no-print" autocomplete="off">
+    <input id="fq" type="search" placeholder="搜尋地址、地標或商場，例：台北101、台中市西屯區市政路" aria-label="搜尋地址或地標" class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand" />
+    <button type="submit" class="shrink-0 rounded-2xl bg-brand px-4 font-bold text-white">搜尋</button>
+    <ul id="fr" class="absolute left-0 right-0 top-full z-[1000] mt-1 max-h-72 overflow-y-auto rounded-2xl border border-line bg-card p-1 shadow-lg" hidden></ul>
+  </form>
+  <p class="mb-3 text-xs text-muted no-print">商場、商圈名稱直接在本站比對；按「搜尋」查地址時，只會把你打的文字送到 OpenStreetMap 換成座標，本站不記錄。</p>
+  <script type="application/json" id="places" set:html={JSON.stringify(places)} />
 
   <div class="mb-3 flex flex-wrap items-center gap-2 text-sm no-print">
     <span class="text-muted">半徑</span>
@@ -19,7 +53,7 @@ import Share from '../components/Share.astro';
     <button type="button" id="me" class="ml-auto rounded-full bg-brand px-4 py-1.5 font-bold text-white hover:opacity-90">📍 用目前位置</button>
   </div>
   <div id="map" class="h-[50vh] min-h-[320px] w-full overflow-hidden rounded-3xl border border-line bg-paper" aria-label="商圈地圖"></div>
-  <p id="msg" class="mt-2 text-xs text-muted">座標來自 OpenStreetMap。只計算已收錄櫃位的商場。</p>
+  <p id="msg" class="mt-2 text-xs text-muted">藍點＝已收錄櫃位的商場，灰色空心＝櫃位尚未收錄。座標與地圖來自 OpenStreetMap。</p>
 
   <div id="result" class="mt-6" hidden>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -35,6 +69,7 @@ import Share from '../components/Share.astro';
       <div id="mix-bar" class="mb-3 flex h-4 overflow-hidden rounded-full bg-paper"></div>
       <ul id="mix" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3"></ul>
     </section>
+    <p id="scope" class="mb-6 text-xs text-muted"></p>
     <section class="mb-6">
       <h3 class="mb-3 font-black">範圍內的商場</h3>
       <ol id="malls" class="grid gap-2 sm:grid-cols-2"></ol>
@@ -45,7 +80,34 @@ import Share from '../components/Share.astro';
       <ul id="overlap" class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3 lg:grid-cols-4"></ul>
     </section>
   </div>
-  <p id="empty" class="mt-6 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">在地圖上點一下選中心點。</p>
+  <p id="empty" class="mt-6 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">選一個預設商圈、搜尋地點，或在地圖上點一下選中心點。</p>
+
+  <section id="preset-table" class="mt-10 scroll-mt-24">
+    <h2 class="mb-1 text-xl font-black">預設商圈數字</h2>
+    <p class="mb-3 text-xs text-muted">商場數含櫃位尚未收錄的營業中商場；櫃位只算已收錄的商場，所以有未收錄商場的商圈，實際櫃位會更多。</p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-left text-xs text-muted">
+            <th class="py-1">商圈</th><th class="px-2 text-right">半徑</th><th class="px-2 text-right">商場</th><th class="px-2 text-right">已收錄</th><th class="px-2 text-right">未收錄</th><th class="px-2 text-right">櫃位</th><th class="px-2">未收錄的商場</th>
+          </tr>
+        </thead>
+        <tbody>
+          {presets.map((a) => (
+            <tr class="border-t border-line align-top" data-area={a.id}>
+              <td class="py-1.5 font-bold">{a.name}<span class="block text-xs font-normal text-muted">{a.city}</span></td>
+              <td class="px-2 text-right">{a.r} 公里</td>
+              <td class="px-2 text-right font-bold" data-k="malls">{a.malls}</td>
+              <td class="px-2 text-right" data-k="listed">{a.listed}{a.partial > 0 && <span class="block text-xs text-muted">部分 {a.partial}</span>}</td>
+              <td class="px-2 text-right" data-k="pending">{a.pending}</td>
+              <td class="px-2 text-right" data-k="units">{a.units.toLocaleString()}</td>
+              <td class="px-2 text-xs text-muted">{a.pendingNames.join('、') || '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
 </Base>
 
 <style is:global>
@@ -66,12 +128,16 @@ import Share from '../components/Share.astro';
   import { pctText } from '../lib/format';
   declare const L: any;
   type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; mix: Record<string, number>; brands: number[]; geo: [number, number] | null };
-  type Data = { asOf: string; categories: { code: string; name: string; icon: string; color: string }[]; brands: [string, string, string][]; malls: M[] };
+  import { norm } from '../lib/search';
+  type U = [string, string, string, number, number, string];
+  type Data = { asOf: string; categories: { code: string; name: string; icon: string; color: string }[]; brands: [string, string, string][]; malls: (M & { partial?: boolean })[]; unlisted: U[] };
+  type P = [string, number, number, string, string, number];
 
   const $ = (id: string) => document.getElementById(id)!;
   const el = (tag: string, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
   const params = new URLSearchParams(location.search);
   let r = Number(params.get('r')) || 3;
+  let label = '';
   let center: [number, number] | null = params.get('lat') ? [Number(params.get('lat')), Number(params.get('lng'))] : null;
   // 舊瀏覽器不支援最上層 await，包成 async 函式
   (async () => {
@@ -90,6 +156,10 @@ import Share from '../components/Share.astro';
     L.circleMarker(m.geo, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#4c7fd1', fillOpacity: 0.85 })
       .bindTooltip(m.name)
       .addTo(map);
+  for (const u of data.unlisted)
+    L.circleMarker([u[3], u[4]], { radius: 5, color: '#8a8a8a', weight: 2, fill: false })
+      .bindTooltip(`${u[1]}（${u[5]}）`)
+      .addTo(map);
   let circle: any = null;
 
   // 兩點直線距離（公里）
@@ -103,27 +173,33 @@ import Share from '../components/Share.astro';
 
   function render() {
     document.querySelectorAll<HTMLElement>('[data-r]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.r) === r)));
+    document.querySelectorAll<HTMLElement>('[data-pr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === label)));
     if (!center) return;
     const u = new URL(location.href);
-    u.search = new URLSearchParams({ lat: center[0].toFixed(5), lng: center[1].toFixed(5), r: String(r) }).toString();
+    u.search = new URLSearchParams({ lat: center[0].toFixed(5), lng: center[1].toFixed(5), r: String(r), ...(label ? { at: label } : {}) }).toString();
     history.replaceState(null, '', u);
     circle?.remove();
     circle = L.circle(center, { radius: r * 1000, color: '#e0603f', weight: 2, fillOpacity: 0.08 }).addTo(map);
     map.fitBounds(circle.getBounds().pad(0.1));
 
     const inside = located.map((m) => ({ m, d: km(center!, m.geo!) })).filter((x) => x.d <= r).sort((a, b) => a.d - b.d);
-    $('empty').hidden = inside.length > 0;
-    $('empty').textContent = inside.length ? '' : `半徑 ${r} 公里內沒有已收錄櫃位的商場，試試放大半徑或換個位置。`;
-    $('result').hidden = !inside.length;
-    if (!inside.length) return;
+    // 櫃位尚未收錄的商場：算進商場數，但沒有櫃位、品牌可統計
+    const pend = data.unlisted.map((u) => ({ u, d: km(center!, [u[3], u[4]]) })).filter((x) => x.d <= r).sort((a, b) => a.d - b.d);
+    const total = inside.length + pend.length;
+    $('empty').hidden = total > 0;
+    $('empty').textContent = total ? '' : `半徑 ${r} 公里內沒有營業中的商場，試試放大半徑或換個位置。`;
+    $('result').hidden = !total;
+    if (!total) return;
 
     const units = inside.reduce((n, x) => n + x.m.units, 0);
     const count = new Map<number, number>();
     for (const { m } of inside) for (const i of m.brands) count.set(i, (count.get(i) ?? 0) + 1);
     const overlap = [...count].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1] || data.brands[a[0]][1].localeCompare(data.brands[b[0]][1], 'zh-Hant'));
-    $('title').textContent = `半徑 ${r} 公里內：${inside.length} 個已收錄櫃位的商場`;
+    $('title').textContent = `${label ? label + '・' : ''}半徑 ${r} 公里內：${total} 個營業中商場`;
+    const partial = inside.filter((x) => x.m.partial).length;
+    $('scope').textContent = `商場 ${total} 個＝已收錄櫃位 ${inside.length} 個${partial ? `（其中部分收錄 ${partial} 個）` : ''}＋櫃位尚未收錄 ${pend.length} 個。櫃位、品牌、業種只算已收錄的商場${pend.length || partial ? '，實際數字會更多' : ''}。資料確認日 ${data.asOf}。`;
     $('stats').replaceChildren(
-      ...([[inside.length, '商場'], [units.toLocaleString(), '櫃位'], [count.size.toLocaleString(), '不重複品牌'], [overlap.length.toLocaleString(), '重複出現的品牌']] as const).map(([v, k]) => {
+      ...([[total, '營業中商場'], [units.toLocaleString(), '櫃位（已收錄）'], [count.size.toLocaleString(), '不重複品牌'], [overlap.length.toLocaleString(), '重複出現的品牌']] as const).map(([v, k]) => {
         const box = el('div', 'rounded-2xl border border-line bg-card p-3');
         box.append(el('b', 'block text-2xl font-black', String(v)), el('span', 'text-xs text-muted', k));
         return box;
@@ -151,8 +227,18 @@ import Share from '../components/Share.astro';
         const a = el('a', 'flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-3 hover:border-brand') as HTMLAnchorElement;
         a.href = `/malls/${m.id}/`;
         const t = el('span', 'min-w-0');
-        t.append(el('b', 'block truncate text-sm', m.name), el('span', 'text-xs text-muted', `${m.type}・${m.units} 櫃・${m.brands.length} 品牌`));
+        t.append(el('b', 'block truncate text-sm', m.name), el('span', 'text-xs text-muted', `${m.type}・${m.units} 櫃・${m.brands.length} 品牌${m.partial ? '・部分收錄' : ''}`));
         a.append(t, el('span', 'shrink-0 text-xs font-bold text-brand', `${d.toFixed(1)} km`));
+        li.append(a);
+        return li;
+      }),
+      ...pend.map(({ u, d }) => {
+        const li = el('li');
+        const a = el('a', 'flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-card p-3 hover:border-brand') as HTMLAnchorElement;
+        a.href = `/malls/${u[0]}/`;
+        const t = el('span', 'min-w-0');
+        t.append(el('b', 'block truncate text-sm', u[1]), el('span', 'text-xs text-muted', `${u[2]}・${u[5]}，不計入櫃位與品牌`));
+        a.append(t, el('span', 'shrink-0 text-xs font-bold text-muted', `${d.toFixed(1)} km`));
         li.append(a);
         return li;
       }),
@@ -172,16 +258,76 @@ import Share from '../components/Share.astro';
     $('csv').onclick = () =>
       downloadCsv(
         `商圈查詢_半徑${r}公里`,
-        ['商場', '類型', '距離（公里）', '櫃位', '品牌數'],
-        inside.map(({ m, d }) => [m.name, m.type, d.toFixed(2), m.units, m.brands.length]),
+        ['商場', '類型', '收錄', '距離（公里）', '櫃位', '品牌數'],
+        [
+          ...inside.map(({ m, d }) => [m.name, m.type, m.partial ? '部分收錄' : '完整收錄', d.toFixed(2), m.units, m.brands.length]),
+          ...pend.map(({ u, d }) => [u[1], u[2], u[5], d.toFixed(2), '', '']),
+        ],
         data.asOf,
       );
   }
 
   map.on('click', (e: any) => {
     center = [e.latlng.lat, e.latlng.lng];
+    label = '';
     render();
   });
+  const goTo = (lat: number, lng: number, name: string, radius?: number) => {
+    center = [lat, lng];
+    label = name;
+    if (radius) r = radius;
+    render();
+    $('result').scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  };
+  document.querySelectorAll<HTMLElement>('[data-pr]').forEach((b) =>
+    b.addEventListener('click', () => goTo(Number(b.dataset.lat), Number(b.dataset.lng), b.dataset.name!, Number(b.dataset.pr))),
+  );
+
+  // 地址／地標搜尋：先比對本站的預設商圈與商場（不送出）；找不到再問 OpenStreetMap（只送出查詢的文字）
+  const PLACES = JSON.parse($('places').textContent!) as P[];
+  const fq = $('fq') as HTMLInputElement;
+  const fr = $('fr');
+  const option = (name: string, sub: string, go: () => void) => {
+    const li = el('li', 'cursor-pointer rounded-xl px-3 py-2 text-sm hover:bg-paper');
+    li.append(el('b', 'block', name), el('span', 'text-xs text-muted', sub));
+    li.onmousedown = (e) => (e.preventDefault(), (fr.hidden = true), (fq.value = name), go());
+    return li;
+  };
+  const local = () => {
+    const toks = fq.value.trim().split(/\s+/).map(norm).filter(Boolean);
+    return toks.length ? PLACES.filter((p) => toks.every((t) => p[4].includes(t))).slice(0, 8) : [];
+  };
+  fq.addEventListener('input', () => {
+    const hits = local();
+    fr.replaceChildren(...hits.map((p) => option(p[0], p[3], () => goTo(p[1], p[2], p[0], p[5] || undefined))));
+    if (fq.value.trim()) fr.append(el('li', 'px-3 py-2 text-xs text-muted', hits.length ? '不是這些？按「搜尋」查地址。' : '按「搜尋」查地址或地標。'));
+    fr.hidden = !fq.value.trim();
+  });
+  fq.addEventListener('blur', () => (fr.hidden = true));
+  ($('find') as HTMLFormElement).onsubmit = async (e) => {
+    e.preventDefault();
+    const q = fq.value.trim();
+    if (!q) return;
+    const hits = local();
+    if (hits.length === 1) return ((fr.hidden = true), goTo(hits[0][1], hits[0][2], hits[0][0], hits[0][5] || undefined));
+    fr.replaceChildren(el('li', 'px-3 py-2 text-sm text-muted', '查詢中…'));
+    fr.hidden = false;
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=tw&accept-language=zh-TW&limit=6&q=${encodeURIComponent(q)}`;
+      const res = (await (await fetch(url)).json()) as { lat: string; lon: string; display_name: string }[];
+      const short = (s: string) => s.split(',').slice(0, 3).join('，');
+      fr.replaceChildren(
+        ...hits.map((p) => option(p[0], p[3], () => goTo(p[1], p[2], p[0], p[5] || undefined))),
+        // 同一條路常有好幾段，名稱相同的只留第一個
+        ...res.filter((x, i) => res.findIndex((y) => short(y.display_name) === short(x.display_name)) === i).map((x) => option(short(x.display_name), '地址・OpenStreetMap', () => goTo(Number(x.lat), Number(x.lon), short(x.display_name).split('，')[0]))),
+      );
+      if (!fr.children.length) fr.append(el('li', 'px-3 py-2 text-sm text-muted', '找不到這個地點，試試更完整的地址，或直接在地圖上點選。'));
+    } catch {
+      fr.replaceChildren(el('li', 'px-3 py-2 text-sm text-muted', '地址查詢暫時無法使用，請改在地圖上點選。'));
+    }
+    fq.focus();
+  };
+  label = params.get('at') ?? '';
   document.querySelectorAll<HTMLElement>('[data-r]').forEach((b) =>
     b.addEventListener('click', () => {
       r = Number(b.dataset.r);
@@ -194,6 +340,7 @@ import Share from '../components/Share.astro';
     navigator.geolocation.getCurrentPosition(
       (p) => {
         center = [p.coords.latitude, p.coords.longitude];
+        label = '目前位置';
         $('msg').textContent = '已用目前位置（不會上傳或儲存）。';
         render();
       },
