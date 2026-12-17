@@ -1,7 +1,7 @@
 // 商場比較頁用的資料（建置時產生靜態 JSON，瀏覽器端讀取後比對）。
 // 為了檔案小：品牌只存一次（名稱、大類），各商場只存品牌的索引。
 import type { APIRoute } from 'astro';
-import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, isActive, lastChecked, levelOf, MALL_TYPE, masterCategory, masterOf } from '../lib/data';
+import { CATEGORY_COLOR, categoryMix, coverageOf, db, floorCount, isActive, lastChecked, LEVEL_LABEL, levelOf, MALL_TYPE, masterCategory, masterOf, ownerOf } from '../lib/data';
 
 export const GET: APIRoute = () => {
   const { malls, brands, categories } = db();
@@ -40,6 +40,7 @@ export const GET: APIRoute = () => {
       brands: brandList.map((b) => [b.id, b.name, masterCategory(b.id)?.split('.')[0] ?? '']),
       malls: open.map((m) => {
         const mix = categoryMix(m);
+        const { conglomerate, company } = ownerOf(m);
         return {
           id: m.id,
           name: m.name,
@@ -50,6 +51,14 @@ export const GET: APIRoute = () => {
           units: mix.total,
           ...(levelOf(m) === 'partial' ? { partial: true } : {}),
           floors: floorCount(m),
+          // 基本資料對照（P1-10）：沒有資料時是 null，頁面顯示「未提供」
+          level: LEVEL_LABEL[levelOf(m)],
+          opened: m.opened,
+          area: m.floor_area_ping,
+          group: conglomerate?.name ?? company?.name ?? null,
+          car: m.parking.car,
+          moto: m.parking.motorcycle,
+          parkingNote: m.parking_note,
           mix: Object.fromEntries([...mix.rows.map((r) => [r.code, r.n]), ['', mix.other]]),
           brands: mallBrands.get(m.id)!.map((id) => index.get(id)!).sort((a, b) => a - b),
         };

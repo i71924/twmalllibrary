@@ -3,7 +3,8 @@
 // 網址參數 ?a=&b=&c=&d=（c、d 可省略），可以直接分享。結果可下載 CSV。
 import Base from '../layouts/Base.astro';
 import Share from '../components/Share.astro';
-import { CITY_ORDER, coverageOf, db, isActive } from '../lib/data';
+import { CITY_ORDER, coverageOf, db, isActive, ownerOf } from '../lib/data';
+import { norm } from '../lib/search';
 
 const { malls } = db();
 const open = malls.filter((m) => isActive(m) && coverageOf(m) === 'listed');
@@ -12,6 +13,14 @@ const pending = Object.fromEntries(malls.filter((m) => coverageOf(m) === 'pendin
 const cities = [...new Set(open.map((m) => m.city))].sort((a, b) => CITY_ORDER.indexOf(a) - CITY_ORDER.indexOf(b));
 const byCity = cities.map((c) => ({ city: c, malls: open.filter((m) => m.city === c) }));
 const keys = ['a', 'b', 'c', 'd'];
+// 選館用的搜尋資料（直接放在頁面上，不用等載入）：[id, 名稱, 縣市行政區, 集團, 比對字串]
+const pick = open
+  .sort((a, b) => CITY_ORDER.indexOf(a.city) - CITY_ORDER.indexOf(b.city))
+  .map((m) => {
+    const { conglomerate, company } = ownerOf(m);
+    const group = conglomerate?.name ?? company?.name ?? '';
+    return [m.id, m.name, `${m.city}${m.district ?? ''}`, group, norm([m.name, ...m.aliases, m.city, m.district, group].join(' '))];
+  });
 ---
 
 <Base title="商場比較" description="選 2～4 個商場並排比較：櫃位數、業種組成與同類型平均，以及共同和各自獨有的品牌。">
@@ -19,23 +28,29 @@ const keys = ['a', 'b', 'c', 'd'];
   <p class="mb-3 text-muted">選 2～4 個商場，比較業種比例（也可以和同類型商場的平均比），以及哪些品牌都有、哪些只有一邊有。</p>
   <Share title="商場比較" class="mb-6" />
 
-  <div class="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="mb-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 no-print">
     {
       keys.map((k, i) => (
-        <label class="block">
-          <span class="mb-1 block text-xs font-bold text-muted">商場 {k.toUpperCase()}{i >= 2 && '（可不選）'}</span>
-          <select id={`sel-${k}`} data-key={k} class="cmp-sel w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand">
-            <option value="">{i >= 2 ? '不比較' : '請選擇商場'}</option>
-            {byCity.map((g) => (
-              <optgroup label={g.city}>
-                {g.malls.map((m) => <option value={m.id}>{m.name}</option>)}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+        <div class="relative">
+          <label for={`in-${k}`} class="mb-1 block text-xs font-bold text-muted">商場 {k.toUpperCase()}{i >= 2 && '（可不選）'}</label>
+          <input type="hidden" class="cmp-sel" data-key={k} />
+          <input
+            id={`in-${k}`}
+            type="search"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls={`ac-${k}`}
+            data-key={k}
+            placeholder="打商場名、縣市或集團"
+            class="cmp-in w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
+          />
+          <ul id={`ac-${k}`} role="listbox" class="cmp-ac absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-2xl border border-line bg-card p-1 shadow-lg" hidden></ul>
+        </div>
       ))
     }
   </div>
+  <script type="application/json" id="pick" set:html={JSON.stringify(pick)} />
 
   <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 <span data-stat="malls.listed">{open.length}</span> 個營業中商場；另有 <span data-stat="malls.pending">{Object.keys(pending).length}</span> 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。「同類型平均」也只用已收錄櫃位的商場計算，每館權重相同。百分比四捨五入到小數第一位。</p>
   <script type="application/json" id="pending" set:html={JSON.stringify(pending)} />
@@ -43,12 +58,22 @@ const keys = ['a', 'b', 'c', 'd'];
   <p id="loading" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
 
   <div id="result" hidden>
+    <div class="print-only mb-4">
+      <p class="text-xs">台灣商場一站查・商場比較</p>
+      <h2 id="print-title" class="text-2xl font-black"></h2>
+    </div>
     <div class="mb-4 flex flex-wrap justify-end gap-1.5 no-print">
       <button type="button" id="csv-mix" class="cmp-btn">⬇ 業種組成（CSV）</button>
       <button type="button" id="csv-brands" class="cmp-btn">⬇ 品牌對照表（CSV）</button>
-      <button type="button" class="cmp-btn" onclick="window.print()">🖨 列印／存成 PDF</button>
+      <button type="button" class="cmp-btn" onclick="window.print()">🖨 簡報版（列印／存成 PDF）</button>
     </div>
     <section class="mb-6 grid gap-3" id="cards"></section>
+
+    <section class="mb-8 rounded-3xl border border-line bg-card p-5 avoid-break">
+      <h2 class="mb-3 text-xl font-black">基本資料對照</h2>
+      <div class="overflow-x-auto"><table class="w-full text-sm" id="info-table"></table></div>
+      <p class="mt-2 text-xs text-muted">距離是和商場 A 的直線距離（不是路程）。營業面積只採官方明寫「營業面積」的數字；停車位以官網公布為準。「未提供」表示官方沒有公開或本站還沒查到。</p>
+    </section>
 
     <section class="mb-8 rounded-3xl border border-line bg-card p-5">
       <div class="mb-4 flex flex-wrap items-end justify-between gap-2">
@@ -67,18 +92,25 @@ const keys = ['a', 'b', 'c', 'd'];
 
     <section>
       <h2 class="mb-1 text-xl font-black">品牌</h2>
-      <p class="mb-3 text-xs text-muted">以主品牌比對：A 館的 NIKE KIDS 和 B 館的 NIKE 算同一個品牌（<a href="/about/#brand-master" class="underline">口徑說明</a>）。</p>
+      <p id="overlap" class="mb-1 text-sm"></p>
+      <p class="mb-3 text-xs text-muted">以主品牌比對：A 館的 NIKE KIDS 和 B 館的 NIKE 算同一個品牌（<a href="/about/#brand-master" class="underline">口徑說明</a>）。重疊率＝都有的品牌 ÷ 合計品牌（任一館有就算一個）。只算營業中櫃位，資料確認日 <span class="as-of"></span>。</p>
       <div class="mb-3 flex gap-2 overflow-x-auto" role="tablist" id="tabs"></div>
       <div class="mb-3 flex flex-wrap gap-1.5 text-xs" id="cat-filter"></div>
       <ul id="list" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4"></ul>
     </section>
+    <p class="mt-8 border-t border-line pt-3 text-xs text-muted">資料來源：台灣商場一站查（各商場官網櫃位資料整理），資料確認日 <span class="as-of"></span>。網址：<span id="src-url" class="break-all"></span></p>
   </div>
 </Base>
 
 <script>
   import { downloadCsv } from '../lib/csv';
   import { fmtPct } from '../lib/format';
-  type M = { id: string; name: string; city: string; district: string | null; type: string; units: number; partial?: boolean; floors: number; mix: Record<string, number>; brands: number[] };
+  import { norm } from '../lib/search';
+  type M = {
+    id: string; name: string; city: string; district: string | null; type: string; geo: [number, number] | null;
+    units: number; partial?: boolean; floors: number; mix: Record<string, number>; brands: number[];
+    level: string; opened: string | null; area: number | null; group: string | null; car: number | null; moto: number | null; parkingNote: string | null;
+  };
   type Data = {
     asOf: string;
     categories: { code: string; name: string; icon: string; color: string }[];
@@ -94,7 +126,11 @@ const keys = ['a', 'b', 'c', 'd'];
     if (text) e.textContent = text;
     return e;
   };
-  const sels = [...document.querySelectorAll<HTMLSelectElement>('.cmp-sel')];
+  const sels = [...document.querySelectorAll<HTMLInputElement>('.cmp-sel')];
+  const ins = [...document.querySelectorAll<HTMLInputElement>('.cmp-in')];
+  // [id, 名稱, 縣市行政區, 集團, 比對字串]
+  const PICK = JSON.parse(document.getElementById('pick')!.textContent!) as [string, string, string, string, string][];
+  const pickById = new Map(PICK.map((p) => [p[0], p]));
   const LETTERS = ['A', 'B', 'C', 'D'];
   let data: Data | null = null;
   let tab = 'all';
@@ -104,7 +140,67 @@ const keys = ['a', 'b', 'c', 'd'];
   const params = new URLSearchParams(location.search);
   const pending = JSON.parse($('pending').textContent!) as Record<string, string>;
   const pendingAsked = sels.map((s) => params.get(s.dataset.key!)).filter((x): x is string => !!x && x in pending);
-  for (const s of sels) s.value = params.get(s.dataset.key!) ?? '';
+  sels.forEach((s, i) => {
+    const id = params.get(s.dataset.key!) ?? '';
+    s.value = pickById.has(id) ? id : '';
+    ins[i].value = pickById.get(id)?.[1] ?? '';
+  });
+
+  // 選館：打字即時篩選（名稱、別名、縣市、行政區、集團，每個詞都要包含），上下鍵＋Enter 也能選
+  ins.forEach((inp, i) => {
+    const ac = document.getElementById(`ac-${inp.dataset.key}`)!;
+    let hits: typeof PICK = [];
+    let cur = 0;
+    const close = () => ((ac.hidden = true), inp.setAttribute('aria-expanded', 'false'));
+    const choose = (p: (typeof PICK)[number] | null) => {
+      sels[i].value = p?.[0] ?? '';
+      inp.value = p?.[1] ?? '';
+      close();
+      tab = 'all';
+      cat = '';
+      render();
+    };
+    const show = () => {
+      const toks = inp.value.trim().split(/\s+/).map(norm).filter(Boolean);
+      hits = PICK.filter((p) => toks.every((t) => p[4].includes(t))).slice(0, 30);
+      cur = 0;
+      ac.replaceChildren(
+        ...hits.map((p, k) => {
+          const li = el('li', `cursor-pointer rounded-xl px-3 py-2 text-sm ${k === cur ? 'bg-brand-soft' : 'hover:bg-paper'}`);
+          li.setAttribute('role', 'option');
+          li.append(el('b', 'block', p[1]), el('span', 'text-xs text-muted', [p[2], p[3]].filter(Boolean).join('・')));
+          li.onmousedown = (e) => (e.preventDefault(), choose(p));
+          return li;
+        }),
+      );
+      if (!hits.length) ac.append(el('li', 'px-3 py-2 text-sm text-muted', '找不到這個商場（只能比較已收錄櫃位的商場）'));
+      ac.hidden = false;
+      inp.setAttribute('aria-expanded', 'true');
+    };
+    inp.addEventListener('focus', show);
+    inp.addEventListener('input', () => {
+      if (!inp.value.trim() && sels[i].value) return choose(null);
+      show();
+    });
+    inp.addEventListener('blur', () => {
+      close();
+      // 沒選清單裡的項目就還原成已選的商場名稱
+      inp.value = pickById.get(sels[i].value)?.[1] ?? '';
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (ac.hidden) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        cur = (cur + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % Math.max(hits.length, 1);
+        [...ac.children].forEach((li, k) => li.classList.toggle('bg-brand-soft', k === cur));
+        ac.children[cur]?.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter' && hits[cur]) {
+        e.preventDefault();
+        choose(hits[cur]);
+        inp.blur();
+      } else if (e.key === 'Escape') close();
+    });
+  });
 
   async function load() {
     if (data) return data;
@@ -116,7 +212,16 @@ const keys = ['a', 'b', 'c', 'd'];
   const pct = (n: number, d: number) => (d ? (n / d) * 100 : 0);
   const fmt = fmtPct;
 
+  let seq = 0;
+  const km = (a: [number, number], b: [number, number]) => {
+    const r = Math.PI / 180;
+    const x = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
+    return 12742 * Math.asin(Math.sqrt(x));
+  };
+
   async function render() {
+    // 每次重畫給一個編號：載入期間又換了商場，舊的那次就不畫，避免舊結果冒充新結果
+    const my = ++seq;
     const ids = sels.map((s) => s.value);
     const url = new URL(location.href);
     url.search = new URLSearchParams(sels.map((s, i) => [s.dataset.key!, ids[i]]).filter(([, v]) => v)).toString();
@@ -134,6 +239,7 @@ const keys = ['a', 'b', 'c', 'd'];
     if (!ready) return;
 
     const d = await load();
+    if (my !== seq) return;
     const ms = chosen.map((id) => d.malls.find((m) => m.id === id)!);
     const letter = (m: M) => LETTERS[ids.indexOf(m.id)];
     const sets = ms.map((m) => new Set(m.brands));
@@ -165,6 +271,45 @@ const keys = ['a', 'b', 'c', 'd'];
         return c;
       }),
     );
+
+    // 基本資料對照
+    const NA = '未提供';
+    const rows: [string, (m: M) => string][] = [
+      ['收錄完整度', (m) => m.level],
+      ['類型', (m) => m.type],
+      ['縣市', (m) => `${m.city}${m.district ?? ''}`],
+      ['和 A 的距離', (m) => (m === ms[0] ? '—' : m.geo && ms[0].geo ? `${km(ms[0].geo, m.geo).toFixed(1)} 公里` : NA)],
+      ['開幕', (m) => (m.opened ? `${m.opened.replace('-', ' 年 ')} 月` : NA)],
+      ['營業面積', (m) => (m.area ? `約 ${m.area.toLocaleString()} 坪` : NA)],
+      ['集團／營運公司', (m) => m.group ?? NA],
+      ['汽車位', (m) => (m.car ? `${m.car.toLocaleString()} 格` : NA)],
+      ['機車位', (m) => (m.moto ? `${m.moto.toLocaleString()} 格` : NA)],
+      ['營業中櫃位', (m) => m.units.toLocaleString()],
+      ['品牌', (m) => m.brands.length.toLocaleString()],
+      ['樓層', (m) => String(m.floors)],
+    ];
+    const info = $('info-table');
+    const ih = el('tr', 'text-left text-xs text-muted');
+    ih.append(el('th', 'py-1', ''), ...ms.map((m) => el('th', 'px-2', `${letter(m)} ${m.name}`)));
+    info.replaceChildren(el('thead'), el('tbody'));
+    info.firstChild!.appendChild(ih);
+    for (const [label, f] of rows) {
+      const tr = el('tr', 'border-t border-line');
+      tr.append(el('td', 'whitespace-nowrap py-1.5 pr-2 text-muted', label), ...ms.map((m) => el('td', `px-2 ${f(m) === NA ? 'text-muted' : 'font-bold'}`, f(m))));
+      info.lastChild!.appendChild(tr);
+    }
+    const notes = ms.filter((m) => m.parkingNote);
+    if (notes.length) {
+      const tr = el('tr', 'border-t border-line');
+      const td = el('td', 'py-1.5 text-xs text-muted', notes.map((m) => `${letter(m)}：${m.parkingNote}`).join('　'));
+      td.setAttribute('colspan', String(ms.length + 1));
+      tr.append(td);
+      info.lastChild!.appendChild(tr);
+    }
+    $('overlap').textContent = `重疊率 ${fmt(pct(groups.all.length, union.length))}%：${ms.length === 2 ? '兩邊' : '全部'}都有 ${groups.all.length} 個品牌，合計 ${union.length} 個品牌。`;
+    $('print-title').textContent = ms.map((m) => `${letter(m)} ${m.name}`).join(' ／ ');
+    document.querySelectorAll('.as-of').forEach((x) => (x.textContent = d.asOf));
+    $('src-url').textContent = location.href;
 
     // 對照的類型：預設第一個商場的類型
     const typeSel = $<HTMLSelectElement>('avg-type');
@@ -285,7 +430,6 @@ const keys = ['a', 'b', 'c', 'd'];
     $('result').hidden = false;
   }
 
-  for (const s of sels) s.addEventListener('change', () => ((tab = 'all'), (cat = ''), render()));
   render();
 </script>
 
@@ -297,6 +441,20 @@ const keys = ['a', 'b', 'c', 'd'];
   }
   .cmp-tab[aria-selected='true'] {
     @apply border-brand bg-brand text-white;
+  }
+  .print-only {
+    display: none;
+  }
+  @media print {
+    .print-only {
+      display: block;
+    }
+    #result section {
+      break-inside: avoid;
+    }
+    #list a {
+      white-space: normal;
+    }
   }
   .cmp-btn {
     @apply cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold transition hover:border-brand hover:text-brand;
