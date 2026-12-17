@@ -13,8 +13,12 @@ interface Props {
   asOf?: string;
   /** 不顯示「引用此資料」（回報、收藏等沒有資料可引用的頁面） */
   noCite?: boolean;
+  /** 結構化資料（schema.org JSON-LD），內容要和頁面上顯示的一致 */
+  jsonld?: Record<string, unknown> | Record<string, unknown>[];
+  /** 分享預覽圖的替代文字 */
+  imageAlt?: string;
 }
-const { asOf, noCite = false, title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png', rss = '/feeds/all.xml' } = Astro.props;
+const { jsonld, imageAlt = '台灣商場一站查', asOf, noCite = false, title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png', rss = '/feeds/all.xml' } = Astro.props;
 const fullTitle = title === '首頁' ? '台灣商場一站查' : `${title}｜台灣商場一站查`;
 const nav = [
   { href: '/malls/', label: '商場' },
@@ -56,7 +60,12 @@ import Cite from '../components/Cite.astro';
     <meta property="og:image" content={new URL(image, Astro.site)} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(image, Astro.site)} />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld).replace(/</g, '\\u003c')} />}
     <link rel="sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${title === '首頁' ? '全站' : title}的櫃位異動`} href={rss} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

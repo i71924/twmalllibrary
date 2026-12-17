@@ -4,6 +4,8 @@
 //   GITHUB_TOKEN：只限 i71924/twmalllibrary-data、只有 Issues 讀寫權限的 fine-grained token（加密）
 // 沒設定 token 時回 503，前端會顯示「回報功能設定中」。
 
+import { compareMeta, type Names } from './compare-meta';
+
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   GITHUB_TOKEN?: string;
@@ -76,6 +78,37 @@ async function report(req: Request, env: Env) {
   return json({ ok: true });
 }
 
+// 比較頁：靜態頁的分享預覽是通用的「商場比較」；網址帶商場時，把預覽換成「A vs B」與 A 的插畫。
+// 只改 <head> 的標題與 meta，頁面內容不動；任何錯誤都回原本的靜態頁。
+async function compare(req: Request, url: URL, env: Env) {
+  const page = await env.ASSETS.fetch(req);
+  try {
+    if (!page.ok || !(page.headers.get('Content-Type') ?? '').includes('text/html')) return page;
+    const r = await env.ASSETS.fetch(new Request(new URL('/compare-names.json', url)));
+    if (!r.ok) return page;
+    const meta = compareMeta(url.searchParams, (await r.json()) as Names);
+    if (!meta) return page;
+    const img = new URL(meta.image, url).href;
+    // HTMLRewriter 的元素只用到這兩個方法（不用 DOM 的 Element 型別）
+    type El = { setAttribute(n: string, v: string): void; setInnerContent(v: string): void };
+    const content = (v: string) => ({ element: (e: El) => e.setAttribute('content', v) });
+    // @ts-ignore HTMLRewriter 是 Cloudflare Workers 的內建物件（本機的型別定義沒有）
+    return new HTMLRewriter()
+      .on('title', { element: (e: El) => e.setInnerContent(meta.title) })
+      .on('meta[property="og:title"]', content(meta.title))
+      .on('meta[name="twitter:title"]', content(meta.title))
+      .on('meta[name="description"]', content(meta.description))
+      .on('meta[property="og:description"]', content(meta.description))
+      .on('meta[name="twitter:description"]', content(meta.description))
+      .on('meta[property="og:image"]', content(img))
+      .on('meta[name="twitter:image"]', content(img))
+      .on('meta[property="og:url"]', content(url.href))
+      .transform(page);
+  } catch {
+    return page;
+  }
+}
+
 export default {
   async fetch(req: Request, env: Env) {
     const url = new URL(req.url);
@@ -84,6 +117,7 @@ export default {
       return report(req, env);
     }
     if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404);
+    if (url.pathname === '/compare/' && url.searchParams.has('a')) return compare(req, url, env);
     return env.ASSETS.fetch(req);
   },
 };

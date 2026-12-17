@@ -25,9 +25,10 @@ const QUICK: [string, string][] = [
   ['/compare/', '⚖️ 比較商場'],
 ];
 const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).length).slice(0, 6);
+import { websiteLd } from '../lib/jsonld';
 ---
 
-<Base title="首頁">
+<Base title="首頁" jsonld={websiteLd(Astro.site, '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。')}>
   <section class="relative -mx-4 mb-10 overflow-hidden bg-gradient-to-br from-brand-soft via-paper to-[#e6f0fb] px-4 pb-8 pt-6 sm:rounded-b-[2.5rem] sm:pb-12 sm:pt-10">
     <div class="mx-auto max-w-3xl text-center">
       <p class="mb-3 hidden rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-brand sm:inline-block">每週自動更新・全台商場資料庫</p>

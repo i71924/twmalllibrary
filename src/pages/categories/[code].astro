@@ -52,9 +52,18 @@ const subs = parent.children.map((ch) => ({
   ...ch,
   n: all.filter((r) => r.category === ch.code || r.category?.startsWith(ch.code + '.')).length,
 }));
+import { breadcrumb, itemList } from '../../lib/jsonld';
+// 結構化資料：中類列出品牌（數量＝頁面的品牌數），大類列出中類
+const ld = [
+  child
+    ? itemList(Astro.site, `${title}品牌`, rows.map((r) => ({ name: r.b.name, path: `/brands/${r.b.id}/` })))
+    : itemList(Astro.site, `${title}的分類`, subs.map((s) => ({ name: s.name, path: `/categories/${s.code}/` }))),
+  breadcrumb(Astro.site, [['業種分類', '/categories/'], ...(child ? [[parent.name, `/categories/${parent.code}/`] as [string, string]] : []), [title, `/categories/${code}/`]]),
+];
 ---
 
 <Base
+  jsonld={ld}
   rss={`/feeds/category/${code}.xml`}
   title={`${title}｜業種分類`}
   description={`全台商場的${title}品牌共 ${rows.length} 個，看看哪些商場的${title}最多。`}

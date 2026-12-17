@@ -1,6 +1,6 @@
 // Cloudflare Worker（靜態資產＋少量 API）設定。main 分支用 `wrangler deploy` 上正式網址；
 // 其他分支／PR 用 `wrangler preview` 產生預覽網址，這個指令需要下面的 previews 區塊（可以是空的）。
-// 只有 /api/* 會進到 worker/index.ts（錯誤回報）；其他網址直接回靜態檔，_redirects 照常生效。
+// 只有 /api/*（錯誤回報）和 /compare/（分享預覽換成比較的商場）會進到 worker/index.ts；其他網址直接回靜態檔，_redirects 照常生效。
 {
   "name": "twmalllibrary",
   "main": "worker/index.ts",
@@ -9,7 +9,7 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/compare/"]
   },
   "previews": {}
 }

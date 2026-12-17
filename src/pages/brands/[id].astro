@@ -46,9 +46,17 @@ const catLabel = cat?.name ?? '';
 const hasMalls = [...new Set((masterLocations.get(parent?.id ?? brand.id) ?? []).map((l) => l.mall.id))];
 const multi = isMultibrand(brand);
 const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_seen : m), '');
+import { breadcrumb, itemList } from '../../lib/jsonld';
+// 結構化資料：設櫃商場清單和頁面的「N 個商場」用同一份 locations
+const ldMalls = [...new Map(locations.map((l) => [l.mall.id, l.mall])).values()].map((m) => ({ name: m.name, path: `/malls/${m.id}/` }));
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Brand', name: brand.name, url: new URL(encodeURI(`/brands/${brand.id}/`), Astro.site).href, ...(brand.aliases.length ? { alternateName: brand.aliases } : {}) },
+  ...(ldMalls.length ? [itemList(Astro.site, `${brand.name}的設櫃商場`, ldMalls)] : []),
+  breadcrumb(Astro.site, [['品牌', '/brands/'], [brand.name, `/brands/${brand.id}/`]]),
+];
 ---
 
-<Base title={`${brand.name} 櫃位查詢`} rss={`/feeds/brand/${parent?.id ?? brand.id}.xml`} description={`${brand.name}在全台 ${mallCount} 個商場設櫃，查看各店所在樓層。`}>
+<Base jsonld={ld} title={`${brand.name} 櫃位查詢`} rss={`/feeds/brand/${parent?.id ?? brand.id}.xml`} description={`${brand.name}在全台 ${mallCount} 個商場設櫃，查看各店所在樓層。`}>
   <article>
     <section class="mt-8 flex flex-col gap-5 rounded-3xl border border-line bg-card p-6 sm:flex-row sm:items-center">
       <BrandAvatar name={brand.name} size="lg" />

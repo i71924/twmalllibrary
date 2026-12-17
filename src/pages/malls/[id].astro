@@ -60,9 +60,11 @@ import SourceItem from '../../components/SourceItem.astro';
 // 欄位來源（P2-17）：有值的欄位都列出來源；沒有紀錄的寫「來源未記錄」
 import { FIELD_LABEL, mallFieldSources } from '../../lib/quality';
 const fieldSrc = mallFieldSources(mall);
+import { breadcrumb, mallLd } from '../../lib/jsonld';
+const ld = [mallLd(Astro.site, mall), breadcrumb(Astro.site, [['全台商場', '/malls/'], [mall.name, `/malls/${mall.id}/`]])];
 ---
 
-<Base title={mall.name} asOf={mall.meta.last_checked} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
+<Base title={mall.name} jsonld={ld} imageAlt={`${mall.name}的插畫（程式產生，不是實景）`} asOf={mall.meta.last_checked} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
   {mall.geo && <LeafletHead slot="head" />}
   <article>
     <section class="-mx-4 mb-6 sm:mx-0 sm:mt-6">
