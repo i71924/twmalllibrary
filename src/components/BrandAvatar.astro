@@ -13,6 +13,6 @@ const text = /^[A-Za-z0-9]/.test(letters) ? letters.slice(0, 2).toUpperCase() : 
 const dim = { sm: 'h-8 w-8 text-xs rounded-lg', md: 'h-11 w-11 text-sm rounded-xl', lg: 'h-20 w-20 text-2xl rounded-2xl' }[size];
 ---
 
-<span class={`grid shrink-0 place-items-center font-black text-white ${dim}`} style={`background:${colors[h % colors.length]}`} aria-hidden="true" data-pagefind-ignore>
+<span class={`grid shrink-0 place-items-center font-black text-white ${dim}`} style={`background:${colors[h % colors.length]}`} aria-hidden="true">
   {text}
 </span>

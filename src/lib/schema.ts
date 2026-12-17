@@ -68,6 +68,7 @@ export const Mall = z.object({
   id: z.string(),
   name: z.string(),
   short_name: z.string().optional(),
+  aliases: z.array(z.string()).default([]), // 舊名、俗稱、園區名（搜尋用，P0-6）
   group: z.string(),
   type: z.enum(['department_store', 'shopping_mall', 'outlet', 'arcade', 'underground_mall']),
   status: z.enum(['open', 'planned', 'closed', 'renovating']),

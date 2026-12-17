@@ -4,7 +4,7 @@ import { SCOPE, initialOf, masterRows } from '../../lib/data';
 
 // 口徑同首頁「品牌」：有營業中櫃位的主品牌（子品牌列在主品牌底下，搜尋子品牌名稱也找得到主品牌）
 const rows = masterRows()
-  .map((r) => ({ b: r.b, n: r.malls, g: initialOf(r.b.name), kids: r.children, search: r.search }))
+  .map((r) => ({ b: r.b, n: r.malls, g: initialOf(r.b.name), kids: r.children, names: [r.b, ...r.children].flatMap((x) => [x.name, x.name_zh, ...x.aliases]).filter(Boolean).join('\t') }))
   .sort((a, b) => a.b.name.localeCompare(b.b.name, 'zh-Hant', { sensitivity: 'base' }));
 const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => rows.some((r) => r.g === g));
 ---
@@ -18,8 +18,9 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
     id="q"
     type="search"
     placeholder="輸入品牌名稱篩選…"
-    class="mb-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
+    class="mb-2 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
   />
+  <p id="q-count" class="mb-2 text-sm font-bold text-brand" aria-live="polite" hidden></p>
   <nav class="sticky top-[57px] z-20 -mx-4 mb-4 flex gap-1 overflow-x-auto bg-paper/95 px-4 py-2 text-sm backdrop-blur">
     {groups.map((g) => <a href={`#g-${g}`} class="shrink-0 rounded-lg px-2.5 py-1 font-bold hover:bg-brand-soft">{g}</a>)}
   </nav>
@@ -30,8 +31,8 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
         <ul class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
           {rows
             .filter((r) => r.g === g)
-            .map(({ b, n, kids, search }) => (
-              <li data-name={search}>
+            .map(({ b, n, kids, names }) => (
+              <li data-name={names}>
                 <a href={`/brands/${b.id}/`} class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card" title={kids.length ? `含子品牌：${kids.map((k) => k.name).join('、')}` : undefined}>
                   <span class="truncate">{b.name}{kids.length > 0 && <span class="ml-1 text-xs text-muted">＋{kids.length} 子品牌</span>}</span>
                   <span class="shrink-0 text-muted">{n}</span>
@@ -45,17 +46,29 @@ const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => 
 </Base>
 
 <script>
+  // 篩選（P0-6）：比對規則同首頁搜尋（lib/search.ts），搜尋字寫進網址 ?q=，並顯示符合筆數
+  import { norm, score, tokens } from '../../lib/search';
+
   const q = document.getElementById('q') as HTMLInputElement;
-  q.addEventListener('input', () => {
-    const v = q.value.trim().toLowerCase();
-    document.querySelectorAll<HTMLElement>('[data-group]').forEach((sec) => {
-      let any = false;
-      sec.querySelectorAll<HTMLElement>('li').forEach((li) => {
-        const ok = !v || li.dataset.name!.includes(v);
-        li.hidden = !ok;
-        any ||= ok;
-      });
-      sec.hidden = !any;
-    });
-  });
+  const hint = document.getElementById('q-count')!;
+  const lis = [...document.querySelectorAll<HTMLElement>('[data-group] li')].map((li) => ({ li, e: { keys: li.dataset.name!.split('\t').map(norm) } }));
+  function apply() {
+    const v = q.value.trim();
+    const toks = tokens(v);
+    let n = 0;
+    for (const { li, e } of lis) {
+      const ok = !v || score(e, v, toks) > 0;
+      li.hidden = !ok;
+      if (ok) n++;
+    }
+    document.querySelectorAll<HTMLElement>('[data-group]').forEach((sec) => (sec.hidden = !sec.querySelector('li:not([hidden])')));
+    hint.textContent = v ? `符合「${v}」的品牌 ${n.toLocaleString()} 個` : '';
+    hint.hidden = !v;
+    const u = new URL(location.href);
+    v ? u.searchParams.set('q', v) : u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+  }
+  q.addEventListener('input', apply);
+  q.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (q.value) apply();
 </script>

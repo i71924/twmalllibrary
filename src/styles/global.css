@@ -23,16 +23,6 @@ body {
   background: var(--color-paper);
 }
 
-/* Pagefind 搜尋框配色 */
-.pagefind-ui {
-  --pagefind-ui-primary: var(--color-brand);
-  --pagefind-ui-text: var(--color-ink);
-  --pagefind-ui-background: #fff;
-  --pagefind-ui-border: var(--color-line);
-  --pagefind-ui-border-radius: 16px;
-  --pagefind-ui-font: var(--font-sans);
-}
-
 /* 列印／存成 PDF：拿掉導覽、地圖、分享、互動元件；商場頁所有樓層都印出來；頁尾加出處 */
 @media print {
   @page {

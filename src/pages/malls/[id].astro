@@ -59,14 +59,13 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
 
 <Base title={mall.name} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
   {mall.geo && <LeafletHead slot="head" />}
-  <article data-pagefind-body data-pagefind-meta={`title:${mall.name}`}>
-    <span hidden data-pagefind-filter={`類型:${MALL_TYPE[mall.type]}`}></span>
+  <article>
     <section class="-mx-4 mb-6 sm:mx-0 sm:mt-6">
       <div class="relative overflow-hidden sm:rounded-3xl">
         <MallArt id={mall.id} type={mall.type} class="h-44 w-full sm:h-56" />
         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 text-white">
-          <p class="text-sm opacity-90">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・{MALL_TYPE[mall.type]}・<span data-pagefind-filter="縣市">{mall.city}</span>{mall.district}</p>
-          <h1 class="text-2xl font-black sm:text-4xl" data-pagefind-weight="10">{mall.name}</h1>
+          <p class="text-sm opacity-90">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・{MALL_TYPE[mall.type]}・{mall.city}{mall.district}</p>
+          <h1 class="text-2xl font-black sm:text-4xl">{mall.name}</h1>
         </div>
       </div>
     </section>
@@ -260,7 +259,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
                         <BrandAvatar name={brand.name} />
                         <span class="min-w-0">
                           <b class="block truncate text-sm">{u.name_raw}</b>
-                          <span class="text-xs text-muted" data-pagefind-ignore>
+                          <span class="text-xs text-muted">
                             {cat ? `${cat.icon} ${cat.name}` : '尚未分類'}
                             {others > 0 && `・另有 ${others} 個商場`}
                           </span>

@@ -45,15 +45,14 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
 ---
 
 <Base title={`${brand.name} 櫃位查詢`} description={`${brand.name}在全台 ${mallCount} 個商場設櫃，查看各店所在樓層。`}>
-  <article data-pagefind-body data-pagefind-meta={`title:${brand.name}`}>
+  <article>
     <section class="mt-8 flex flex-col gap-5 rounded-3xl border border-line bg-card p-6 sm:flex-row sm:items-center">
       <BrandAvatar name={brand.name} size="lg" />
       <div class="min-w-0 flex-1">
         {/* 搜尋權重：主品牌高於子品牌，中文名與別名同樣加權（搜「優衣庫」「香奈兒」先到主品牌頁） */}
-        <h1 class="text-3xl font-black" data-pagefind-weight={parent ? '4' : '10'}>{brand.name}</h1>
-        {brand.name_zh && <p class="text-muted" data-pagefind-weight={parent ? '4' : '10'}>{brand.name_zh}</p>}
-        {!parent && brand.aliases.length > 0 && <p class="sr-only" data-pagefind-weight="8">{brand.aliases.join(' ')}</p>}
-        {parent && (
+        <h1 class="text-3xl font-black">{brand.name}</h1>
+        {brand.name_zh && <p class="text-muted">{brand.name_zh}</p>}
+                {parent && (
           <p class="mt-1 text-sm">屬於 <a href={`/brands/${parent.id}/`} class="font-bold text-brand hover:underline">{parent.name}</a> 的子品牌／產品線；全站品牌數、排行併入主品牌計算。</p>
         )}
         {kids.length > 0 && (
@@ -82,7 +81,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
     </section>
 
     <section class="mt-8">
-      <h2 class="mb-4 text-xl font-black" data-pagefind-weight={parent ? '0.5' : '6'}>在哪裡可以找到 {brand.name}？</h2>
+      <h2 class="mb-4 text-xl font-black">在哪裡可以找到 {brand.name}？</h2>
       {kids.length > 0 && (
         <label class="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-card px-3 py-1.5 text-sm">
           <input type="checkbox" id="only-main" class="accent-[var(--color-brand,#e8573f)]" />
