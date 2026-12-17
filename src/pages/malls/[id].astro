@@ -5,7 +5,7 @@ import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
 import Share from '../../components/Share.astro';
 import ExportBar from '../../components/ExportBar.astro';
-import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, LEASING_LABEL, PLAN_STALE_DAYS, categoryMix, coverageOf, db, fmtDate, fmtExpected, floorCount, levelOf, ownerOf, planAgeDays, planStale, staleDays } from '../../lib/data';
+import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, LEASING_LABEL, PLAN_STALE_DAYS, catLabel, categoryMix, coverageOf, db, fmtDate, fmtExpected, floorCount, levelOf, ownerOf, planAgeDays, planStale, staleDays } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
 import { fmtPct } from '../../lib/format';
 
@@ -29,7 +29,7 @@ const stale = mall.status !== 'closed' ? staleDays(mall) : 0;
 const exportRows = floors.flatMap((f) =>
   f.units.filter(visible).map((u) => {
     const b = brandById.get(u.brands[0]);
-    return [f.building.name, f.label, u.name_raw, b?.name ?? '', b?.category ? categoryName.get(b.category)?.name ?? '' : '尚未分類', u.first_seen, u.last_seen];
+    return [f.building.name, f.label, u.name_raw, b?.name ?? '', catLabel(b?.category), u.first_seen, u.last_seen];
   }),
 );
 const multiBuilding = mall.buildings.length > 1;
@@ -273,7 +273,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
                         <span class="min-w-0">
                           <b class="block break-words text-sm">{u.name_raw}</b>
                           <span class="text-xs text-muted">
-                            {cat ? `${cat.icon} ${cat.name}` : '尚未分類'}
+                            {cat ? `${cat.icon} ${catLabel(brand.category)}` : '尚未分類'}
                             {others > 0 && `・另有 ${others} 個商場`}
                           </span>
                         </span>

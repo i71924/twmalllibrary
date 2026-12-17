@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { SCOPE, db, masterRows } from '../../lib/data';
+import { SCOPE, db, isActive, masterRows } from '../../lib/data';
 import { pctText } from '../../lib/format';
 
 const { categories } = db();
@@ -9,6 +9,10 @@ const { categories } = db();
 const active = masterRows();
 const count = (code: string) => active.filter((r) => r.category === code || r.category?.startsWith(code + '.')).length;
 const classified = active.filter((r) => r.category).length;
+// 櫃位數：營業中商場裡、櫃位本身的業種（彩妝櫃算彩妝，和商場頁業種組成同一口徑）
+const { malls, brandById } = db();
+const unitCat = malls.filter(isActive).flatMap((m) => m.buildings.flatMap((b) => b.floors.flatMap((f) => f.units.filter((u) => !u.closed_on).map((u) => brandById.get(u.brands[0])?.category ?? ''))));
+const units = (code: string) => unitCat.filter((c) => c === code || c.startsWith(code + '.')).length;
 ---
 
 <Base title="業種分類" description="依業種瀏覽品牌：餐飲、時尚、美妝、運動、親子、生活家居等。">
@@ -16,22 +20,24 @@ const classified = active.filter((r) => r.category).length;
   <p class="mb-1 text-muted">
     <span data-stat="brands.active" title={SCOPE.brands}>{active.length.toLocaleString()}</span> 個品牌中，已分類 <span data-stat="brands.classified">{classified.toLocaleString()}</span> 個（<span data-stat="brands.classified.pct">{pctText(classified, active.length)}</span>%）、尚未分類 <span data-stat="brands.unclassified">{(active.length - classified).toLocaleString()}</span> 個；尚未分類的多是期間限定店或官網沒有介紹的櫃位。
   </p>
-  <p class="mb-6 text-xs text-muted">以下數字都是<b>品牌數</b>（不是櫃位數），只算目前有營業中櫃位的品牌；一個品牌只歸一個業種，所以各大類加總＝已分類品牌數。</p>
+  <p class="mb-3 text-xs text-muted">每個業種標兩個數字：<b>品牌數</b>（有營業中櫃位的主品牌，一個品牌只歸一個業種，各大類加總＝已分類品牌數）和<b>櫃位數</b>（營業中櫃位，依櫃位本身的業種，例如 CHANEL 的彩妝櫃算美妝）。中類按鈕上的數字是品牌數。</p>
+  <input id="cq" type="search" placeholder="找業種，例如：咖啡、童裝、眼鏡" aria-label="搜尋業種" class="mb-6 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand" />
+  <p id="cq-empty" class="mb-6 text-sm text-muted" hidden>找不到這個業種。想找品牌請用<a href="/brands/" class="text-brand underline">品牌總覽</a>。</p>
   <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {
       categories.map((c) => (
-        <section id={c.code} class="scroll-mt-24 rounded-3xl border border-line bg-card p-5 transition hover:border-brand">
+        <section id={c.code} data-names={[c.name, ...c.children.map((ch) => ch.name)].join(' ')} class="scroll-mt-24 rounded-3xl border border-line bg-card p-5 transition hover:border-brand">
           <h2 class="mb-3 text-lg font-black">
             <a href={`/categories/${c.code}/`} class="flex items-center gap-2 hover:text-brand">
               <span class="text-2xl">{c.icon}</span>
               {c.name}
-              <span class="ml-auto text-sm font-normal text-muted"><span data-stat={`cat.brands:${c.code}`}>{count(c.code)}</span> 個品牌 ›</span>
+              <span class="ml-auto text-right text-sm font-normal text-muted"><span data-stat={`cat.brands:${c.code}`}>{count(c.code)}</span> 個品牌<span class="block text-xs">{units(c.code).toLocaleString()} 個櫃位</span></span>
             </a>
           </h2>
           <ul class="flex flex-wrap gap-1.5 text-sm">
             {c.children.map((ch) => (
-              <li>
-                <a href={`/categories/${ch.code}/`} class="block rounded-full bg-paper px-3 py-1 hover:bg-brand-soft hover:text-brand">
+              <li data-n={ch.name}>
+                <a href={`/categories/${ch.code}/`} title={`${units(ch.code).toLocaleString()} 個櫃位`} class="block rounded-full bg-paper px-3 py-1 hover:bg-brand-soft hover:text-brand">
                   {ch.name} <span class="text-muted" data-stat={`cat.brands:${ch.code}`}>{count(ch.code)}</span>
                 </a>
               </li>
@@ -42,3 +48,19 @@ const classified = active.filter((r) => r.category).length;
     }
   </div>
 </Base>
+
+<script>
+  // 業種搜尋：只留名稱符合的大類卡片，卡片內符合的中類加粗
+  const q = document.getElementById('cq') as HTMLInputElement;
+  q.addEventListener('input', () => {
+    const v = q.value.trim();
+    let any = false;
+    document.querySelectorAll<HTMLElement>('section[data-names]').forEach((sec) => {
+      const ok = !v || sec.dataset.names!.includes(v);
+      sec.hidden = !ok;
+      any ||= ok;
+      sec.querySelectorAll<HTMLElement>('li[data-n]').forEach((li) => li.classList.toggle('font-bold', !!v && li.dataset.n!.includes(v)));
+    });
+    document.getElementById('cq-empty')!.hidden = any;
+  });
+</script>

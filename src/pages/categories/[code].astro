@@ -4,7 +4,7 @@
 import Base from '../../layouts/Base.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import ExportBar from '../../components/ExportBar.astro';
-import { db, masterRows } from '../../lib/data';
+import { MULTIBRAND_LABEL, db, isMultibrand, masterRows } from '../../lib/data';
 import type { CategoryNode, Mall } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -39,6 +39,9 @@ for (const { b, locs } of rows)
     m.brands.add(b.id);
     byMall.set(l.mall.id, m);
   }
+// 集合店／選品店／二手精品：品牌數照算，但另外列，不混進品牌清單
+const multi = rows.filter((r) => isMultibrand(r.b));
+const single = rows.filter((r) => !isMultibrand(r.b));
 const topMalls = [...byMall.values()].sort((a, b) => b.brands.size - a.brands.size).slice(0, 10);
 const maxBrands = topMalls[0]?.brands.size ?? 1;
 
@@ -62,7 +65,8 @@ const subs = parent.children.map((ch) => ({
   <h1 class="mb-2 mt-2 flex items-center gap-2 text-3xl font-black">
     <span>{parent.icon}</span>{title}
   </h1>
-  <p class="mb-5 text-muted">共 <span data-stat={`cat.brands:${code}`}>{rows.length.toLocaleString()}</span> 個品牌（品牌數，只算有營業中櫃位的），共 {[...byMall.values()].reduce((n, m) => n + m.units, 0).toLocaleString()} 個營業中櫃位，分布在 {byMall.size} 個商場</p>
+  <p class="mb-1 text-muted"><b><span data-stat={`cat.brands:${code}`}>{rows.length.toLocaleString()}</span> 個品牌</b>・{[...byMall.values()].reduce((n, m) => n + m.units, 0).toLocaleString()} 個營業中櫃位・分布在 {byMall.size} 個商場{multi.length > 0 && <>（其中 {multi.length} 個是{MULTIBRAND_LABEL}，另外列在下方）</>}</p>
+  <p class="mb-5 text-xs text-muted">品牌數＝有營業中櫃位的主品牌；櫃位數＝這些品牌（含子品牌）的營業中櫃位。</p>
 
   <ul class="mb-8 flex flex-wrap gap-1.5 text-sm">
     {child && (
@@ -119,12 +123,12 @@ const subs = parent.children.map((ch) => ({
       class="mb-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
     />
     <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      {rows.map(({ b, malls, sub, search }) => (
+      {single.map(({ b, malls, sub, search }) => (
         <li data-name={search}>
           <a href={`/brands/${b.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-brand">
             <BrandAvatar name={b.name} />
             <span class="min-w-0 flex-1">
-              <b class="block truncate text-sm">{b.name}</b>
+              <b class="block break-words text-sm">{b.name}</b>
               {!child && <span class="text-xs text-muted">{sub}</span>}
             </span>
             <span class="shrink-0 text-right text-xs text-muted"><b class="block text-base text-brand">{malls}</b>個商場</span>
@@ -133,6 +137,22 @@ const subs = parent.children.map((ch) => ({
       ))}
     </ul>
     <p id="empty" class="text-muted" hidden>找不到符合的品牌。</p>
+    {multi.length > 0 && (
+      <>
+        <h3 class="mb-2 mt-8 font-black">🛍 {MULTIBRAND_LABEL}（{multi.length}）</h3>
+        <p class="mb-3 text-xs text-muted">販售多個品牌的店，不是單一品牌；不算進招商清單的「同業」。</p>
+        <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {multi.map(({ b, malls, search }) => (
+            <li data-name={search}>
+              <a href={`/brands/${b.id}/`} class="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-card p-3 transition hover:border-brand">
+                <b class="min-w-0 break-words text-sm">{b.name}</b>
+                <span class="shrink-0 text-xs text-muted">{malls} 個商場</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
     {otherKids.length > 0 && (
       <p class="mt-4 text-sm text-muted">
         另有 {otherKids.length} 個子品牌屬於{title}，但主品牌歸在其他業種，品牌數併入主品牌計算：

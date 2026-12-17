@@ -309,6 +309,23 @@ export const initialOf = (name: string) => {
   return '中文';
 };
 
+/**
+ * 業種的全站統一寫法（P1-9）：中類寫成「大類・中類」（時尚服飾・服飾），大類只寫大類。
+ * 品牌頁、商場頁、搜尋、匯出都用這個，避免同一個業種在不同頁叫法不同。
+ */
+export function catLabel(code: string | null | undefined) {
+  if (!code) return '尚未分類';
+  const { categoryName } = db();
+  const top = categoryName.get(code.split('.')[0])?.name;
+  const own = categoryName.get(code)?.name;
+  return code.includes('.') && top && own ? `${top}・${own}` : own ?? top ?? '尚未分類';
+}
+
+/** 集合店、選品店、二手精品（品牌 tags 有 multibrand）：在分類與招商清單裡和單一品牌分開 */
+export const MULTIBRAND = 'multibrand';
+export const MULTIBRAND_LABEL = '集合店／選品店／二手精品';
+export const isMultibrand = (b: { tags: string[] }) => b.tags.includes(MULTIBRAND);
+
 /** 業種大類的代表色（商場頁的業種組成長條圖用） */
 export const CATEGORY_COLOR: Record<string, string> = {
   food: '#e0603f',

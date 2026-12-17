@@ -3,7 +3,7 @@ import Share from '../../components/Share.astro';
 import ExportBar from '../../components/ExportBar.astro';
 import Base from '../../layouts/Base.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
-import { CITY_ORDER, brandHistory, db, type Location } from '../../lib/data';
+import { CITY_ORDER, MULTIBRAND_LABEL, brandHistory, catLabel as fullCat, db, isMultibrand, type Location } from '../../lib/data';
 import type { Brand } from '../../lib/schema';
 
 export function getStaticPaths() {
@@ -41,6 +41,9 @@ const exportRows = cities.flatMap((c) =>
   byCity.get(c)!.map((ls) => [c, ls[0].mall.district ?? '', ls[0].mall.name, floorText(ls), ls[0].mall.address, ls.map((l) => l.unit.first_seen).sort()[0]]),
 );
 const catLabel = cat?.name ?? '';
+// 這個品牌（主品牌，含子品牌）已經進駐的商場：招商清單要排除
+const hasMalls = [...new Set((masterLocations.get(parent?.id ?? brand.id) ?? []).map((l) => l.mall.id))];
+const multi = isMultibrand(brand);
 const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_seen : m), '');
 ---
 
@@ -62,10 +65,11 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
         )}
         <div class="mt-3 flex flex-wrap gap-2 text-xs">
           {cat ? (
-            <a href={`/categories/${brand.category}/`} class="rounded-full bg-brand-soft px-3 py-1 font-bold text-brand hover:underline">{cat.icon} {cat.name}</a>
+            <a href={`/categories/${brand.category}/`} class="rounded-full bg-brand-soft px-3 py-1 font-bold text-brand hover:underline">{cat.icon} {fullCat(brand.category)}</a>
           ) : (
             <span class="rounded-full bg-paper px-3 py-1 text-muted">尚未分類</span>
           )}
+          {multi && <span class="rounded-full bg-paper px-3 py-1 font-bold" title="販售多個品牌的店，不是單一品牌">🛍 {MULTIBRAND_LABEL}</span>}
           {agent && <a href={`/agents/${agent.id}/`} class="rounded-full bg-paper px-3 py-1">代理商：{agent.name}</a>}
           {brand.review === 'pending' && <span class="rounded-full bg-paper px-3 py-1 text-muted">品牌資料待審核</span>}
         </div>
@@ -160,16 +164,32 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
       </div>
     </section>
 
-    {brand.category && (
-      <section class="mt-10 rounded-3xl border border-line bg-card p-5 no-print" id="opportunity" data-brand={parent?.id ?? brand.id} data-cat={brand.category} data-name={brand.name}>
+    {brand.category && !multi && (
+      <section class="mt-10 rounded-3xl border border-line bg-card p-5 no-print" id="opportunity" data-brand={parent?.id ?? brand.id} data-cat={brand.category} data-name={brand.name} data-has={JSON.stringify(hasMalls)}>
         <h2 class="mb-1 text-xl font-black">招商開發清單</h2>
-        <p class="mb-4 text-sm text-muted">
-          有其他「{catLabel}」品牌、但還沒有 {brand.name} 的商場，依同業品牌數排序。可以用來找展店機會，或幫商場找補位品牌。
+        <p class="mb-2 text-sm text-muted">
+          有其他「{fullCat(brand.category)}」品牌、但還沒有 {parent?.name ?? brand.name} 的商場。可以用來找展店機會，或幫商場找補位品牌。
         </p>
+        <details class="mb-4 text-xs text-muted">
+          <summary class="cursor-pointer font-bold">清單怎麼算的？</summary>
+          <ul class="ml-4 mt-1 list-disc space-y-0.5">
+            <li>只含營業中、已收錄櫃位的商場；排除已經有 {parent?.name ?? brand.name}（含子品牌）櫃位的 {hasMalls.length} 個商場。</li>
+            <li>「同業」＝商場裡業種同為「{fullCat(brand.category)}」的其他品牌（以主品牌計）；集合店、選品店、二手精品不算同業。沒有同業的商場不列入。</li>
+            <li>排序可切換：同業品牌數（多→少）、同業占比（同業品牌數 ÷ 商場品牌數）、商場規模（營業中櫃位數）、離既有據點近（和最近一個既有據點的直線距離）。同分時依商場櫃位數。</li>
+            <li>只依本站收錄的櫃位計算，不含租金、坪效、人流等，僅供初步篩選。</li>
+          </ul>
+        </details>
         <button type="button" id="opp-load" class="rounded-full bg-brand px-4 py-2 text-sm font-bold text-white hover:opacity-90">看清單</button>
         <div id="opp-body" hidden>
           <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
-            <select id="opp-city" class="rounded-full border border-line bg-card px-3 py-1.5"><option value="">全部縣市</option></select>
+            <select id="opp-sort" aria-label="排序依據" class="rounded-full border border-line bg-card px-3 py-1.5">
+              <option value="comp">依同業品牌數</option>
+              <option value="share">依同業占比</option>
+              <option value="size">依商場規模</option>
+              <option value="near">離既有據點近</option>
+            </select>
+            <select id="opp-city" aria-label="縣市" class="rounded-full border border-line bg-card px-3 py-1.5"><option value="">全部縣市</option></select>
+            <label class="flex items-center gap-1"><input type="checkbox" id="opp-outlet" checked /> 含 Outlet</label>
             <span id="opp-count" class="text-muted"></span>
             <button type="button" id="opp-csv" class="ml-auto cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">⬇ 下載 Excel（CSV）</button>
           </div>
@@ -182,65 +202,100 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
 
 <script>
   import { downloadCsv } from '../../lib/csv';
-  type Data = { asOf: string; malls: [string, string, string, string][]; brands: [string, string][]; cats: Record<string, Record<string, number[]>> };
+  // 招商開發清單（P1-9）：排序公式與排除條件寫在頁面上的「清單怎麼算的？」
+  type M = [string, string, string, string, string, number, number, number | null, number | null];
+  type Data = { asOf: string; malls: M[]; brands: [string, string][]; cats: Record<string, Record<string, number[]>> };
+  type Row = { mi: number; comp: number[]; share: number; km: number | null };
   const box = document.getElementById('opportunity');
   if (box) {
     const { brand: brandId, cat, name } = box.dataset as { brand: string; cat: string; name: string };
-    let rows: { mi: number; comp: number[] }[] = [];
+    const has = new Set(JSON.parse(box.dataset.has ?? '[]') as string[]);
+    let rows: Row[] = [];
     let data: Data;
-    const citySel = document.getElementById('opp-city') as HTMLSelectElement;
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const citySel = $<HTMLSelectElement>('opp-city');
+    const sortSel = $<HTMLSelectElement>('opp-sort');
+    const outlet = $<HTMLInputElement>('opp-outlet');
+    const km = (a: [number, number], b: [number, number]) => {
+      const r = Math.PI / 180;
+      const x = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(x));
+    };
+    const SORT: Record<string, (a: Row, b: Row) => number> = {
+      comp: (a, b) => b.comp.length - a.comp.length,
+      share: (a, b) => b.share - a.share,
+      size: (a, b) => data.malls[b.mi][5] - data.malls[a.mi][5],
+      near: (a, b) => (a.km ?? 1e9) - (b.km ?? 1e9),
+    };
+    const shownRows = () =>
+      rows
+        .filter((r) => (!citySel.value || data.malls[r.mi][2] === citySel.value) && (outlet.checked || data.malls[r.mi][4] !== 'outlet'))
+        .sort((a, b) => SORT[sortSel.value](a, b) || data.malls[b.mi][5] - data.malls[a.mi][5]);
+    const why = (r: Row) => {
+      const m = data.malls[r.mi];
+      return `同業 ${r.comp.length} 個（占商場品牌 ${Math.round(r.share * 100)}%）・${m[5]} 個櫃位${r.km !== null ? `・離最近據點 ${r.km < 1 ? '不到 1' : r.km.toFixed(1)} 公里` : ''}`;
+    };
     const render = () => {
-      const shown = rows.filter((r) => !citySel.value || data.malls[r.mi][2] === citySel.value);
-      document.getElementById('opp-count')!.textContent = `${shown.length} 個商場`;
-      const ol = document.getElementById('opp-list')!;
+      const shown = shownRows();
+      $('opp-count').textContent = `${shown.length} 個商場`;
+      const ol = $('opp-list');
       ol.replaceChildren(
-        ...shown.slice(0, 60).map((r) => {
-          const [id, mname, city, dist] = data.malls[r.mi];
+        ...shown.slice(0, 60).map((r, i) => {
+          const [id, mname, city, dist, type] = data.malls[r.mi];
           const li = document.createElement('li');
           const a = document.createElement('a');
           a.href = `/malls/${id}/`;
           a.className = 'block rounded-2xl border border-line p-3 hover:border-brand';
           const b = document.createElement('b');
           b.className = 'block text-sm';
-          b.textContent = mname;
+          b.textContent = `${i + 1}. ${mname}`;
           const meta = document.createElement('span');
           meta.className = 'block text-xs text-muted';
-          meta.textContent = `${city}${dist}・同業 ${r.comp.length} 個：${r.comp.slice(0, 4).map((i) => data.brands[i][1]).join('、')}${r.comp.length > 4 ? '…' : ''}`;
-          a.append(b, meta);
+          meta.textContent = `${city}${dist}${type === 'outlet' ? '・Outlet' : ''}・${why(r)}`;
+          const comp = document.createElement('span');
+          comp.className = 'block text-xs text-muted';
+          comp.textContent = `同業：${r.comp.slice(0, 5).map((i) => data.brands[i][1]).join('、')}${r.comp.length > 5 ? '…' : ''}`;
+          a.append(b, meta, comp);
           li.append(a);
           return li;
         }),
       );
-      if (shown.length > 60) {
-        const li = document.createElement('li');
-        li.className = 'text-xs text-muted';
-        li.textContent = `只顯示前 60 個，完整清單請下載 CSV。`;
-        ol.append(li);
-      }
+      if (shown.length > 60) ol.append(Object.assign(document.createElement('li'), { className: 'text-xs text-muted', textContent: '只顯示前 60 個，完整清單請下載 CSV。' }));
       if (!shown.length) ol.append(Object.assign(document.createElement('li'), { className: 'text-sm text-muted', textContent: '沒有符合的商場。' }));
-      return shown;
     };
-    document.getElementById('opp-load')!.onclick = async (e) => {
+    $('opp-load').onclick = async (e) => {
       const btn = e.currentTarget as HTMLButtonElement;
       btn.textContent = '載入中…';
       data = (await (await fetch('/opportunity-data.json')).json()) as Data;
       const byMall = data.cats[cat] ?? {};
       const self = data.brands.findIndex((b) => b[0] === brandId);
+      const own = data.malls.filter((m) => has.has(m[0]) && m[7] !== null).map((m) => [m[7], m[8]] as [number, number]);
       rows = Object.entries(byMall)
-        .map(([mi, list]) => ({ mi: Number(mi), comp: list.filter((i) => i !== self) }))
-        .filter((r) => r.comp.length > 0 && !(byMall[r.mi] ?? []).includes(self))
-        .sort((a, b) => b.comp.length - a.comp.length);
+        .map(([mi, list]) => {
+          const m = data.malls[Number(mi)];
+          const comp = list.filter((i) => i !== self);
+          return {
+            mi: Number(mi),
+            comp,
+            share: m[6] ? comp.length / m[6] : 0,
+            km: m[7] !== null && own.length ? Math.min(...own.map((o) => km(o, [m[7]!, m[8]!]))) : null,
+          };
+        })
+        .filter((r) => r.comp.length > 0 && !has.has(data.malls[r.mi][0]));
       for (const c of [...new Set(rows.map((r) => data.malls[r.mi][2]))]) citySel.append(new Option(c, c));
-      citySel.onchange = render;
+      for (const el of [citySel, sortSel, outlet]) el.onchange = render;
       btn.remove();
-      document.getElementById('opp-body')!.hidden = false;
+      $('opp-body').hidden = false;
       render();
-      document.getElementById('opp-csv')!.onclick = () => {
-        const shown = rows.filter((r) => !citySel.value || data.malls[r.mi][2] === citySel.value);
+      $('opp-csv').onclick = () => {
+        const order = { comp: '同業品牌數', share: '同業占比', size: '商場規模', near: '離既有據點近' }[sortSel.value];
         downloadCsv(
-          `${name}_招商開發清單`,
-          ['縣市', '行政區', '商場', '同業品牌數', '同業品牌'],
-          shown.map((r) => [data.malls[r.mi][2], data.malls[r.mi][3], data.malls[r.mi][1], r.comp.length, r.comp.map((i) => data.brands[i][1]).join('、')]),
+          `${name}_招商開發清單（依${order}）`,
+          ['排名', '縣市', '行政區', '商場', '類型', '商場櫃位數', '同業品牌數', '同業占比(%)', '離最近據點(公里)', '同業品牌'],
+          shownRows().map((r, i) => {
+            const m = data.malls[r.mi];
+            return [i + 1, m[2], m[3], m[1], m[4] === 'outlet' ? 'Outlet' : '', m[5], r.comp.length, Math.round(r.share * 1000) / 10, r.km === null ? '' : Math.round(r.km * 10) / 10, r.comp.map((i) => data.brands[i][1]).join('、')];
+          }),
           data.asOf,
         );
       };
