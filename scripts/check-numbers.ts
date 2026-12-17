@@ -104,6 +104,8 @@ rule('商場列表：各縣市按鈕加總＝全部商場', sum('list.city:'), g
 rule('商場列表：各狀態按鈕加總＝全部商場', sum('list.coverage:'), get('malls.all'));
 rule('商場列表：各類型按鈕加總＝全部商場', sum('list.type:'), get('malls.all'));
 rule('商場列表：各集團按鈕（含不屬於集團）加總＝全部商場', sum('list.conglomerate:'), get('malls.all'));
+rule('商場列表：各櫃位數區間按鈕加總＝已收錄櫃位的商場', sum('list.size:'), get('malls.listed'));
+rule('商場列表：各開幕年代按鈕（含未公布）加總＝全部商場', sum('list.era:'), get('malls.all'));
 rule('商場列表：完整收錄按鈕＝全站完整收錄', get('list.coverage:complete'), get('malls.complete'));
 rule('商場列表：部分收錄按鈕＝全站部分收錄', get('list.coverage:partial'), get('malls.partial'));
 rule('已收錄＝完整收錄＋部分收錄', get('malls.listed'), (get('malls.complete') ?? 0) + (get('malls.partial') ?? 0));

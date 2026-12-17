@@ -39,6 +39,11 @@ const search = [
   data-conglomerate={conglomerate?.id ?? ''}
   data-coverage={level}
   data-open={mall.status === 'planned' ? expectedKey(mall.plan?.expected_open) : undefined}
+  data-district={`${mall.city}${mall.district ?? ''}`}
+  data-units={cov === 'listed' ? openUnits(mall).length : 0}
+  data-opened={mall.opened ? mall.opened.slice(0, 4) : ''}
+  data-checked={mall.meta.last_checked ?? ''}
+  data-name={mall.name}
   data-search={JSON.stringify(search)}
 >
   <MallArt id={mall.id} type={mall.type} class="h-28 w-full" />

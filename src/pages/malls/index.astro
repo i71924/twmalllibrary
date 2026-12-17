@@ -5,6 +5,12 @@ import { CITY_ORDER, LEVEL_LABEL, MALL_TYPE, SCOPE, db, levelOf, ownerOf, siteSt
 
 const { malls, conglomerates } = db();
 const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c));
+// 本站還沒有收錄商場的縣市：照樣列出（標 0），不默默消失
+const emptyCities = CITY_ORDER.filter((c) => !cities.includes(c));
+// 行政區：選了縣市才顯示該縣市的行政區
+const districts = cities.flatMap((c) =>
+  [...new Set(malls.filter((m) => m.city === c && m.district).map((m) => m.district!))].map((d): [string, string, number, string] => [c + d, d, malls.filter((m) => m.city === c && m.district === d).length, c]),
+);
 const types = Object.entries(MALL_TYPE).filter(([t]) => malls.some((m) => m.type === t));
 // 集團依旗下商場數排序（這裡的數字是全部狀態，與篩選結果同一口徑；集團頁只算營業中）
 const groupCount = new Map<string, number>();
@@ -17,11 +23,27 @@ const stats = siteStats();
 const groups = conglomerates.filter((c) => groupCount.has(c.id)).sort((a, b) => groupCount.get(b.id)! - groupCount.get(a.id)!);
 const cov = (v: Level) => malls.filter((m) => levelOf(m) === v).length;
 // 篩選按鈕：[值, 名稱, 初始數字（沒有任何篩選時）]
-const filters: { key: string; label: string; all: string; chips: [string, string, number][] }[] = [
-  { key: 'city', label: '縣市', all: '全部縣市', chips: cities.map((c) => [c, c, malls.filter((m) => m.city === c).length]) },
+// 櫃位數區間、開幕年代的定義（client 端用同樣的值判斷）
+const SIZE: [string, string][] = [['1-99', '100 以下'], ['100-299', '100～299'], ['300-499', '300～499'], ['500-99999', '500 以上']];
+const ERA: [string, string][] = [['2020-2099', '2020 年後'], ['2010-2019', '2010 年代'], ['2000-2009', '2000 年代'], ['0-1999', '1999 年以前'], ['none', '未公布']];
+const units = (m: (typeof malls)[number]) => (levelOf(m) === 'complete' || levelOf(m) === 'partial' ? m.buildings.reduce((n, b) => n + b.floors.reduce((k, f) => k + f.units.filter((u) => !u.closed_on).length, 0), 0) : 0);
+const inRange = (x: number, r: string) => {
+  const [a, b] = r.split('-').map(Number);
+  return x >= a && x <= b;
+};
+const year = (m: (typeof malls)[number]) => (m.opened ? Number(m.opened.slice(0, 4)) : null);
+const filters: { key: string; label: string; all: string; chips: [string, string, number][]; hint?: string }[] = [
+  {
+    key: 'city',
+    label: '縣市',
+    all: '全部縣市',
+    chips: CITY_ORDER.map((c): [string, string, number] => [c, c, malls.filter((m) => m.city === c).length]),
+    hint: emptyCities.length ? `標 0 的縣市（${emptyCities.join('、')}）本站目前沒有收錄商場，收錄範圍見資料說明。` : undefined,
+  },
+  { key: 'district', label: '行政區', all: '全部行政區', chips: districts.map(([v, d, n]) => [v, d, n]) },
   {
     key: 'coverage',
-    label: '狀態',
+    label: '收錄',
     all: '全部狀態',
     chips: (['complete', 'partial', 'pending', 'planned', 'closed'] as Level[]).map((v) => [v, LEVEL_LABEL[v], cov(v)]),
   },
@@ -32,6 +54,25 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     all: '全部集團',
     chips: [...groups.map((c): [string, string, number] => [c.id, c.name, groupCount.get(c.id)!]), ['none', '不屬於集團', noGroup]],
   },
+  { key: 'size', label: '櫃位數', all: '不限', chips: SIZE.map(([v, l]) => [v, l, malls.filter((m) => inRange(units(m), v)).length]), hint: '只算已收錄櫃位的商場。' },
+  {
+    key: 'era',
+    label: '開幕',
+    all: '不限',
+    chips: ERA.map(([v, l]) => [v, l, malls.filter((m) => (v === 'none' ? year(m) === null : year(m) !== null && inRange(year(m)!, v))).length]),
+  },
+];
+const districtCity = new Map(districts.map(([v, , , c]) => [v, c]));
+const SORTS: [string, string][] = [
+  ['', '預設（依縣市）'],
+  ['units-desc', '櫃位數：多 → 少'],
+  ['units-asc', '櫃位數：少 → 多'],
+  ['checked-desc', '最後更新：新 → 舊'],
+  ['checked-asc', '最後更新：舊 → 新'],
+  ['name-asc', '名稱：A → Z、筆畫少 → 多'],
+  ['name-desc', '名稱：Z → A、筆畫多 → 少'],
+  ['opened-desc', '開幕年：新 → 舊'],
+  ['opened-asc', '開幕年：舊 → 新'],
 ];
 ---
 
@@ -55,25 +96,45 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     />
   </label>
 
-  <div class="mb-6 space-y-3">
-    {
-      filters.map((f) => (
-        <div class="flex flex-wrap items-center gap-2" data-filter={f.key} role="group" aria-label={`依${f.label}篩選`}>
-          <span class="w-9 shrink-0 text-xs font-bold text-muted">{f.label}</span>
-          <button data-v="" class="chip is-on" aria-pressed="true">
-            {f.all} <span class="n opacity-70">{malls.length}</span>
-          </button>
-          {f.chips.map(([v, name, n]) => (
-            <button data-v={v} class="chip" aria-pressed="false">
-              {name} <span class="n opacity-70" data-stat={`list.${f.key}:${v}`}>{n}</span>
-            </button>
-          ))}
-        </div>
-      ))
-    }
+  <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+    <label class="flex items-center gap-2">
+      <span class="font-bold text-muted">排序</span>
+      <select id="sort" class="rounded-xl border border-line bg-card px-3 py-1.5">
+        {SORTS.map(([v, l]) => <option value={v}>{l}</option>)}
+      </select>
+    </label>
+    <button id="clear" type="button" class="rounded-full border border-brand px-3 py-1 font-bold text-brand" hidden>✕ 清除全部條件</button>
   </div>
 
-  <p id="empty" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted" hidden>找不到符合的商場，換個關鍵字試試。</p>
+  <details id="filters" class="mb-6 rounded-2xl border border-line bg-card/60 p-3" open>
+    <summary class="cursor-pointer text-sm font-bold">篩選條件 <span id="nsel" class="font-normal text-muted"></span></summary>
+    <div class="mt-3 space-y-3">
+      {
+        filters.map((f) => (
+          <div data-filter-row={f.key}>
+            <div class="flex flex-wrap items-center gap-2" data-filter={f.key} role="group" aria-label={`依${f.label}篩選`}>
+              <span class="w-12 shrink-0 text-xs font-bold text-muted">{f.label}</span>
+              <button data-v="" class="chip is-on" aria-pressed="true">
+                {f.all} <span class="n opacity-70">{malls.length}</span>
+              </button>
+              {f.chips.map(([v, name, n]) => (
+                <button data-v={v} data-city={f.key === 'district' ? districtCity.get(v) : undefined} class="chip" aria-pressed="false" hidden={f.key === 'district'}>
+                  {name} <span class="n opacity-70" data-stat={f.key === 'district' ? undefined : `list.${f.key}:${v}`}>{n}</span>
+                </button>
+              ))}
+              {f.key === 'district' && <span id="district-hint" class="text-xs text-muted">先選縣市，再選行政區</span>}
+            </div>
+            {f.hint && <p class="ml-14 mt-1 text-xs text-muted">{f.hint}{f.key === 'city' && <a href="/about/#coverage" class="ml-1 underline">收錄範圍</a>}</p>}
+          </div>
+        ))
+      }
+    </div>
+  </details>
+
+  <div id="empty" class="mb-6 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted" hidden>
+    <p class="mb-3">沒有符合這些條件的商場。</p>
+    <button type="button" data-clear class="rounded-full bg-brand px-4 py-1.5 font-bold text-white">清除全部條件</button>
+  </div>
   <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{malls.map((m) => <MallCard mall={m} />)}</div>
 </Base>
 
@@ -94,39 +155,61 @@ const filters: { key: string; label: string; all: string; chips: [string, string
   import { score } from '../../lib/fuzzy';
 
   const params = new URLSearchParams(location.search);
-  const state: Record<string, string> = {
-    city: params.get('city') ?? '',
-    type: params.get('type') ?? '',
-    conglomerate: params.get('group') ?? '',
-    coverage: params.get('coverage') ?? '',
-  };
+  const KEYS = ['city', 'district', 'coverage', 'type', 'conglomerate', 'size', 'era'] as const;
+  // 網址參數名稱（集團沿用舊的 group）
+  const PARAM: Record<string, string> = { conglomerate: 'group' };
+  const state: Record<string, string> = Object.fromEntries(KEYS.map((k) => [k, params.get(PARAM[k] ?? k) ?? '']));
   const input = document.getElementById('q') as HTMLInputElement;
+  const sortSel = document.getElementById('sort') as HTMLSelectElement;
   input.value = params.get('q') ?? '';
+  sortSel.value = params.get('sort') ?? '';
+  if (sortSel.selectedIndex < 0) sortSel.value = '';
   const grid = document.getElementById('grid')!;
   const cards = [...grid.querySelectorAll<HTMLElement>(':scope > a')].map((el, i) => ({
     el,
     i,
     hay: JSON.parse(el.dataset.search ?? '[]') as string[],
+    units: Number(el.dataset.units ?? 0),
+    year: el.dataset.opened ? Number(el.dataset.opened) : null,
   }));
+  type Card = (typeof cards)[number];
 
-  const KEYS = ['city', 'type', 'conglomerate', 'coverage'] as const;
-  // 單一條件是否符合；集團的 none＝不屬於任何集團
-  // 舊網址的 coverage=listed（已收錄）＝完整＋部分
-  const hit = (el: HTMLElement, key: string, v: string) =>
-    !v ||
-    (key === 'conglomerate' && v === 'none'
-      ? !el.dataset.conglomerate
-      : key === 'coverage' && v === 'listed'
-        ? el.dataset.coverage === 'complete' || el.dataset.coverage === 'partial'
-        : el.dataset[key] === v);
+  const inRange = (x: number, r: string) => {
+    const [a, b] = r.split('-').map(Number);
+    return x >= a && x <= b;
+  };
+  // 單一條件是否符合；集團的 none＝不屬於任何集團；舊網址的 coverage=listed（已收錄）＝完整＋部分
+  const hit = (c: Card, key: string, v: string) => {
+    const el = c.el;
+    if (!v) return true;
+    if (key === 'conglomerate' && v === 'none') return !el.dataset.conglomerate;
+    if (key === 'coverage' && v === 'listed') return el.dataset.coverage === 'complete' || el.dataset.coverage === 'partial';
+    if (key === 'size') return inRange(c.units, v);
+    if (key === 'era') return v === 'none' ? c.year === null : c.year !== null && inRange(c.year, v);
+    return el.dataset[key] === v;
+  };
+
+  // 排序：沒有值的（未收錄櫃位、未公布開幕年）一律排最後
+  const SORT: Record<string, (a: Card, b: Card) => number> = {
+    'units-desc': (a, b) => b.units - a.units,
+    'units-asc': (a, b) => (a.units || 1e9) - (b.units || 1e9),
+    'checked-desc': (a, b) => (b.el.dataset.checked ?? '').localeCompare(a.el.dataset.checked ?? ''),
+    'checked-asc': (a, b) => (a.el.dataset.checked || '9').localeCompare(b.el.dataset.checked || '9'),
+    'name-asc': (a, b) => a.el.dataset.name!.localeCompare(b.el.dataset.name!, 'zh-Hant'),
+    'name-desc': (a, b) => b.el.dataset.name!.localeCompare(a.el.dataset.name!, 'zh-Hant'),
+    'opened-desc': (a, b) => (b.year ?? -1) - (a.year ?? -1),
+    'opened-asc': (a, b) => (a.year ?? 1e4) - (b.year ?? 1e4),
+  };
 
   function apply() {
     const q = input.value.trim();
+    const sort = sortSel.value;
     // 先算關鍵字分數，篩選計數也要跟著關鍵字走
     const scored = cards.map((c) => ({ ...c, s: score(q, c.hay) })).filter((c) => c.s > 0);
-    const shown = scored.filter((c) => KEYS.every((k) => hit(c.el, k, state[k])));
+    const shown = scored.filter((c) => KEYS.every((k) => hit(c, k, state[k])));
+    if (SORT[sort]) shown.sort((a, b) => SORT[sort](a, b) || a.i - b.i);
     // 有關鍵字時，越相關的排越前面；沒有關鍵字時維持原本順序
-    if (q) shown.sort((a, b) => b.s - a.s || a.i - b.i);
+    else if (q) shown.sort((a, b) => b.s - a.s || a.i - b.i);
     // 只看籌備中時，依預計開幕時間排（未公布的排最後）
     else if (state.coverage === 'planned') shown.sort((a, b) => (a.el.dataset.open ?? '').localeCompare(b.el.dataset.open ?? '') || a.i - b.i);
     else shown.sort((a, b) => a.i - b.i);
@@ -140,31 +223,49 @@ const filters: { key: string; label: string; all: string; chips: [string, string
     // 篩選計數連動：每個按鈕的數字＝套用「其他組」目前條件後、再選這個按鈕會得到的商場數
     document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) => {
       const key = g.dataset.filter!;
-      const base = scored.filter((c) => KEYS.every((k) => k === key || hit(c.el, k, state[k])));
+      const base = scored.filter((c) => KEYS.every((k) => k === key || hit(c, k, state[k])));
       g.querySelectorAll<HTMLElement>('button').forEach((b) => {
         const v = b.dataset.v ?? '';
-        const n = v ? base.filter((c) => hit(c.el, key, v)).length : base.length;
+        const n = v ? base.filter((c) => hit(c, key, v)).length : base.length;
         b.querySelector('.n')!.textContent = String(n);
         b.classList.toggle('is-on', v === state[key]);
         b.classList.toggle('is-zero', n === 0);
         b.setAttribute('aria-pressed', String(v === state[key]));
+        // 行政區只顯示目前縣市的
+        if (key === 'district' && v) b.hidden = b.dataset.city !== state.city;
       });
     });
-    // 網址記住搜尋條件，可以分享
+    document.getElementById('district-hint')!.hidden = !!state.city;
+    const nsel = KEYS.filter((k) => state[k]).length;
+    document.getElementById('nsel')!.textContent = nsel ? `（已選 ${nsel} 項）` : '';
+    document.getElementById('clear')!.hidden = !(nsel || q || sort);
+    // 網址記住搜尋、篩選、排序，可以分享
     const u = new URL(location.href);
     u.search = new URLSearchParams(
-      Object.entries({ q, city: state.city, type: state.type, group: state.conglomerate, coverage: state.coverage }).filter(([, v]) => v),
+      Object.entries({ q, ...Object.fromEntries(KEYS.map((k) => [PARAM[k] ?? k, state[k]])), sort }).filter(([, v]) => v),
     ).toString();
     history.replaceState(null, '', u);
   }
+  function clearAll() {
+    for (const k of KEYS) state[k] = '';
+    input.value = '';
+    sortSel.value = '';
+    apply();
+  }
   input.addEventListener('input', apply);
+  sortSel.addEventListener('change', apply);
+  document.querySelectorAll('#clear, [data-clear]').forEach((b) => b.addEventListener('click', clearAll));
   document.querySelectorAll<HTMLElement>('[data-filter]').forEach((g) =>
     g.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest('button');
       if (!b) return;
-      state[g.dataset.filter!] = b.dataset.v ?? '';
+      const key = g.dataset.filter!;
+      state[key] = b.dataset.v ?? '';
+      if (key === 'city') state.district = ''; // 換縣市時清掉行政區
       apply();
     }),
   );
+  // 手機：篩選預設收合，讓首屏看得到商場卡片（有已選條件時展開）
+  if (matchMedia('(max-width: 639px)').matches && !KEYS.some((k) => state[k])) (document.getElementById('filters') as HTMLDetailsElement).open = false;
   apply();
 </script>
