@@ -1,63 +1,119 @@
 ---
-// 商場地圖：全台營業中商場的位置，可依類型篩選，也可以找離自己最近的商場。
+// 商場地圖（P1-8）：營業中商場的位置；標記聚合、圖例、縣市／類型／集團／收錄／品牌篩選、籌備中圖層、
+// 條件寫進網址；同步清單（無障礙替代）；「離我最近」只在瀏覽器計算。
 import Base from '../layouts/Base.astro';
 import LeafletHead from '../components/LeafletHead.astro';
-import { MALL_TYPE, SCOPE, coverageOf, db, isActive, levelOf, openUnits } from '../lib/data';
+import { CITY_ORDER, LEVEL_LABEL, MALL_TYPE, SCOPE, db, fmtExpected, isActive, levelOf, openUnits, ownerOf } from '../lib/data';
 
-const { malls, groupById } = db();
-// 口徑同首頁：營業中（含整修中）；沒有座標的另外註明
+const { malls } = db();
+// 口徑同首頁：營業中（含整修中）；沒有座標的另外註明。籌備中另成一層，不算進地圖商場數
 const noGeo = malls.filter((m) => isActive(m) && !m.geo);
-const points = malls
-  .filter((m) => m.geo && isActive(m))
-  .map((m) => ({
+const toPoint = (m: (typeof malls)[number]) => {
+  const { company, conglomerate } = ownerOf(m);
+  return {
     id: m.id,
     name: m.name,
     lat: m.geo![0],
     lng: m.geo![1],
     type: m.type,
     typeName: MALL_TYPE[m.type],
-    group: groupById.get(m.group)?.name ?? '',
+    city: m.city,
     area: `${m.city}${m.district ?? ''}`,
+    address: m.address,
+    group: conglomerate?.id ?? '',
+    groupName: conglomerate?.name ?? company?.short_name ?? company?.name ?? '',
     units: openUnits(m).length,
-    pending: coverageOf(m) === 'pending',
-    partial: levelOf(m) === 'partial',
-  }));
-const pendingN = points.filter((p) => p.pending).length;
+    level: levelOf(m),
+    open: m.status === 'planned' ? fmtExpected(m.plan?.expected_open) : '',
+  };
+};
+const points = malls.filter((m) => m.geo && isActive(m)).map(toPoint);
+const planned = malls.filter((m) => m.geo && m.status === 'planned').map(toPoint);
+const pendingN = points.filter((p) => p.level === 'pending').length;
 const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MALL_TYPE[t], n: points.filter((p) => p.type === t).length }));
+const cities = CITY_ORDER.filter((c) => points.some((p) => p.city === c));
+const groups = [...new Map(points.filter((p) => p.group).map((p) => [p.group, p.groupName])).entries()].sort((a, b) => points.filter((p) => p.group === b[0]).length - points.filter((p) => p.group === a[0]).length);
+const COLOR: Record<string, string> = { department_store: '#e0603f', shopping_mall: '#4c7fd1', outlet: '#3f8f6b', arcade: '#d99a2b', underground_mall: '#8a5cc2' };
+// 圖例的大小刻度（櫃位數）：和標記半徑同一個公式
+const radius = (n: number) => Math.max(6, Math.min(16, Math.sqrt(n) / 2));
+const SIZES = [50, 300, 800];
 ---
 
-<Base title="商場地圖" description="在地圖上查看全台百貨公司、購物中心、Outlet 的位置，找離你最近的商場。">
+<Base title="商場地圖" description="在地圖上查看全台百貨公司、購物中心、Outlet 的位置，依縣市、類型、集團、品牌篩選，找離你最近的商場。">
   <LeafletHead slot="head" />
   <h1 class="mb-2 mt-8 text-3xl font-black">商場地圖</h1>
   <p class="mb-4 text-muted">
-    全台 <span data-stat="map.total" title={SCOPE.active}>{points.length}</span> 個營業中（含整修中）的商場，不含籌備中、已歇業；點標記看櫃位數與連結。空心標記的 <span data-stat="malls.pending">{pendingN}</span> 個商場櫃位尚未收錄。{noGeo.length > 0 && <>另有 <span data-stat="map.nogeo">{noGeo.length}</span> 個商場還沒有座標，沒有出現在地圖上（{noGeo.map((m) => m.name).join('、')}）。</>}
+    全台 <span data-stat="map.total" title={SCOPE.active}>{points.length}</span> 個營業中（含整修中）的商場，不含籌備中、已歇業；其中 <span data-stat="malls.pending">{pendingN}</span> 個櫃位尚未收錄（空心標記）。{noGeo.length > 0 && <>另有 <span data-stat="map.nogeo">{noGeo.length}</span> 個商場還沒有座標，沒有出現在地圖上（{noGeo.map((m) => m.name).join('、')}）。</>}
   </p>
 
-  <div class="mb-3 flex flex-wrap items-center gap-1.5 text-sm" id="types">
+  <div class="mb-2 flex flex-wrap items-center gap-1.5 text-sm" id="types" role="group" aria-label="依類型篩選">
+    <span class="w-10 shrink-0 text-xs font-bold text-muted">類型</span>
     <button type="button" data-type="" class="map-chip" aria-pressed="true">全部 {points.length}</button>
-    {types.map((x) => <button type="button" data-type={x.t} class="map-chip" aria-pressed="false">{x.name} <span data-stat={`map.type:${x.name}`}>{x.n}</span></button>)}
+    {types.map((x) => <button type="button" data-type={x.t} class="map-chip" aria-pressed="false"><span class="dot" style={`background:${COLOR[x.t]}`}></span>{x.name} <span data-stat={`map.type:${x.name}`}>{x.n}</span></button>)}
+  </div>
+  <div class="mb-2 grid gap-2 text-sm sm:grid-cols-4">
+    <select id="f-city" aria-label="縣市" class="map-sel"><option value="">全部縣市</option>{cities.map((c) => <option value={c}>{c}</option>)}</select>
+    <select id="f-group" aria-label="集團" class="map-sel"><option value="">全部集團</option>{groups.map(([id, name]) => <option value={id}>{name}</option>)}<option value="none">不屬於集團</option></select>
+    <select id="f-level" aria-label="收錄完整度" class="map-sel"><option value="">全部收錄狀態</option>{(['complete', 'partial', 'pending'] as const).map((l) => <option value={l}>{LEVEL_LABEL[l]}</option>)}</select>
+    <div class="relative">
+      <input id="f-brand" type="search" autocomplete="off" placeholder="品牌落點，例如 UNIQLO" aria-label="依品牌篩選" class="map-sel w-full" />
+      <ul id="brand-sug" class="absolute left-0 right-0 top-full z-[1000] mt-1 hidden rounded-xl border border-line bg-card p-1 shadow-lg"></ul>
+    </div>
+  </div>
+  <div class="mb-3 flex flex-wrap items-center gap-3 text-sm">
+    <label class="flex items-center gap-1.5"><input type="checkbox" id="f-planned" /> 顯示籌備中（{planned.length}，虛線標記）</label>
+    <button type="button" id="jump-kinmen" class="text-brand underline">看金門</button>
+    <button type="button" id="clear" class="font-bold text-brand underline" hidden>清除全部條件</button>
+    <span id="status" class="text-muted" aria-live="polite"></span>
     <button type="button" id="near" class="ml-auto rounded-full bg-brand px-4 py-1.5 font-bold text-white hover:opacity-90">📍 離我最近</button>
   </div>
 
-  <div id="map" class="h-[65vh] min-h-[360px] w-full overflow-hidden rounded-3xl border border-line bg-paper" aria-label="商場地圖"></div>
-  <p class="mt-2 text-xs text-muted">標記大小代表櫃位數。座標來自 OpenStreetMap。</p>
+  <div id="map" class="h-[65vh] min-h-[360px] w-full overflow-hidden rounded-3xl border border-line bg-paper" role="region" aria-label="商場地圖（同樣的商場也列在下方清單）"></div>
+
+  <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-2xl border border-line bg-card p-3 text-xs" aria-label="圖例">
+    <b>圖例</b>
+    <span class="flex flex-wrap gap-3">{types.map((x) => <span class="flex items-center gap-1"><span class="dot" style={`background:${COLOR[x.t]}`}></span>{x.name}</span>)}</span>
+    <span class="flex items-center gap-2">
+      圓圈大小＝櫃位數
+      {SIZES.map((n) => <span class="flex items-center gap-1"><svg width={radius(n) * 2 + 4} height={radius(n) * 2 + 4} aria-hidden="true"><circle cx={radius(n) + 2} cy={radius(n) + 2} r={radius(n)} fill="#8c8580" stroke="#fff" stroke-width="2" /></svg>{n}</span>)}
+    </span>
+    <span class="flex items-center gap-1"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#8c8580" stroke-width="2" /></svg>櫃位尚未收錄</span>
+    <span class="flex items-center gap-1"><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="#fff" stroke="#8c8580" stroke-width="2" stroke-dasharray="3 2" /></svg>籌備中</span>
+    <span class="flex items-center gap-1"><span class="grid h-5 w-5 place-items-center rounded-full bg-ink text-[10px] font-bold text-white">5</span>聚合（點了放大）</span>
+  </div>
+  <p class="mt-2 text-xs text-muted">座標來自 OpenStreetMap。一開始顯示台灣本島與澎湖；金門的商場按「看金門」。</p>
 
   <section id="nearest" class="mt-6" hidden>
     <h2 class="mb-3 text-xl font-black">離你最近的商場</h2>
     <p id="near-msg" class="mb-2 text-sm text-muted"></p>
     <ol id="near-list" class="grid gap-2 sm:grid-cols-2"></ol>
   </section>
+  <p class="mt-2 text-xs text-muted">🔒「離我最近」需要你允許瀏覽器定位；位置只在你的瀏覽器裡計算距離，不會傳到本站或任何伺服器，也不會儲存。</p>
 
-  <script is:inline type="application/json" id="points" set:html={JSON.stringify(points)} />
+  <details class="mt-6 rounded-3xl border border-line bg-card p-5" id="list-box">
+    <summary class="cursor-pointer font-black">以清單查看目前地圖上的商場（<span id="list-n">{points.length}</span>）</summary>
+    <ul id="list" class="mt-3 grid gap-1 text-sm sm:grid-cols-2"></ul>
+  </details>
+
+  <script is:inline type="application/json" id="points" set:html={JSON.stringify({ points, planned, color: COLOR })} />
 </Base>
 
 <style is:global>
   @reference "../styles/global.css";
   .map-chip {
-    @apply rounded-full border border-line bg-card px-3 py-1.5 transition hover:border-brand;
+    @apply flex items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 transition hover:border-brand;
   }
   .map-chip[aria-pressed='true'] {
-    @apply border-brand bg-brand font-bold text-white;
+    @apply border-brand bg-brand-soft font-bold text-brand;
+  }
+  .map-sel {
+    @apply rounded-xl border border-line bg-card px-3 py-2;
+  }
+  .dot {
+    @apply inline-block h-3 w-3 rounded-full;
+  }
+  .cluster {
+    @apply grid place-items-center rounded-full border-2 border-white bg-ink font-bold text-white shadow;
   }
   .leaflet-popup-content {
     font-family: inherit;
@@ -65,55 +121,196 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
 </style>
 
 <script>
-  type P = { id: string; name: string; lat: number; lng: number; type: string; typeName: string; group: string; area: string; units: number; pending: boolean; partial: boolean };
-  declare const L: any;
-  const points = JSON.parse(document.getElementById('points')!.textContent!) as P[];
+  import { norm, score, tokens } from '../lib/search';
 
+  type P = { id: string; name: string; lat: number; lng: number; type: string; typeName: string; city: string; area: string; address: string; group: string; groupName: string; units: number; level: string; open: string };
+  declare const L: any;
+  const { points, planned, color } = JSON.parse(document.getElementById('points')!.textContent!) as { points: P[]; planned: P[]; color: Record<string, string> };
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  // 初始視野：台灣本島＋澎湖（不含金門，否則會把福建沿海一起框進來）
+  const TAIWAN = L.latLngBounds([21.85, 119.35], [25.35, 122.05]);
   const map = L.map('map', { scrollWheelZoom: false });
-  // 一開始剛好框住所有商場
-  map.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng])).pad(0.05));
+  map.fitBounds(TAIWAN);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
-  // 滑鼠移進地圖後才允許滾輪縮放，避免捲動網頁時誤觸
   map.on('focus click', () => map.scrollWheelZoom.enable());
 
-  const color: Record<string, string> = { department_store: '#e0603f', shopping_mall: '#4c7fd1', outlet: '#3f8f6b' };
-  const popup = (p: P) => {
+  const LEVEL: Record<string, string> = { complete: '', partial: '（部分收錄）' };
+  const popup = (p: P, isPlanned: boolean) => {
     const box = document.createElement('div');
-    const b = document.createElement('b');
-    b.textContent = p.name;
-    const meta = document.createElement('div');
-    meta.style.cssText = 'color:#7a6e66;font-size:12px;margin:2px 0 6px';
-    meta.textContent = `${p.area}・${p.typeName}・${p.pending ? '櫃位尚未收錄' : `${p.units} 個櫃位${p.partial ? '（部分收錄）' : ''}`}`;
+    const line = (text: string, css = 'color:#7a6e66;font-size:12px;margin:2px 0') => {
+      const d = document.createElement('div');
+      d.style.cssText = css;
+      d.textContent = text;
+      box.append(d);
+    };
+    line(p.name, 'font-weight:700');
+    line(`${p.typeName}${p.groupName ? `・${p.groupName}` : ''}`);
+    line(p.address);
+    line(isPlanned ? `籌備中・預計 ${p.open}（標記為基地的大約位置）` : p.level === 'pending' ? '櫃位尚未收錄' : `${p.units} 個櫃位${LEVEL[p.level] ?? ''}`, 'font-size:12px;margin:2px 0 6px');
     const a = document.createElement('a');
     a.href = `/malls/${p.id}/`;
-    a.textContent = '看樓層與品牌 →';
-    box.append(b, meta, a);
+    a.textContent = isPlanned ? '看開幕資訊 →' : '看樓層與品牌 →';
+    box.append(a);
     return box;
   };
-  const markers = points.map((p) => {
-    const m = L.circleMarker([p.lat, p.lng], {
-      radius: p.pending ? 6 : Math.max(6, Math.min(16, Math.sqrt(p.units) / 2)),
-      color: p.pending ? color[p.type] ?? '#8a5cc2' : '#fff',
-      weight: 2,
-      fillColor: p.pending ? '#fff' : color[p.type] ?? '#8a5cc2',
-      fillOpacity: 0.9,
-    }).bindPopup(() => popup(p));
-    m.addTo(map);
-    return { p, m };
+
+  // 篩選狀態（寫進網址）
+  const p0 = new URLSearchParams(location.search);
+  const state = { type: p0.get('type') ?? '', city: p0.get('city') ?? '', group: p0.get('group') ?? '', level: p0.get('level') ?? '', planned: p0.get('planned') === '1', brand: p0.get('brand') ?? '' };
+  let brandMalls: Set<string> | null = null;
+  let brandLabel = '';
+  let brands: [string, string, string[], string[]][] | null = null;
+  const loadBrands = async () => (brands ??= await fetch('/brand-malls.json').then((r) => r.json()));
+
+  const ok = (p: P) =>
+    (!state.type || p.type === state.type) &&
+    (!state.city || p.city === state.city) &&
+    (!state.group || (state.group === 'none' ? !p.group : p.group === state.group)) &&
+    (!state.level || p.level === state.level) &&
+    (!brandMalls || brandMalls.has(p.id));
+
+  // 聚合：依目前縮放，畫面上 44 像素內的商場合成一個圓（放大到 14 級以上不聚合）
+  const layer = L.layerGroup().addTo(map);
+  function draw() {
+    layer.clearLayers();
+    const items = [...points.filter(ok).map((p) => ({ p, planned: false })), ...(state.planned && !brandMalls ? planned.filter(ok).map((p) => ({ p, planned: true })) : [])];
+    const z = map.getZoom();
+    const clusters: { pt: any; members: typeof items }[] = [];
+    for (const it of [...items].sort((a, b) => b.p.units - a.p.units)) {
+      const pt = map.project([it.p.lat, it.p.lng], z);
+      const c = z < 14 ? clusters.find((c) => c.pt.distanceTo(pt) < 44) : undefined;
+      c ? c.members.push(it) : clusters.push({ pt, members: [it] });
+    }
+    for (const c of clusters) {
+      if (c.members.length === 1) {
+        const { p, planned: isP } = c.members[0];
+        const hollow = isP || p.level === 'pending';
+        L.circleMarker([p.lat, p.lng], {
+          radius: hollow ? 6 : Math.max(6, Math.min(16, Math.sqrt(p.units) / 2)),
+          color: hollow ? color[p.type] ?? '#8c8580' : '#fff',
+          weight: 2,
+          dashArray: isP ? '3 2' : undefined,
+          fillColor: hollow ? '#fff' : color[p.type] ?? '#8c8580',
+          fillOpacity: 0.9,
+        })
+          .bindPopup(() => popup(p, isP))
+          .bindTooltip(p.name)
+          .addTo(layer);
+      } else {
+        const n = c.members.length;
+        const size = n >= 20 ? 40 : n >= 6 ? 34 : 28;
+        const bounds = L.latLngBounds(c.members.map((m) => [m.p.lat, m.p.lng]));
+        L.marker(bounds.getCenter(), {
+          icon: L.divIcon({ html: `<span class="cluster" style="width:${size}px;height:${size}px">${n}</span>`, className: '', iconSize: [size, size] }),
+          title: `${n} 個商場，點了放大`,
+          keyboard: true,
+        })
+          .on('click', () => map.fitBounds(bounds.pad(0.3), { maxZoom: 15 }))
+          .addTo(layer);
+      }
+    }
+    // 同步清單（無障礙替代、也方便直接點）
+    const shown = items.map((x) => x.p).sort((a, b) => a.city.localeCompare(b.city, 'zh-Hant') || a.name.localeCompare(b.name, 'zh-Hant'));
+    $('list-n').textContent = String(shown.length);
+    $('list').innerHTML = shown
+      .map((p) => `<li><a class="block rounded-lg px-2 py-1 hover:bg-paper" href="/malls/${p.id}/">${p.name.replace(/</g, '&lt;')} <span class="text-xs text-muted">${p.area}${planned.includes(p) ? '・籌備中' : ''}</span></a></li>`)
+      .join('');
+    const n = items.filter((x) => !x.planned).length;
+    $('status').textContent = brandMalls
+      ? `「${brandLabel}」在地圖上 ${n} 個商場${brandMalls.size > n ? `（共 ${brandMalls.size} 個，其他不符合篩選或沒有座標）` : ''}`
+      : n === points.length
+        ? ''
+        : `符合條件 ${n} 個商場`;
+    $('clear').hidden = !(state.type || state.city || state.group || state.level || state.brand || state.planned);
+    document.querySelectorAll('#types [data-type]').forEach((b) => b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.type === state.type)));
+    const u = new URL(location.href);
+    u.search = new URLSearchParams(Object.entries({ type: state.type, city: state.city, group: state.group, level: state.level, brand: state.brand, planned: state.planned ? '1' : '' }).filter(([, v]) => v)).toString();
+    history.replaceState(null, '', u);
+  }
+  map.on('zoomend', draw);
+
+  // 篩選後把地圖移到符合的商場
+  function refit() {
+    draw();
+    const vis = points.filter(ok);
+    if (vis.length && (state.city || state.group || brandMalls)) map.fitBounds(L.latLngBounds(vis.map((p) => [p.lat, p.lng])).pad(0.15), { maxZoom: 15 });
+    else if (!vis.length || !(state.city || state.group || brandMalls)) map.fitBounds(TAIWAN);
+  }
+
+  const sel = (id: string, key: 'city' | 'group' | 'level') => {
+    const el = $<HTMLSelectElement>(id);
+    el.value = state[key];
+    el.addEventListener('change', () => ((state[key] = el.value), refit()));
+  };
+  sel('f-city', 'city');
+  sel('f-group', 'group');
+  sel('f-level', 'level');
+  const plannedBox = $<HTMLInputElement>('f-planned');
+  plannedBox.checked = state.planned;
+  plannedBox.addEventListener('change', () => ((state.planned = plannedBox.checked), draw()));
+  document.querySelectorAll<HTMLElement>('#types [data-type]').forEach((b) => b.addEventListener('click', () => ((state.type = b.dataset.type ?? ''), draw())));
+  $('jump-kinmen').addEventListener('click', () => map.setView([24.45, 118.35], 11));
+
+  // 品牌篩選：輸入時建議品牌，選了只留它的落點
+  const bInput = $<HTMLInputElement>('f-brand');
+  const sug = $('brand-sug');
+  async function pickBrand(id: string) {
+    const all = await loadBrands();
+    const b = all.find((x) => x[0] === id);
+    if (!b) return;
+    state.brand = id;
+    brandLabel = b[1];
+    brandMalls = new Set(b[3]);
+    bInput.value = b[1];
+    sug.classList.add('hidden');
+    refit();
+  }
+  bInput.addEventListener('input', async () => {
+    const v = bInput.value.trim();
+    if (!v) {
+      state.brand = '';
+      brandMalls = null;
+      sug.classList.add('hidden');
+      return refit();
+    }
+    const all = await loadBrands();
+    const toks = tokens(v);
+    const hits = all
+      .map((b) => ({ b, s: score({ keys: [b[1], ...b[2]].map(norm) }, v, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || b.b[3].length - a.b[3].length)
+      .slice(0, 8);
+    sug.innerHTML = hits.length
+      ? hits.map(({ b }) => `<li><button type="button" data-id="${b[0].replace(/"/g, '&quot;')}" class="w-full rounded-lg px-2 py-1.5 text-left hover:bg-paper">${b[1].replace(/</g, '&lt;')} <span class="text-xs text-muted">${b[3].length} 個商場</span></button></li>`).join('')
+      : '<li class="px-2 py-1.5 text-muted">找不到這個品牌</li>';
+    sug.classList.remove('hidden');
+  });
+  sug.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+    if (b) pickBrand(b.dataset.id!);
+  });
+  bInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      sug.querySelector<HTMLElement>('[data-id]')?.click();
+    }
   });
 
-  // 類型篩選
-  let current = '';
-  document.querySelectorAll<HTMLButtonElement>('#types [data-type]').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      current = btn.dataset.type!;
-      document.querySelectorAll('#types [data-type]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      for (const { p, m } of markers) (current && p.type !== current ? m.remove() : m.addTo(map));
-    }),
-  );
+  $('clear').addEventListener('click', () => {
+    Object.assign(state, { type: '', city: '', group: '', level: '', planned: false, brand: '' });
+    brandMalls = null;
+    bInput.value = '';
+    plannedBox.checked = false;
+    for (const id of ['f-city', 'f-group', 'f-level']) $<HTMLSelectElement>(id).value = '';
+    refit();
+  });
+
+  if (state.brand) pickBrand(state.brand);
+  else refit();
 
   // 離我最近：只在瀏覽器裡計算，位置不會傳出去
   const km = (a: [number, number], b: [number, number]) => {
@@ -121,12 +318,11 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
     const x = Math.sin(((b[0] - a[0]) * r) / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(((b[1] - a[1]) * r) / 2) ** 2;
     return 12742 * Math.asin(Math.sqrt(x));
   };
-  const nearBtn = document.getElementById('near') as HTMLButtonElement;
-  const sec = document.getElementById('nearest')!;
-  const msg = document.getElementById('near-msg')!;
-  const list = document.getElementById('near-list')!;
+  const sec = $('nearest');
+  const msg = $('near-msg');
+  const list = $('near-list');
   let me: any = null;
-  nearBtn.addEventListener('click', () => {
+  $('near').addEventListener('click', () => {
     sec.hidden = false;
     list.replaceChildren();
     if (!navigator.geolocation) {
@@ -138,14 +334,14 @@ const types = [...new Set(points.map((p) => p.type))].map((t) => ({ t, name: MAL
       (pos) => {
         const here: [number, number] = [pos.coords.latitude, pos.coords.longitude];
         const near = points
-          .filter((p) => !current || p.type === current)
+          .filter(ok)
           .map((p) => ({ p, d: km(here, [p.lat, p.lng]) }))
           .sort((a, b) => a.d - b.d)
           .slice(0, 6);
         me?.remove();
         me = L.circleMarker(here, { radius: 7, color: '#fff', weight: 3, fillColor: '#2b2420', fillOpacity: 1 }).addTo(map).bindTooltip('你的位置');
         map.fitBounds(L.latLngBounds([here, ...near.slice(0, 3).map((x) => [x.p.lat, x.p.lng])]).pad(0.2));
-        msg.textContent = '依直線距離排序。';
+        msg.textContent = '依直線距離排序（套用目前的篩選條件）。';
         list.replaceChildren(
           ...near.map(({ p, d }) => {
             const li = document.createElement('li');
