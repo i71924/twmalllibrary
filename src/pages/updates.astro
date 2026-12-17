@@ -74,10 +74,9 @@ const upcoming = malls
               <a href={`/malls/${e.mall.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 hover:border-brand">
                 <span class={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${e.tone}`}>{e.kind}</span>
                 <span class="min-w-0 flex-1">
-                  <b class="block truncate text-sm">{e.mall.name}</b>
-                  <span class="text-xs text-muted">{e.mall.city}{e.mall.district}・{MALL_TYPE[e.mall.type]}</span>
+                  <b class="block break-words text-sm">{e.mall.name}</b>
+                  <span class="text-xs text-muted">{e.mall.city}{e.mall.district}・{MALL_TYPE[e.mall.type]}<span class="whitespace-nowrap">・{e.when}</span></span>
                 </span>
-                <span class="shrink-0 text-xs text-muted">{e.when}</span>
               </a>
             </li>
           ))}
@@ -93,7 +92,7 @@ const upcoming = malls
               <li>
                 <a href={`/malls/${m.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 hover:border-brand">
                   <span class="min-w-0 flex-1">
-                    <b class="block truncate text-sm">{m.name}</b>
+                    <b class="block break-words text-sm">{m.name}</b>
                     <span class="text-xs text-muted">{m.city}{m.district}・{MALL_TYPE[m.type]}</span>
                   </span>
                   <span class="shrink-0 text-right text-xs text-muted">{fmtExpected(m.plan?.expected_open)}{planStale(m) && <b class="block text-brand">待更新</b>}</span>
@@ -166,10 +165,9 @@ const upcoming = malls
           <li>
             <a href={`/malls/${x.mall.id}/`} class="flex items-center gap-3 rounded-2xl border border-line p-3 hover:border-brand">
               <span class="min-w-0 flex-1">
-                <b class="block truncate text-sm">{x.mall.name}</b>
-                <span class="text-xs text-muted">收錄 {x.n} 個櫃位</span>
+                <b class="block break-words text-sm">{x.mall.name}</b>
+                <span class="text-xs text-muted">收錄 {x.n} 個櫃位・{x.date}</span>
               </span>
-              <span class="text-xs text-muted">{x.date}</span>
             </a>
           </li>
         ))}

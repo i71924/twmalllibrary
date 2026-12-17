@@ -17,6 +17,14 @@ const nav = [
   { href: '/map/', label: '地圖' },
   { href: '/area/', label: '商圈' },
   { href: '/updates/', label: '近期異動' },
+  { href: '/groups/', label: '集團' },
+  { href: '/compare/', label: '比較' },
+];
+// 手機選單另外列的功能
+const more = [
+  { href: '/brands/find/', label: '找品牌（進階篩選）' },
+  { href: '/about/', label: '資料說明' },
+  { href: '/report/', label: '回報錯誤' },
 ];
 const path = Astro.url.pathname;
 ---
@@ -53,21 +61,33 @@ const path = Astro.url.pathname;
           <span class="grid h-8 w-8 place-items-center rounded-xl bg-brand text-white">商</span>
           <span class="hidden sm:inline">台灣商場一站查</span>
         </a>
-        <nav class="ml-auto flex gap-1 overflow-x-auto text-sm">
+        <!-- 寬螢幕：導覽一排列出 -->
+        <nav class="ml-auto hidden gap-1 text-sm md:flex" aria-label="主要導覽">
           {
             nav.map((n) => (
               <a
                 href={n.href}
-                class:list={[
-                  'whitespace-nowrap rounded-full px-2.5 py-1.5 transition hover:bg-brand-soft sm:px-3',
-                  path.startsWith(n.href) && 'bg-brand-soft font-bold text-brand',
-                ]}
+                class:list={['whitespace-nowrap rounded-full px-3 py-1.5 transition hover:bg-brand-soft', path.startsWith(n.href) && 'bg-brand-soft font-bold text-brand']}
               >
                 {n.label}
               </a>
             ))
           }
         </nav>
+        <!-- 手機：商場、品牌直接點，其他收在選單 -->
+        <div class="ml-auto flex items-center gap-1 text-sm md:hidden">
+          {nav.slice(0, 2).map((n) => (
+            <a href={n.href} class:list={['whitespace-nowrap rounded-full px-3 py-1.5', path.startsWith(n.href) && 'bg-brand-soft font-bold text-brand']}>{n.label}</a>
+          ))}
+          <details id="menu" class="relative">
+            <summary class="flex cursor-pointer list-none items-center gap-1 rounded-full border border-line bg-card px-3 py-1.5 font-bold" aria-label="開啟選單">☰ 選單</summary>
+            <nav class="absolute right-0 top-11 grid w-60 gap-1 rounded-2xl border border-line bg-card p-2 shadow-lg" aria-label="全部功能">
+              {[...nav, ...more].map((n) => (
+                <a href={n.href} class:list={['rounded-xl px-3 py-2.5', path.startsWith(n.href) ? 'bg-brand-soft font-bold text-brand' : 'hover:bg-paper']}>{n.label}</a>
+              ))}
+            </nav>
+          </details>
+        </div>
       </div>
     </header>
 
@@ -84,5 +104,11 @@ const path = Astro.url.pathname;
         <p class="sm:text-right">© 台灣商場一站查・非各商場官方網站</p>
       </div>
     </footer>
+    <script>
+      // 手機選單：點選單外面或按 Esc 就收起
+      const menu = document.getElementById('menu') as HTMLDetailsElement | null;
+      document.addEventListener('click', (e) => menu?.open && !menu.contains(e.target as Node) && (menu.open = false));
+      document.addEventListener('keydown', (e) => e.key === 'Escape' && menu && (menu.open = false));
+    </script>
   </body>
 </html>

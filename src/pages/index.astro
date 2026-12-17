@@ -16,20 +16,31 @@ const topBrands = masterRows()
   .slice(0, 12);
 // 縣市數字的口徑同首頁統計：營業中（含整修中）；商場列表的縣市篩選另含籌備中、已歇業
 const cities = CITY_ORDER.map((c) => ({ c, n: malls.filter((m) => m.city === c && isActive(m)).length })).filter((x) => x.n > 0);
+// 首屏常用入口（手機首屏一定看得到）
+const QUICK: [string, string][] = [
+  ['/malls/', '🏬 找商場'],
+  ['/brands/find/', '🏷 找品牌'],
+  ['/map/', '🗺 地圖'],
+  ['/updates/', '🆕 近期異動'],
+  ['/compare/', '⚖️ 比較商場'],
+];
 const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).length).slice(0, 6);
 ---
 
 <Base title="首頁">
-  <section class="relative -mx-4 mb-10 overflow-hidden bg-gradient-to-br from-brand-soft via-paper to-[#e6f0fb] px-4 pb-12 pt-10 sm:rounded-b-[2.5rem]">
+  <section class="relative -mx-4 mb-10 overflow-hidden bg-gradient-to-br from-brand-soft via-paper to-[#e6f0fb] px-4 pb-8 pt-6 sm:rounded-b-[2.5rem] sm:pb-12 sm:pt-10">
     <div class="mx-auto max-w-3xl text-center">
-      <p class="mb-3 inline-block rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-brand">每週自動更新・全台商場資料庫</p>
-      <h1 class="text-3xl font-black leading-tight sm:text-5xl">想找的品牌，<br class="sm:hidden" />開在哪間商場？</h1>
-      <p class="mx-auto mt-3 max-w-xl text-muted">一次查遍全台百貨、購物中心與 Outlet 的樓層和品牌。</p>
-      <div class="mx-auto mt-6 max-w-2xl text-left"><Search /></div>
-      <div class="mt-6 flex justify-center gap-6 text-sm">
-        <div title={SCOPE.active}><b class="block text-2xl font-black" data-stat="malls.active">{stats.malls}</b><span class="text-muted">個營業中商場</span></div>
-        <div title={SCOPE.brands}><b class="block text-2xl font-black" data-stat="brands.active">{stats.brands.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
-        <div title={SCOPE.units}><b class="block text-2xl font-black" data-stat="units.active">{stats.units.toLocaleString()}</b><span class="text-muted">個營業中櫃位</span></div>
+      <p class="mb-3 hidden rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-brand sm:inline-block">每週自動更新・全台商場資料庫</p>
+      <h1 class="text-2xl font-black leading-tight sm:text-5xl">想找的品牌，<br class="sm:hidden" />開在哪間商場？</h1>
+      <p class="mx-auto mt-2 max-w-xl text-sm text-muted sm:mt-3 sm:text-base">一次查遍全台百貨、購物中心與 Outlet 的樓層和品牌。</p>
+      <div class="mx-auto mt-4 max-w-2xl text-left sm:mt-6"><Search /></div>
+      <nav class="mx-auto mt-3 flex max-w-2xl flex-wrap justify-center gap-2 text-sm" aria-label="常用入口">
+        {QUICK.map(([href, label]) => <a href={href} class="rounded-full border border-line bg-white/80 px-3 py-1.5 font-bold hover:border-brand">{label}</a>)}
+      </nav>
+      <div class="mt-5 flex justify-center gap-4 text-xs sm:mt-6 sm:gap-6 sm:text-sm">
+        <div title={SCOPE.active}><b class="block text-xl font-black sm:text-2xl" data-stat="malls.active">{stats.malls}</b><span class="text-muted">個營業中商場</span></div>
+        <div title={SCOPE.brands}><b class="block text-xl font-black sm:text-2xl" data-stat="brands.active">{stats.brands.toLocaleString()}</b><span class="text-muted">個品牌</span></div>
+        <div title={SCOPE.units}><b class="block text-xl font-black sm:text-2xl" data-stat="units.active">{stats.units.toLocaleString()}</b><span class="text-muted">個營業中櫃位</span></div>
       </div>
       <p class="mt-2 text-xs text-muted">
         其中 <span data-stat="malls.listed">{stats.mallsListed}</span> 個商場已收錄櫃位（收錄率 <span data-stat="coverage.pct">{fmtPct(stats.coverage)}</span>%）：完整收錄 <span data-stat="malls.complete">{stats.mallsComplete}</span>（<span data-stat="coverage.complete.pct">{fmtPct(stats.coverageComplete)}</span>%）、部分收錄 <span data-stat="malls.partial">{stats.mallsPartial}</span>（<span data-stat="coverage.partial.pct">{fmtPct(stats.coveragePartial)}</span>%），櫃位尚未收錄 {stats.mallsPending}（<span data-stat="coverage.pending.pct">{fmtPct(stats.coveragePending)}</span>%）。另有籌備中 {stats.mallsPlanned}、已歇業 {stats.mallsClosed} 個不計入。品牌數＝有營業中櫃位的品牌。・<a href="/about/#levels" class="underline">收錄完整度說明</a>
@@ -48,7 +59,7 @@ const featured = [...malls].sort((a, b) => openUnits(b).length - openUnits(a).le
           <a href={`/brands/${b.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-brand">
             <BrandAvatar name={b.name} />
             <span class="min-w-0">
-              <b class="block truncate text-sm">{b.name}</b>
+              <b class="block break-words text-sm leading-snug">{b.name}</b>
               <span class="text-xs text-muted">{n} 個商場</span>
             </span>
           </a>

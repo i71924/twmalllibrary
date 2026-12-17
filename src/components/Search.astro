@@ -10,7 +10,7 @@
     type="search"
     autocomplete="off"
     aria-label="搜尋品牌或商場"
-    placeholder="搜尋品牌或商場，例如：UNIQLO、微風信義"
+    placeholder="搜品牌或商場，例：UNIQLO"
     class="w-full rounded-2xl border-2 border-line bg-card px-5 py-4 text-lg text-ink outline-none focus:border-brand"
   />
   <div id="search-out" class="mt-3 space-y-4" aria-live="polite"></div>
@@ -46,13 +46,13 @@
   const mallItem = ([id, name, other, city, district, lv, info]: MallRow, qn: string) => {
     const alias = other.find((o) => norm(o).includes(qn) && !norm(name).includes(qn));
     return `<li><a href="/malls/${id}/" class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3 hover:border-brand">
-      <span class="min-w-0"><b class="block truncate">${esc(name)}</b><span class="text-xs text-muted">${esc(city + district)}${alias ? `・又名 ${esc(alias)}` : ''}</span></span>
+      <span class="min-w-0"><b class="block break-words">${esc(name)}</b><span class="text-xs text-muted">${esc(city + district)}${alias ? `・又名 ${esc(alias)}` : ''}</span></span>
       <span class="shrink-0 text-right text-xs ${ACTIVE.has(lv) ? 'text-muted' : 'rounded-full bg-paper px-2 py-0.5 text-ink'}">${esc(info)}</span></a></li>`;
   };
   const brandItem = ([id, name, other, n, cities, cat, where]: BrandRow, qn: string) => {
     const alias = other.find((o) => norm(o).includes(qn) && !norm(name).includes(qn));
     return `<li><a href="/brands/${encodeURIComponent(id)}/" class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card px-4 py-3 hover:border-brand">
-      <span class="min-w-0"><b class="block truncate">${esc(name)}</b><span class="block truncate text-xs text-muted">${[alias && `又名 ${alias}`, cat].filter(Boolean).map((x) => esc(x!)).join('・')}${where.length ? `<br>${esc(where.join('、'))}` : ''}</span></span>
+      <span class="min-w-0"><b class="block break-words">${esc(name)}</b><span class="block truncate text-xs text-muted">${[alias && `又名 ${alias}`, cat].filter(Boolean).map((x) => esc(x!)).join('・')}${where.length ? `<br>${esc(where.join('、'))}` : ''}</span></span>
       <span class="shrink-0 text-right text-xs text-muted">${n} 個商場<br>${cities} 個縣市</span></a></li>`;
   };
   const section = (title: string, total: number, items: string[], key: string) =>
