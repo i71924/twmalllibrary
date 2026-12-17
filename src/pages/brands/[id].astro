@@ -77,7 +77,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
         <div class="mt-3 flex flex-wrap items-center gap-3">
           <Share title={`${brand.name} 櫃位查詢`} />
           <Follow type="b" id={parent?.id ?? brand.id} name={parent?.name ?? brand.name} />
-          <a href={`/report/?target=${encodeURIComponent(brand.name)}&page=${encodeURIComponent(`/brands/${brand.id}/`)}`} class="text-xs text-muted underline hover:text-brand">回報錯誤</a>
+          <a href={`/report/?target=${encodeURIComponent(brand.name)}&page=${encodeURIComponent(`/brands/${brand.id}/`)}`} class="inline-block py-1 text-xs text-muted underline hover:text-brand">回報錯誤</a>
         </div>
       </div>
       <div class="rounded-2xl bg-paper p-4 text-center">
@@ -158,8 +158,8 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
           {cityCount.map(({ c, n }) => (
             <li class="flex items-center gap-2">
               <span class="w-14 shrink-0">{c}</span>
-              <span class="h-3 rounded-full bg-brand/70" style={`width:${(n / Math.max(...cityCount.map((x) => x.n))) * 70}%`} />
-              <span class="text-muted">{n}</span>
+              <span class="h-3 rounded-full bg-brand/70" aria-hidden="true" style={`width:${(n / Math.max(...cityCount.map((x) => x.n))) * 70}%`} />
+              <span class="text-muted">{n} 個商場</span>
             </li>
           ))}
         </ul>
@@ -192,7 +192,7 @@ const lastSeen = locations.reduce((m, l) => (l.unit.last_seen > m ? l.unit.last_
             </select>
             <select id="opp-city" aria-label="縣市" class="rounded-full border border-line bg-card px-3 py-1.5"><option value="">全部縣市</option></select>
             <label class="flex items-center gap-1"><input type="checkbox" id="opp-outlet" checked /> 含 Outlet</label>
-            <span id="opp-count" class="text-muted"></span>
+            <span id="opp-count" class="text-muted" aria-live="polite"></span>
             <button type="button" id="opp-csv" class="ml-auto cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">⬇ 下載 Excel（CSV）</button>
           </div>
           <ol id="opp-list" class="grid gap-2 sm:grid-cols-2"></ol>

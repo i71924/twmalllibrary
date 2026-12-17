@@ -32,14 +32,14 @@ const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c && m.stat
         <option value="none">尚未分類</option>
       </select>
     </label>
-    <div class="text-sm">
-      <span class="mb-1 block font-bold">全台據點數（商場數）</span>
+    <fieldset class="text-sm">
+      <legend class="mb-1 block font-bold">全台據點數（商場數）</legend>
       <div class="flex items-center gap-2">
-        <input name="min" type="number" min="1" placeholder="最少" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
+        <input name="min" type="number" min="1" aria-label="據點數最少" placeholder="最少" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
         <span>～</span>
-        <input name="max" type="number" min="1" placeholder="最多" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
+        <input name="max" type="number" min="1" aria-label="據點數最多" placeholder="最多" class="w-full rounded-2xl border border-line bg-paper px-3 py-2" />
       </div>
-    </div>
+    </fieldset>
     <label class="block text-sm">
       <span class="mb-1 block font-bold">開在哪種商場</span>
       <select name="type" class="w-full rounded-2xl border border-line bg-paper px-3 py-2">
@@ -68,7 +68,7 @@ const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c && m.stat
   </form>
 
   <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
-    <span id="count" class="font-bold">載入中…</span>
+    <span id="count" class="font-bold" aria-live="polite">載入中…</span>
     <label class="text-muted">
       排序
       <select id="sort" class="ml-1 rounded-full border border-line bg-card px-3 py-1">
@@ -138,7 +138,7 @@ const cities = CITY_ORDER.filter((c) => malls.some((m) => m.city === c && m.stat
         ...result.slice(0, LIMIT).map(([id, name, cat, n, cities]) => {
           const tr = document.createElement('tr');
           tr.className = 'border-t border-line';
-          const a = Object.assign(document.createElement('a'), { href: `/brands/${id}/`, textContent: name, className: 'font-bold hover:text-brand' });
+          const a = Object.assign(document.createElement('a'), { href: `/brands/${id}/`, textContent: name, className: 'inline-block py-1 font-bold hover:text-brand' });
           const td = (text: string, cls = '') => Object.assign(document.createElement('td'), { textContent: text, className: `p-3 ${cls}` });
           const first = td('');
           first.append(a);

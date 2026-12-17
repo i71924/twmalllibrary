@@ -64,8 +64,8 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
     <section class="-mx-4 mb-6 sm:mx-0 sm:mt-6">
       <div class="relative overflow-hidden sm:rounded-3xl">
         <MallArt id={mall.id} type={mall.type} class="h-44 w-full sm:h-56" />
-        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 text-white">
-          <p class="text-sm opacity-90">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・{MALL_TYPE[mall.type]}・{mall.city}{mall.district}</p>
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent p-5 pt-10 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
+          <p class="text-sm">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・{MALL_TYPE[mall.type]}・{mall.city}{mall.district}</p>
           <h1 class="text-2xl font-black sm:text-4xl">{mall.name}</h1>
         </div>
       </div>
@@ -141,7 +141,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
           <Share title={mall.name} />
           <Follow type="m" id={mall.id} name={mall.name} />
-          <a href={`/report/?target=${encodeURIComponent(mall.name)}&page=${encodeURIComponent(`/malls/${mall.id}/`)}`} class="text-xs text-muted underline hover:text-brand">回報錯誤</a>
+          <a href={`/report/?target=${encodeURIComponent(mall.name)}&page=${encodeURIComponent(`/malls/${mall.id}/`)}`} class="inline-block py-1 text-xs text-muted underline hover:text-brand">回報錯誤</a>
         </div>
         {mall.geo && (
           <div

@@ -54,8 +54,8 @@ const pick = open
 
   <p class="mb-4 text-xs text-muted">只列出已收錄櫃位的 <span data-stat="malls.listed">{open.length}</span> 個營業中商場；另有 <span data-stat="malls.pending">{Object.keys(pending).length}</span> 個營業中商場<a href="/malls/?coverage=pending" class="underline">櫃位尚未收錄</a>，暫時無法比較。「同類型平均」也只用已收錄櫃位的商場計算，每館權重相同。百分比四捨五入到小數第一位。</p>
   <script type="application/json" id="pending" set:html={JSON.stringify(pending)} />
-  <p id="hint" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選至少兩個不同的商場。</p>
-  <p id="loading" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
+  <p id="hint" aria-live="polite" class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">請在上方選至少兩個不同的商場。</p>
+  <p id="loading" aria-live="polite" class="p-6 text-center text-sm text-muted" hidden>載入中…</p>
 
   <div id="result" hidden>
     <div class="print-only mb-4">

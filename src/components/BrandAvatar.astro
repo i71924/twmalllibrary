@@ -5,7 +5,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg';
 }
 const { name, size = 'md' } = Astro.props;
-const colors = ['#e0603f', '#4c7fd1', '#3f8f6b', '#d99a2b', '#8a5cc2', '#c2477a', '#2f8c9a'];
+// 白字對比都 ≥ 4.5（P2-16）
+const colors = ['#b8462a', '#3a68b8', '#2f7a58', '#996312', '#7a4bb3', '#b03a6b', '#247582'];
 let h = 0;
 for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
 const letters = name.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '');

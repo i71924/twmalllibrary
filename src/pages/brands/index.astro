@@ -130,7 +130,10 @@ const first = rows.slice(0, PAGE);
         : (state.page > 1 ? btn(state.page - 1, '← 上一頁') : '') +
           nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span class="text-muted">…</span>' : '') + btn(n, String(n), n === state.page)).join('') +
           (state.page < pages ? btn(state.page + 1, '下一頁 →') : '');
-    document.querySelectorAll<HTMLElement>('#letters [data-g]').forEach((b) => b.classList.toggle('is-on', b.dataset.g === state.g));
+    document.querySelectorAll<HTMLElement>('#letters [data-g]').forEach((b) => {
+      b.classList.toggle('is-on', b.dataset.g === state.g);
+      b.setAttribute('aria-pressed', String(b.dataset.g === state.g));
+    });
     const u = new URL(location.href);
     u.search = new URLSearchParams(Object.entries({ q: v, cat: cat.value, sort: sort.value, g: state.g, p: state.page > 1 ? String(state.page) : '' }).filter(([, x]) => x)).toString();
     history.replaceState(null, '', u);

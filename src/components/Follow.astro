@@ -12,21 +12,21 @@ const feed = feedUrl(type === 'm' ? 'mall' : 'brand', id);
 ---
 
 <div class="follow flex flex-wrap items-center gap-1.5 text-sm" data-t={type} data-id={id} data-name={name}>
-  <button type="button" class="fav-btn" data-fav aria-pressed="false">☆ 收藏</button>
+  <button type="button" class="fav-btn no-check" data-fav aria-pressed="false">☆ 收藏</button>
   <details class="relative">
     <summary class="fav-btn list-none" aria-label="加到清單">▾ 清單</summary>
     <div class="absolute left-0 z-[1100] mt-1 w-64 rounded-2xl border border-line bg-card p-3 text-sm shadow-lg">
       <p class="mb-2 text-xs text-muted">加到哪些清單？（存在這台裝置）</p>
       <ul data-lists class="mb-2 space-y-1"></ul>
       <form data-new class="flex gap-1">
-        <input name="n" placeholder="新清單名稱，例：競品清單" class="min-w-0 flex-1 rounded-xl border border-line px-2 py-1 text-xs" />
+        <input name="n" aria-label="新清單名稱" placeholder="新清單名稱，例：競品清單" class="min-w-0 flex-1 rounded-xl border border-line px-2 py-1 text-xs" />
         <button class="rounded-xl bg-brand px-2 text-xs font-bold text-white">新增</button>
       </form>
-      <a href="/saved/" class="mt-2 block text-xs text-brand underline">管理我的收藏與清單</a>
+      <a href="/saved/" class="mt-1 block py-1 text-xs text-brand underline">管理我的收藏與清單</a>
     </div>
   </details>
   <a href={feed} class="fav-btn" title="用 RSS 閱讀器訂閱這裡的櫃位異動" data-rss>📡 訂閱異動</a>
-  <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a>
+  <a href="/subscribe/" class="inline-block py-1 text-xs text-muted underline">怎麼訂閱？</a>
 </div>
 
 <style>

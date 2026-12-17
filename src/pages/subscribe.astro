@@ -24,7 +24,7 @@ const cats = pick('category').filter((c) => !c.id.includes('.'));
     <p class="text-sm">
       <a href="/feeds/all.xml" class="font-bold text-brand underline">全站櫃位異動</a>
       <span class="text-muted">・近 {FEED_DAYS} 天 <span data-stat="events.total">{ev.length}</span> 筆</span>
-      <button type="button" class="copy ml-2 rounded-full border border-line px-2 py-0.5 text-xs" data-url="/feeds/all.xml">複製網址</button>
+      <button type="button" class="copy ml-2 rounded-full border border-line px-2 py-1 text-xs" data-url="/feeds/all.xml">複製網址</button>
     </p>
   </section>
 
@@ -37,7 +37,7 @@ const cats = pick('category').filter((c) => !c.id.includes('.'));
   <section class="mb-8 rounded-3xl border border-line bg-card p-5">
     <h2 class="mb-1 text-xl font-black">商場、品牌</h2>
     <p class="mb-3 text-xs text-muted">每個商場頁、品牌頁都有「📡 訂閱異動」按鈕；也可以在這裡找。品牌以主品牌計（訂閱 NIKE 也會收到 NIKE KIDS）。</p>
-    <input id="q" type="search" placeholder="打商場或品牌名稱" class="mb-3 w-full rounded-2xl border border-line bg-paper px-4 py-2.5 outline-none focus:border-brand" />
+    <input id="q" type="search" aria-label="搜尋要訂閱的商場或品牌" placeholder="打商場或品牌名稱" class="mb-3 w-full rounded-2xl border border-line bg-paper px-4 py-2.5 outline-none focus:border-brand" />
     <ul id="hits" class="grid gap-1 text-sm sm:grid-cols-2"></ul>
   </section>
 
@@ -73,7 +73,7 @@ const cats = pick('category').filter((c) => !c.id.includes('.'));
     const li = el('li');
     const a = el('a', 'text-brand hover:underline', label) as HTMLAnchorElement;
     a.href = url;
-    const c = el('button', 'copy ml-2 rounded-full border border-line px-2 py-0.5 text-xs', '複製網址') as HTMLButtonElement;
+    const c = el('button', 'copy ml-2 rounded-full border border-line px-2 py-1 text-xs', '複製網址') as HTMLButtonElement;
     c.type = 'button';
     c.dataset.url = url;
     li.append(a, c);

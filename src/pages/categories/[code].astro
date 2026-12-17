@@ -80,12 +80,13 @@ const subs = parent.children.map((ch) => ({
       <li>
         <a
           href={`/categories/${s.code}/`}
+          aria-current={s.code === code ? 'page' : undefined}
           class:list={[
             'block rounded-full border px-3 py-1',
             s.code === code ? 'border-brand bg-brand font-bold text-white' : 'border-line bg-card hover:border-brand',
           ]}
         >
-          {s.name} <span class:list={[s.code === code ? 'text-white/80' : 'text-muted']}>{s.n}</span>
+          {s.name} <span class:list={[s.code === code ? 'text-white' : 'text-muted']}>{s.n}</span>
         </a>
       </li>
     ))}
@@ -121,6 +122,7 @@ const subs = parent.children.map((ch) => ({
     <input
       id="q"
       type="search"
+      aria-label={`在${title}裡找品牌`}
       placeholder={`在${title}裡找品牌…`}
       class="mb-4 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
     />
@@ -139,6 +141,7 @@ const subs = parent.children.map((ch) => ({
       ))}
     </ul>
     <p id="empty" class="text-muted" hidden>找不到符合的品牌。</p>
+    <p id="live" class="sr-only" aria-live="polite"></p>
     {multi.length > 0 && (
       <>
         <h3 class="mb-2 mt-8 font-black">🛍 {MULTIBRAND_LABEL}（{multi.length}）</h3>
@@ -175,5 +178,6 @@ const subs = parent.children.map((ch) => ({
       any ||= ok;
     });
     document.getElementById('empty')!.hidden = any;
+    document.getElementById('live')!.textContent = v ? `找到 ${document.querySelectorAll('li[data-name]:not([hidden])').length} 個品牌` : '';
   });
 </script>

@@ -78,7 +78,7 @@ const SORTS: [string, string][] = [
 
 <Base title="全台商場" description="依縣市、類型、營運公司與集團查詢全台百貨公司、購物中心、Outlet。">
   <h1 class="mb-2 mt-8 text-3xl font-black">全台商場</h1>
-  <p class="mb-1 text-muted">
+  <p class="mb-1 text-muted" aria-live="polite">
     顯示 <b id="count" data-stat="malls.all">{malls.length}</b> 個商場（含籌備中、已歇業）・<a href="/groups/" class="text-brand">依集團瀏覽 →</a>・<a href="/compare/" class="text-brand">比較商場 →</a>
   </p>
   <p class="mb-4 text-xs text-muted">
@@ -135,6 +135,7 @@ const SORTS: [string, string][] = [
     <p class="mb-3">沒有符合這些條件的商場。</p>
     <button type="button" data-clear class="rounded-full bg-brand px-4 py-1.5 font-bold text-white">清除全部條件</button>
   </div>
+  <h2 class="sr-only">商場列表</h2>
   <div id="grid" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{malls.map((m) => <MallCard mall={m} />)}</div>
 </Base>
 
