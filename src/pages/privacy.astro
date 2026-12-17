@@ -1,0 +1,68 @@
+---
+// 隱私說明（P2-18）：本站收集什麼、不收集什麼；定位、收藏、訂閱、回報與外部服務。
+import Base from '../layouts/Base.astro';
+const card = 'rounded-3xl border border-line bg-card p-6';
+---
+
+<Base title="隱私說明" noCite description="台灣商場一站查的隱私說明：不需要帳號、不放追蹤廣告；定位、收藏、RSS 訂閱與回報資料如何處理。">
+  <article class="mx-auto max-w-3xl space-y-6 pt-8">
+    <h1 class="text-3xl font-black">隱私說明</h1>
+    <p class="text-xs text-muted">版本 v1.0・生效日 2026-12-17</p>
+
+    <section class={card}>
+      <h2 class="mb-2 text-lg font-black">一句話</h2>
+      <p class="text-sm">本站不需要註冊或登入，<b>沒有會員、沒有追蹤廣告、沒有放分析程式</b>（例如 Google Analytics），也不使用追蹤用的 Cookie。只有你主動送出「回報錯誤」表單時，我們才會收到你寫的內容。</p>
+    </section>
+
+    <section class={card} id="location">
+      <h2 class="mb-2 text-lg font-black">定位（商圈查詢）</h2>
+      <ul class="ml-4 list-disc space-y-1.5 text-sm">
+        <li>只有在<a href="/area/" class="text-brand underline">商圈查詢</a>按「用目前位置」時才會詢問定位權限，不按就不會取得。</li>
+        <li>取得的位置只在你的瀏覽器裡計算周邊商場，<b>不會傳到本站伺服器，也不會儲存</b>。</li>
+        <li>網址會更新成可分享的形式，但用目前位置時只帶到約 1 公里的概略座標，分享網址不會透露精確位置。</li>
+        <li>用「搜尋地址或地標」時，找不到本站資料的關鍵字會送到 OpenStreetMap 的 Nominatim 服務查座標（只送你打的字，不含位置）。</li>
+      </ul>
+    </section>
+
+    <section class={card} id="saved">
+      <h2 class="mb-2 text-lg font-black">收藏與清單</h2>
+      <ul class="ml-4 list-disc space-y-1.5 text-sm">
+        <li>★ 收藏與自訂清單存在<b>你自己瀏覽器的 localStorage</b>，不會上傳；換瀏覽器或清除網站資料就會消失。</li>
+        <li>「分享清單」產生的網址包含清單名稱與項目代碼，拿到網址的人都看得到，請留意清單名稱不要寫個人資訊。</li>
+      </ul>
+    </section>
+
+    <section class={card} id="subscribe">
+      <h2 class="mb-2 text-lg font-black">訂閱</h2>
+      <ul class="ml-4 list-disc space-y-1.5 text-sm">
+        <li>目前只提供 <a href="/subscribe/" class="text-brand underline">RSS 訂閱</a>：RSS 是公開的檔案，由你的閱讀器定期讀取，本站<b>沒有訂閱者名單，不收集 Email</b>。</li>
+        <li>目前沒有 Email 通知。之後如果提供，會先更新這份說明（寫明收集的欄位、用途、保存期間與取消方式）才開放。</li>
+      </ul>
+    </section>
+
+    <section class={card} id="report">
+      <h2 class="mb-2 text-lg font-black">回報錯誤與聯絡</h2>
+      <ul class="ml-4 list-disc space-y-1.5 text-sm">
+        <li>表單送出的內容（類型、對象、頁面、說明、你自己填的聯絡方式）會存成本站<b>不公開</b>的工作紀錄（GitHub 私有專案的 issue），只用來修正資料與回覆你。</li>
+        <li>聯絡方式是選填；不填也能送出，只是我們沒辦法回覆你。</li>
+        <li>不會用於行銷、不會提供給第三方。處理完後如果要刪除你的聯絡方式，可以再用同一個表單提出。</li>
+      </ul>
+    </section>
+
+    <section class={card} id="third-party">
+      <h2 class="mb-2 text-lg font-black">網站用到的外部服務</h2>
+      <p class="mb-2 text-sm">下列服務在你瀏覽時會由你的瀏覽器直接連線，它們會看到你的 IP 位址等一般連線資訊，依各自的隱私政策處理：</p>
+      <ul class="ml-4 list-disc space-y-1.5 text-sm">
+        <li><b>Cloudflare</b>：網站主機。會有一般的連線紀錄（用於安全與穩定運作）。</li>
+        <li><b>Google Fonts</b>：中文字型。</li>
+        <li><b>OpenStreetMap</b>：地圖圖磚、地址查詢；<b>cdnjs（Cloudflare）</b>：地圖程式庫。只在有地圖的頁面載入。</li>
+        <li><b>LINE、Facebook 分享</b>：只有你按下分享按鈕才會連過去。</li>
+      </ul>
+    </section>
+
+    <section class={card}>
+      <h2 class="mb-2 text-lg font-black">有問題？</h2>
+      <p class="text-sm">隱私相關的問題或請求，請用<a href="/report/?type=other&target=隱私" class="text-brand underline">回報錯誤或聯絡我們</a>，選「其他／合作洽詢」。資料使用與授權條款見<a href="/about/#license" class="text-brand underline">引用授權</a>。</p>
+    </section>
+  </article>
+</Base>

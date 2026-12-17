@@ -24,6 +24,8 @@ const PAGES = [
   '/saved/',
   '/subscribe/',
   '/about/',
+  '/privacy/',
+  '/quality/',
 ];
 
 type Issue = { level: '重大' | '次要'; rule: string; where: string };

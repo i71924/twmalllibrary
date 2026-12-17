@@ -176,7 +176,9 @@ const places = [
     document.querySelectorAll<HTMLElement>('[data-pr]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.name === label)));
     if (!center) return;
     const u = new URL(location.href);
-    u.search = new URLSearchParams({ lat: center[0].toFixed(5), lng: center[1].toFixed(5), r: String(r), ...(label ? { at: label } : {}) }).toString();
+    // 用「目前位置」時網址只放到小數 2 位（約 1 公里），分享網址不會透露精確位置
+    const dp = label === '目前位置' ? 2 : 5;
+    u.search = new URLSearchParams({ lat: center[0].toFixed(dp), lng: center[1].toFixed(dp), r: String(r), ...(label ? { at: label } : {}) }).toString();
     history.replaceState(null, '', u);
     circle?.remove();
     circle = L.circle(center, { radius: r * 1000, color: '#e0603f', weight: 2, fillOpacity: 0.08 }).addTo(map);
@@ -341,7 +343,7 @@ const places = [
       (p) => {
         center = [p.coords.latitude, p.coords.longitude];
         label = '目前位置';
-        $('msg').textContent = '已用目前位置（不會上傳或儲存）。';
+        $('msg').textContent = '已用目前位置：只在你的瀏覽器裡計算，不會上傳或儲存；網址只帶約 1 公里的概略位置。';
         render();
       },
       () => ($('msg').textContent = '無法取得位置，請改在地圖上點選。'),

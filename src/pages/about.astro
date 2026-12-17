@@ -31,7 +31,7 @@ const unclassified = masterRows().filter((r) => !r.category).length;
     </p>
 
     <nav class="flex flex-wrap gap-2 text-sm">
-      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#levels', '收錄完整度'], ['#entity', '商場怎麼算'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#contact', '回報與聯絡']].map(([h, t]) => (
+      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#levels', '收錄完整度'], ['#entity', '商場怎麼算'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#api', '資料與 API'], ['/privacy/', '隱私'], ['#contact', '回報與聯絡']].map(([h, t]) => (
         <a href={h} class="rounded-full border border-line bg-card px-3 py-1 hover:border-brand">{t}</a>
       ))}
     </nav>
@@ -173,14 +173,37 @@ const unclassified = masterRows().filter((r) => !r.category).length;
 
     <section id="license" class={card}>
       <h2 class="mb-2 text-lg font-black">引用授權</h2>
+      <p class="mb-2 text-xs text-muted">授權條款 <b data-license-version>v1.1</b>・生效日 2026-12-17（v1.0 自 2026-12-13 起）</p>
       <p class="text-sm">本站整理的資料（商場清單、櫃位、品牌與業種分類、統計數字）可以這樣使用：</p>
       <ul class="mt-2 space-y-1.5 text-sm">
         <li>✅ <b>可以</b>：在簡報、招商提案、研究報告、新聞報導、課堂中引用數字、清單與截圖，<b>包含商業用途</b>。</li>
         <li>📌 <b>條件</b>：註明出處「台灣商場一站查」並附上網址（或該頁網址），以及資料的最後確認日期。</li>
         <li>🚫 <b>不可以</b>：用程式大量擷取本站內容，或把整份、大部分資料庫重新散布或販售。</li>
-        <li>🤝 需要整批資料、定期資料或 API：請透過下方回報管道聯絡，另行約定。</li>
+        <li>🤝 需要整批資料、定期資料、API 或其他授權方式：見下方「資料與 API」，另行約定。</li>
       </ul>
+      <p class="mt-3 text-sm"><b>怎麼註明出處</b>：每一頁最下方都有「📎 引用此資料」，按「複製」就能貼進簡報或報告。格式範例：</p>
+      <p class="mt-1 rounded-xl bg-paper px-3 py-2 text-xs">資料來源：台灣商場一站查〈商場名稱〉，資料確認日 YYYY-MM-DD，頁面網址（查閱日 YYYY-MM-DD）</p>
+      <details class="mt-3 text-xs text-muted">
+        <summary class="cursor-pointer">修訂紀錄</summary>
+        <ul class="ml-4 mt-1 list-disc">
+          <li>v1.1（2026-12-17）：補上引用格式、資料與 API 申請方式、隱私說明；使用條件沒有改變。</li>
+          <li>v1.0（2026-12-13）：改為自訂條款：可商業引用，須註明出處與確認日期；禁止大量擷取、重新散布或販售整份資料。</li>
+        </ul>
+      </details>
       <p class="mt-3 text-sm text-muted">品牌名稱與商標屬於各品牌所有，本站僅作資訊整理用途，不使用官方 Logo；商場插畫由程式自動產生，不是商場實景。</p>
+    </section>
+
+    <section id="api" class={card}>
+      <h2 class="mb-2 text-lg font-black">資料與 API</h2>
+      <ul class="space-y-1.5 text-sm">
+        <li><b>目前沒有開放公開 API。</b>網站裡的 JSON 檔（搜尋、比較、地圖用）是給網頁本身用的，格式會隨網站改版變動、沒有穩定性保證，請不要用程式大量讀取。</li>
+        <li><b>單頁資料</b>：商場、品牌、業種、比較等頁面可以直接「下載 Excel（CSV）」，檔案內附出處與資料日期，符合上面的引用授權就能使用。</li>
+        <li><b>異動追蹤</b>：可以用 <a href="/subscribe/" class="text-brand underline">RSS 訂閱</a>，不必反覆擷取網頁。</li>
+        <li>
+          <b>需要整批或定期資料</b>（例如全部櫃位清單、每週異動）：請用「回報錯誤或聯絡我們」選「其他／合作洽詢」，寫下用途、需要的範圍、更新頻率、要不要商業使用，以及聯絡方式。我們會回覆可提供的格式、欄位定義、口徑說明與使用條件。
+        </li>
+      </ul>
+      <p class="mt-3"><a href="/report/?type=other&target=資料或 API 申請" class="inline-block rounded-full border border-brand px-4 py-2 text-sm font-bold text-brand hover:bg-brand-soft">申請資料或商業授權</a></p>
     </section>
 
     <section id="contact" class={card}>

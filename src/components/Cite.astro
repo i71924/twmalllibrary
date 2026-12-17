@@ -1,0 +1,70 @@
+---
+// 「引用此資料」（P2-18）：一鍵複製可直接貼進簡報註腳的引用文字。
+// 頁面名稱、資料確認日在建置時決定；網址與查閱日在瀏覽器取（比較、商圈頁的網址帶條件）。
+interface Props {
+  page: string;
+  asOf: string;
+}
+const { page, asOf } = Astro.props;
+---
+
+<details class="cite mt-12 rounded-2xl border border-line bg-card p-4 text-sm print:hidden" data-page={page} data-as-of={asOf}>
+  <summary class="cursor-pointer font-bold">📎 引用此資料</summary>
+  <p class="mt-2 text-xs text-muted">可用於簡報、報告、新聞（含商業用途），請保留出處與日期。<a href="/about/#license" class="underline">引用授權</a></p>
+  <div class="mt-3 space-y-2">
+    <div>
+      <p class="text-xs text-muted">完整（報告、註腳）</p>
+      <div class="flex items-start gap-2">
+        <output class="cite-full block flex-1 rounded-xl bg-paper px-3 py-2 text-xs"></output>
+        <button type="button" class="cite-copy shrink-0 rounded-full border border-line px-3 py-2 text-xs font-bold hover:border-brand" data-k="full">複製</button>
+      </div>
+    </div>
+    <div>
+      <p class="text-xs text-muted">簡短（圖表下方）</p>
+      <div class="flex items-start gap-2">
+        <output class="cite-short block flex-1 rounded-xl bg-paper px-3 py-2 text-xs"></output>
+        <button type="button" class="cite-copy shrink-0 rounded-full border border-line px-3 py-2 text-xs font-bold hover:border-brand" data-k="short">複製</button>
+      </div>
+    </div>
+    <p class="cite-msg text-xs text-leaf" aria-live="polite"></p>
+  </div>
+</details>
+
+<script>
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  for (const box of document.querySelectorAll<HTMLElement>('details.cite')) {
+    const text = (k: string) => {
+      const url = location.href.replace(/#.*$/, '');
+      return k === 'short'
+        ? `資料來源：台灣商場一站查（資料確認日 ${box.dataset.asOf}）`
+        : `資料來源：台灣商場一站查〈${box.dataset.page}〉，資料確認日 ${box.dataset.asOf}，${url}（查閱日 ${today()}）`;
+    };
+    const fill = () => {
+      box.querySelector('.cite-full')!.textContent = text('full');
+      box.querySelector('.cite-short')!.textContent = text('short');
+    };
+    // 比較、商圈頁網址會隨操作改變，打開時再產生一次
+    box.addEventListener('toggle', fill);
+    fill();
+    box.querySelectorAll<HTMLButtonElement>('.cite-copy').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const t = text(b.dataset.k!);
+        const msg = box.querySelector('.cite-msg')!;
+        try {
+          await navigator.clipboard.writeText(t);
+          msg.textContent = '✓ 已複製，可直接貼上';
+        } catch {
+          // 不能用剪貼簿時，選取文字讓使用者自己複製
+          const r = document.createRange();
+          r.selectNodeContents(box.querySelector(b.dataset.k === 'short' ? '.cite-short' : '.cite-full')!);
+          getSelection()?.removeAllRanges();
+          getSelection()?.addRange(r);
+          msg.textContent = '已選取文字，請按 Ctrl＋C（Mac 按 ⌘＋C）複製';
+        }
+      }),
+    );
+  }
+</script>

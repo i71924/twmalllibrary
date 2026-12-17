@@ -62,7 +62,7 @@ import { FIELD_LABEL, mallFieldSources } from '../../lib/quality';
 const fieldSrc = mallFieldSources(mall);
 ---
 
-<Base title={mall.name} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
+<Base title={mall.name} asOf={mall.meta.last_checked} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
   {mall.geo && <LeafletHead slot="head" />}
   <article>
     <section class="-mx-4 mb-6 sm:mx-0 sm:mt-6">

@@ -133,7 +133,7 @@ const rows = active
               <td class="px-2 text-xs">{LEVEL_LABEL[r.level]}</td>
               <td class="px-2 text-right">{r.units === null ? '—' : r.units.toLocaleString()}</td>
               <td class:list={['px-2 text-xs', r.age > STALE_DAYS && 'font-bold text-brand']}>{r.m.meta.last_checked}{r.age > 0 && <span class="block">{r.age} 天前{r.age > STALE_DAYS && '・可能過期'}</span>}</td>
-              <td class="px-2 text-xs"><a href={r.m.meta.source_url} target="_blank" rel="noopener" class="text-brand underline">{r.site} ↗</a></td>
+              <td class="px-2 text-xs"><a href={r.m.meta.source_url} target="_blank" rel="noopener" class="inline-block py-1 text-brand underline">{r.site} ↗</a></td>
               <td class="px-2 text-right">{r.pend || '—'}</td>
               <td class="px-2 text-right text-xs">{r.fields ? `${r.src}/${r.fields}` : '—'}</td>
             </tr>

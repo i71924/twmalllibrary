@@ -9,8 +9,12 @@ interface Props {
   image?: string;
   /** 這頁對應的 RSS（讓瀏覽器與閱讀器自動找到）；沒給用全站 RSS */
   rss?: string;
+  /** 「引用此資料」用的資料確認日（例如商場頁用該館最後確認日）；沒給用全站最新確認日 */
+  asOf?: string;
+  /** 不顯示「引用此資料」（回報、收藏等沒有資料可引用的頁面） */
+  noCite?: boolean;
 }
-const { title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png', rss = '/feeds/all.xml' } = Astro.props;
+const { asOf, noCite = false, title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png', rss = '/feeds/all.xml' } = Astro.props;
 const fullTitle = title === '首頁' ? '台灣商場一站查' : `${title}｜台灣商場一站查`;
 const nav = [
   { href: '/malls/', label: '商場' },
@@ -32,6 +36,7 @@ const more = [
   { href: '/report/', label: '回報錯誤' },
 ];
 const path = Astro.url.pathname;
+import Cite from '../components/Cite.astro';
 ---
 
 <!doctype html>
@@ -100,13 +105,14 @@ const path = Astro.url.pathname;
 
     <main class="mx-auto max-w-6xl px-4 pb-20" data-as-of={`資料最後檢查 ${lastChecked()}`}>
       <slot />
+      {!noCite && <Cite page={title === '首頁' ? '首頁' : title} asOf={asOf ?? lastChecked()} />}
     </main>
 
     <footer class="border-t border-line bg-card">
       <div class="mx-auto grid max-w-6xl gap-2 px-4 py-8 text-sm text-muted sm:grid-cols-2">
         <p>
           資料最後檢查：{lastChecked()}・資料來自各商場官網，每週更新<br />
-          <a href="/about/" class="underline">資料說明與引用授權</a>・<a href="/quality/" class="underline">資料品質</a>・<a href="/report/" class="underline">回報錯誤</a>
+          <a href="/about/" class="underline">資料說明與引用授權</a>・<a href="/quality/" class="underline">資料品質</a>・<a href="/privacy/" class="underline">隱私</a>・<a href="/report/" class="underline">回報錯誤</a>
         </p>
         <p class="sm:text-right">© 台灣商場一站查・非各商場官方網站</p>
       </div>
