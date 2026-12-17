@@ -1,74 +1,160 @@
 ---
+// 品牌總覽（P1-13）：5,000 多個品牌改成分頁顯示（每頁 PAGE 個），可搜尋、依字首、業種篩選、依名稱或商場數排序。
+// 資料用 /search-index.json（和首頁搜尋同一份）；第一頁在建置時先產生，沒有 JavaScript 也看得到。
 import Base from '../../layouts/Base.astro';
-import { SCOPE, initialOf, masterRows } from '../../lib/data';
+import { SCOPE, db, initialOf, masterRows } from '../../lib/data';
 
-// 口徑同首頁「品牌」：有營業中櫃位的主品牌（子品牌列在主品牌底下，搜尋子品牌名稱也找得到主品牌）
+const PAGE = 120;
 const rows = masterRows()
-  .map((r) => ({ b: r.b, n: r.malls, g: initialOf(r.b.name), kids: r.children, names: [r.b, ...r.children].flatMap((x) => [x.name, x.name_zh, ...x.aliases]).filter(Boolean).join('\t') }))
+  .map((r) => ({ b: r.b, n: r.malls, g: initialOf(r.b.name), kids: r.children.length, cat: r.category?.split('.')[0] ?? '' }))
   .sort((a, b) => a.b.name.localeCompare(b.b.name, 'zh-Hant', { sensitivity: 'base' }));
 const groups = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '0-9', '中文'].filter((g) => rows.some((r) => r.g === g));
+const { categories } = db();
+const cats = categories.map((c) => ({ code: c.code, name: `${c.icon ?? ''} ${c.name}`, n: rows.filter((r) => r.cat === c.code).length })).filter((c) => c.n > 0);
+const uncategorized = rows.filter((r) => !r.cat).length;
+const first = rows.slice(0, PAGE);
 ---
 
-<Base title="品牌總覽" description="依字首瀏覽全台商場的品牌，查看每個品牌開在哪些商場。">
+<Base title="品牌總覽" description="依字首、業種瀏覽全台商場的品牌，查看每個品牌開在哪些商場。">
   <h1 class="mb-2 mt-8 text-3xl font-black">品牌總覽</h1>
   <p class="mb-4 text-muted">
-    共 <span data-stat="brands.active" title={SCOPE.brands}>{rows.length.toLocaleString()}</span> 個品牌（有營業中櫃位的；子品牌如 NIKE KIDS 併入主品牌）・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依業種、展店數、縣市找品牌 →</a>・<a href="/brands/changes/" class="text-brand">品牌歸戶紀錄</a>
+    共 <span data-stat="brands.active" title={SCOPE.brands}>{rows.length.toLocaleString()}</span> 個品牌（有營業中櫃位的；子品牌如 NIKE KIDS 併入主品牌）・<a href="/brands/find/" class="font-bold text-brand">進階篩選：依縣市、商場類型找品牌 →</a>・<a href="/brands/changes/" class="text-brand">品牌歸戶紀錄</a>
   </p>
-  <input
-    id="q"
-    type="search"
-    placeholder="輸入品牌名稱篩選…"
-    class="mb-2 w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand"
-  />
-  <p id="q-count" class="mb-2 text-sm font-bold text-brand" aria-live="polite" hidden></p>
-  <nav class="sticky top-[57px] z-20 -mx-4 mb-4 flex gap-1 overflow-x-auto bg-paper/95 px-4 py-2 text-sm backdrop-blur">
-    {groups.map((g) => <a href={`#g-${g}`} class="shrink-0 rounded-lg px-2.5 py-1 font-bold hover:bg-brand-soft">{g}</a>)}
+
+  <div class="mb-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+    <input id="q" type="search" placeholder="輸入品牌名稱篩選（中英文、別名都可以）" aria-label="篩選品牌" class="w-full rounded-2xl border border-line bg-card px-4 py-3 outline-none focus:border-brand" />
+    <select id="cat" aria-label="業種" class="rounded-2xl border border-line bg-card px-3 py-3">
+      <option value="">全部業種</option>
+      {cats.map((c) => <option value={c.code}>{c.name}（{c.n}）</option>)}
+      {uncategorized > 0 && <option value="none">尚未分類（{uncategorized}）</option>}
+    </select>
+    <select id="sort" aria-label="排序" class="rounded-2xl border border-line bg-card px-3 py-3">
+      <option value="">依名稱</option>
+      <option value="malls">依商場數（多 → 少）</option>
+    </select>
+  </div>
+  <nav class="sticky top-[57px] z-20 -mx-4 mb-2 flex gap-1 overflow-x-auto bg-paper/95 px-4 py-2 text-sm backdrop-blur" aria-label="依字首篩選" id="letters">
+    <button type="button" data-g="" class="letter is-on">全部</button>
+    {groups.map((g) => <button type="button" data-g={g} class="letter">{g}</button>)}
   </nav>
-  {
-    groups.map((g) => (
-      <section id={`g-${g}`} class="mb-6 scroll-mt-28" data-group>
-        <h2 class="mb-2 text-lg font-black text-brand">{g}</h2>
-        <ul class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
-          {rows
-            .filter((r) => r.g === g)
-            .map(({ b, n, kids, names }) => (
-              <li data-name={names}>
-                <a href={`/brands/${b.id}/`} class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card" title={kids.length ? `含子品牌：${kids.map((k) => k.name).join('、')}` : undefined}>
-                  <span class="truncate">{b.name}{kids.length > 0 && <span class="ml-1 text-xs text-muted">＋{kids.length} 子品牌</span>}</span>
-                  <span class="shrink-0 text-muted">{n}</span>
-                </a>
-              </li>
-            ))}
-        </ul>
-      </section>
-    ))
-  }
+  <p id="summary" class="mb-3 text-sm text-muted" aria-live="polite">第 1～{first.length} 個，共 {rows.length.toLocaleString()} 個品牌</p>
+
+  <ul id="list" class="grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3 lg:grid-cols-4">
+    {
+      first.map(({ b, n, kids }) => (
+        <li>
+          <a href={`/brands/${b.id}/`} class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card">
+            <span class="min-w-0 break-words">{b.name}{kids > 0 && <span class="ml-1 text-xs text-muted">＋{kids} 子品牌</span>}</span>
+            <span class="shrink-0 text-muted">{n}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <nav id="pager" class="mt-6 flex flex-wrap items-center justify-center gap-2 text-sm" aria-label="分頁"></nav>
 </Base>
 
-<script>
-  // 篩選（P0-6）：比對規則同首頁搜尋（lib/search.ts），搜尋字寫進網址 ?q=，並顯示符合筆數
-  import { norm, score, tokens } from '../../lib/search';
+<style>
+  @reference "../../styles/global.css";
+  .letter {
+    @apply shrink-0 cursor-pointer rounded-lg px-2.5 py-1 font-bold hover:bg-brand-soft;
+  }
+  .letter.is-on {
+    @apply bg-brand text-white;
+  }
+</style>
 
-  const q = document.getElementById('q') as HTMLInputElement;
-  const hint = document.getElementById('q-count')!;
-  const lis = [...document.querySelectorAll<HTMLElement>('[data-group] li')].map((li) => ({ li, e: { keys: li.dataset.name!.split('\t').map(norm) } }));
-  function apply() {
+<script>
+  // 篩選、排序、分頁都在瀏覽器做；比對規則同首頁搜尋（lib/search.ts）；條件寫進網址可分享
+  import { norm, score, tokens, type Entry } from '../../lib/search';
+
+  type Row = [string, string, string[], number, number, string, string[], string, number, string];
+  const PAGE = 120;
+  const $ = (id: string) => document.getElementById(id)!;
+  const q = $('q') as HTMLInputElement;
+  const cat = $('cat') as HTMLSelectElement;
+  const sort = $('sort') as HTMLSelectElement;
+  const list = $('list');
+  const pager = $('pager');
+  const summary = $('summary');
+  const p0 = new URLSearchParams(location.search);
+  const state = { g: p0.get('g') ?? '', page: Math.max(1, Number(p0.get('p')) || 1) };
+  q.value = p0.get('q') ?? '';
+  cat.value = p0.get('cat') ?? '';
+  sort.value = p0.get('sort') ?? '';
+  let rows: { r: Row; e: Entry }[] = [];
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  const coll = new Intl.Collator('zh-Hant', { sensitivity: 'base' });
+
+  function render() {
     const v = q.value.trim();
     const toks = tokens(v);
-    let n = 0;
-    for (const { li, e } of lis) {
-      const ok = !v || score(e, v, toks) > 0;
-      li.hidden = !ok;
-      if (ok) n++;
-    }
-    document.querySelectorAll<HTMLElement>('[data-group]').forEach((sec) => (sec.hidden = !sec.querySelector('li:not([hidden])')));
-    hint.textContent = v ? `符合「${v}」的品牌 ${n.toLocaleString()} 個` : '';
-    hint.hidden = !v;
+    let hits = rows.filter(
+      ({ r }) => (!state.g || r[9] === state.g) && (!cat.value || (cat.value === 'none' ? !r[7] : r[7].split('.')[0] === cat.value)),
+    );
+    let scored = hits.map((h) => ({ ...h, s: v ? score(h.e, v, toks) : 1 })).filter((h) => h.s > 0);
+    scored.sort(
+      sort.value === 'malls'
+        ? (a, b) => b.r[3] - a.r[3] || coll.compare(a.r[1], b.r[1])
+        : v
+          ? (a, b) => b.s - a.s || coll.compare(a.r[1], b.r[1])
+          : (a, b) => coll.compare(a.r[1], b.r[1]),
+    );
+    const pages = Math.max(1, Math.ceil(scored.length / PAGE));
+    state.page = Math.min(state.page, pages);
+    const from = (state.page - 1) * PAGE;
+    const pageRows = scored.slice(from, from + PAGE);
+    list.innerHTML = pageRows
+      .map(
+        ({ r }) =>
+          `<li><a href="/brands/${encodeURIComponent(r[0])}/" class="flex justify-between gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-card"><span class="min-w-0 break-words">${esc(r[1])}${r[8] ? `<span class="ml-1 text-xs text-muted">＋${r[8]} 子品牌</span>` : ''}</span><span class="shrink-0 text-muted">${r[3]}</span></a></li>`,
+      )
+      .join('');
+    summary.innerHTML = scored.length
+      ? `第 ${(from + 1).toLocaleString()}～${(from + pageRows.length).toLocaleString()} 個，共 <b>${scored.length.toLocaleString()}</b> 個品牌${v || state.g || cat.value ? '符合條件' : ''}`
+      : `沒有符合條件的品牌。<button type="button" id="reset" class="font-bold text-brand underline">清除條件</button>`;
+    $('reset')?.addEventListener('click', () => {
+      q.value = '';
+      cat.value = '';
+      state.g = '';
+      go(1);
+    });
+    // 分頁按鈕：第一頁、前後兩頁、最後一頁
+    const nums = [...new Set([1, state.page - 2, state.page - 1, state.page, state.page + 1, state.page + 2, pages])].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const btn = (n: number, label = String(n), on = false) =>
+      `<button type="button" data-p="${n}" class="min-w-9 rounded-lg border px-2.5 py-1 ${on ? 'border-brand bg-brand font-bold text-white' : 'border-line bg-card'}" ${on ? 'aria-current="page"' : ''}>${label}</button>`;
+    pager.innerHTML =
+      pages <= 1
+        ? ''
+        : (state.page > 1 ? btn(state.page - 1, '← 上一頁') : '') +
+          nums.map((n, i) => (i && n - nums[i - 1] > 1 ? '<span class="text-muted">…</span>' : '') + btn(n, String(n), n === state.page)).join('') +
+          (state.page < pages ? btn(state.page + 1, '下一頁 →') : '');
+    document.querySelectorAll<HTMLElement>('#letters [data-g]').forEach((b) => b.classList.toggle('is-on', b.dataset.g === state.g));
     const u = new URL(location.href);
-    v ? u.searchParams.set('q', v) : u.searchParams.delete('q');
+    u.search = new URLSearchParams(Object.entries({ q: v, cat: cat.value, sort: sort.value, g: state.g, p: state.page > 1 ? String(state.page) : '' }).filter(([, x]) => x)).toString();
     history.replaceState(null, '', u);
   }
-  q.addEventListener('input', apply);
-  q.value = new URLSearchParams(location.search).get('q') ?? '';
-  if (q.value) apply();
+  function go(page: number, scroll = false) {
+    state.page = page;
+    render();
+    if (scroll) $('summary').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  q.addEventListener('input', () => go(1));
+  cat.addEventListener('change', () => go(1));
+  sort.addEventListener('change', () => go(1));
+  $('letters').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-g]');
+    if (b) ((state.g = b.dataset.g ?? ''), go(1));
+  });
+  pager.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-p]');
+    if (b) go(Number(b.dataset.p), true);
+  });
+  fetch('/search-index.json')
+    .then((r) => r.json())
+    .then((j: { brands: Row[] }) => {
+      rows = j.brands.map((r) => ({ r, e: { keys: [r[1], ...r[2]].map(norm) } }));
+      render();
+    });
 </script>

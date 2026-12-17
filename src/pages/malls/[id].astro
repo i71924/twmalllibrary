@@ -186,7 +186,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
       mix.total > 0 && (
         <section class="mb-8 rounded-3xl border border-line bg-card p-5">
           <h2 class="mb-1 text-xl font-black">業種組成</h2>
-          <p class="mb-4 text-xs text-muted">依營業中的 {mix.total} 個櫃位計算</p>
+          <p class="mb-4 text-xs text-muted">依營業中的 {mix.total} 個櫃位計算。點業種可在下方只看館內這類櫃位；全站的業種排行在<a href="/categories/" class="underline">分類</a>。</p>
           <div class="mb-4 flex h-4 overflow-hidden rounded-full bg-paper" role="img" aria-label={mix.rows.map((r) => `${r.name} ${pctText(r.n)}%`).join('、')}>
             {mix.rows.map((r) => <span style={`width:${pct(r.n)}%;background:${r.color}`} title={`${r.name} ${pctText(r.n)}%`} />)}
             {mix.other > 0 && <span class="bg-line" style={`width:${pct(mix.other)}%`} title={`尚未分類 ${pctText(mix.other)}%`} />}
@@ -194,11 +194,11 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
           <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3 lg:grid-cols-4">
             {mix.rows.map((r) => (
               <li>
-                <a href={`/categories/${r.code}/`} class="flex items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-paper">
+                <button type="button" data-cat-pick={r.code} class="flex w-full items-center gap-2 rounded-lg px-1 py-0.5 text-left hover:bg-paper" title={`只看館內的${r.name}櫃位`}>
                   <span class="h-3 w-3 shrink-0 rounded-sm" style={`background:${r.color}`} />
                   <span class="truncate">{r.icon} {r.name}</span>
                   <span class="ml-auto shrink-0 text-muted">{pctText(r.n)}%</span>
-                </a>
+                </button>
               </li>
             ))}
             {mix.other > 0 && (
@@ -233,7 +233,18 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
           </p>
         )
       }
-      <div class="sticky top-[57px] z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-paper/95 px-4 py-2 backdrop-blur" role="tablist">
+      {floors.length > 0 && (
+        <div class="mb-3 grid gap-2 sm:grid-cols-[1fr_auto]" id="unit-tools">
+          <input id="uq" type="search" autocomplete="off" placeholder={`在${mall.short_name ?? mall.name}找品牌（${units.length} 個櫃位）`} aria-label="館內品牌搜尋" class="w-full rounded-2xl border border-line bg-card px-4 py-2.5 outline-none focus:border-brand" />
+          <select id="ucat" aria-label="依業種篩選" class="rounded-2xl border border-line bg-card px-3 py-2.5">
+            <option value="">全部業種</option>
+            {mix.rows.map((r) => <option value={r.code}>{r.icon} {r.name}（{r.n}）</option>)}
+            {mix.other > 0 && <option value="none">尚未分類（{mix.other}）</option>}
+          </select>
+        </div>
+      )}
+      <p id="ucount" class="mb-3 text-sm" aria-live="polite" hidden></p>
+      <div class="sticky top-[57px] z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto bg-paper/95 px-4 py-2 backdrop-blur" role="tablist" id="floor-tabs">
         {
           floors.map((f, i) => (
             <button role="tab" data-tab={f.key} aria-selected={i === 0 ? 'true' : 'false'} class="floor-tab">
@@ -245,6 +256,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
       {
         floors.map((f, i) => (
           <div data-panel={f.key} hidden={i !== 0} class="floor-panel" data-print-title={`${multiBuilding ? `${f.building.name} ` : ''}${f.label}`}>
+            <h3 class="filter-head mb-2 mt-4 font-black" hidden>{multiBuilding && `${f.building.name} `}{f.label}</h3>
             {f.theme && <p class="mb-3 font-bold text-muted">{f.theme}</p>}
             <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {f.units
@@ -253,12 +265,13 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
                   const brand = brandById.get(u.brands[0])!;
                   const cat = brand.category ? categoryName.get(brand.category) : null;
                   const others = new Set(locationsByBrand.get(brand.id)?.map((l) => l.mall.id)).size - 1;
+                  const names = [u.name_raw, brand.name, brand.name_zh, ...brand.aliases].filter(Boolean).join('\t');
                   return (
-                    <li>
+                    <li data-n={names} data-c={brand.category?.split('.')[0] ?? ''}>
                       <a href={`/brands/${brand.id}/`} class="flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-brand">
                         <BrandAvatar name={brand.name} />
                         <span class="min-w-0">
-                          <b class="block truncate text-sm">{u.name_raw}</b>
+                          <b class="block break-words text-sm">{u.name_raw}</b>
                           <span class="text-xs text-muted">
                             {cat ? `${cat.icon} ${cat.name}` : '尚未分類'}
                             {others > 0 && `・另有 ${others} 個商場`}
@@ -285,6 +298,65 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
     @apply border-brand bg-brand text-white;
   }
 </style>
+
+<script>
+  // 館內品牌搜尋與業種篩選（P1-13）：有條件時跨樓層列出符合的櫃位（各層加標題），沒有條件時回到樓層分頁
+  import { norm, score, tokens } from '../../lib/search';
+
+  const uq = document.getElementById('uq') as HTMLInputElement | null;
+  const ucat = document.getElementById('ucat') as HTMLSelectElement | null;
+  const ucount = document.getElementById('ucount')!;
+  const panels = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const items = panels.flatMap((p) => [...p.querySelectorAll<HTMLElement>('li[data-n]')].map((li) => ({ li, e: { keys: li.dataset.n!.split('\t').map(norm) } })));
+  function filter() {
+    if (!uq || !ucat) return;
+    const v = uq.value.trim();
+    const c = ucat.value;
+    const on = !!(v || c);
+    const toks = tokens(v);
+    let n = 0;
+    for (const { li, e } of items) {
+      const ok = !on || ((!v || score(e, v, toks) > 0) && (!c || (c === 'none' ? !li.dataset.c : li.dataset.c === c)));
+      li.hidden = !ok;
+      if (ok) n++;
+    }
+    document.getElementById('floor-tabs')!.hidden = on;
+    const sel = document.querySelector<HTMLElement>('[data-tab][aria-selected="true"]')?.dataset.tab;
+    for (const p of panels) {
+      p.querySelector<HTMLElement>('.filter-head')!.hidden = !on;
+      p.hidden = on ? !p.querySelector('li[data-n]:not([hidden])') : p.dataset.panel !== sel;
+    }
+    ucount.hidden = !on;
+    ucount.innerHTML = n
+      ? `館內找到 <b>${n}</b> 個櫃位（${panels.filter((p) => !p.hidden).length} 個樓層）・<button type="button" id="ureset" class="text-brand underline">清除，回到樓層分頁</button>`
+      : `館內沒有符合的櫃位。<button type="button" id="ureset" class="text-brand underline">清除條件</button>`;
+    document.getElementById('ureset')?.addEventListener('click', () => {
+      uq.value = '';
+      ucat.value = '';
+      filter();
+    });
+    const u = new URL(location.href);
+    v ? u.searchParams.set('q', v) : u.searchParams.delete('q');
+    c ? u.searchParams.set('cat', c) : u.searchParams.delete('cat');
+    history.replaceState(null, '', u);
+  }
+  uq?.addEventListener('input', filter);
+  ucat?.addEventListener('change', filter);
+  document.querySelectorAll<HTMLElement>('[data-cat-pick]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if (!ucat) return;
+      ucat.value = b.dataset.catPick!;
+      filter();
+      document.getElementById('unit-tools')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }),
+  );
+  const p0 = new URLSearchParams(location.search);
+  if (uq && ucat && (p0.get('q') || p0.get('cat'))) {
+    uq.value = p0.get('q') ?? '';
+    ucat.value = p0.get('cat') ?? '';
+    filter();
+  }
+</script>
 
 <script>
   const tabs = document.querySelectorAll<HTMLElement>('[data-tab]');
