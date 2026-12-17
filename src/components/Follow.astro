@@ -1,0 +1,78 @@
+---
+// 收藏按鈕＋RSS 訂閱（P1-11）：商場頁、品牌頁用。
+// 按「☆ 收藏」加到「我的收藏」；「▾」可以加到其他自訂清單或新增清單。資料只存在這台裝置的瀏覽器。
+import { feedUrl } from '../lib/feeds';
+interface Props {
+  type: 'm' | 'b';
+  id: string;
+  name: string;
+}
+const { type, id, name } = Astro.props;
+const feed = feedUrl(type === 'm' ? 'mall' : 'brand', id);
+---
+
+<div class="follow flex flex-wrap items-center gap-1.5 text-sm" data-t={type} data-id={id} data-name={name}>
+  <button type="button" class="fav-btn" data-fav aria-pressed="false">☆ 收藏</button>
+  <details class="relative">
+    <summary class="fav-btn list-none" aria-label="加到清單">▾ 清單</summary>
+    <div class="absolute left-0 z-[1100] mt-1 w-64 rounded-2xl border border-line bg-card p-3 text-sm shadow-lg">
+      <p class="mb-2 text-xs text-muted">加到哪些清單？（存在這台裝置）</p>
+      <ul data-lists class="mb-2 space-y-1"></ul>
+      <form data-new class="flex gap-1">
+        <input name="n" placeholder="新清單名稱，例：競品清單" class="min-w-0 flex-1 rounded-xl border border-line px-2 py-1 text-xs" />
+        <button class="rounded-xl bg-brand px-2 text-xs font-bold text-white">新增</button>
+      </form>
+      <a href="/saved/" class="mt-2 block text-xs text-brand underline">管理我的收藏與清單</a>
+    </div>
+  </details>
+  <a href={feed} class="fav-btn" title="用 RSS 閱讀器訂閱這裡的櫃位異動" data-rss>📡 訂閱異動</a>
+  <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a>
+</div>
+
+<style>
+  @reference "../styles/global.css";
+  .fav-btn {
+    @apply cursor-pointer rounded-full border border-line bg-card px-3 py-1 text-xs font-bold transition hover:border-brand hover:text-brand;
+  }
+  .fav-btn[aria-pressed='true'] {
+    @apply border-brand bg-brand-soft text-brand;
+  }
+</style>
+
+<script>
+  import { DEFAULT_ID, createList, has, lists, toggle, type Item } from '../lib/saved';
+  for (const box of document.querySelectorAll<HTMLElement>('.follow')) {
+    const item: Item = { t: box.dataset.t as Item['t'], id: box.dataset.id!, name: box.dataset.name! };
+    const fav = box.querySelector<HTMLButtonElement>('[data-fav]')!;
+    const ul = box.querySelector('[data-lists]')!;
+    const draw = () => {
+      const on = has(DEFAULT_ID, item.t, item.id);
+      fav.setAttribute('aria-pressed', String(on));
+      fav.textContent = on ? '★ 已收藏' : '☆ 收藏';
+      ul.replaceChildren(
+        ...lists().map((l) => {
+          const li = document.createElement('li');
+          const label = document.createElement('label');
+          label.className = 'flex cursor-pointer items-center gap-2';
+          const cb = Object.assign(document.createElement('input'), { type: 'checkbox', checked: has(l.id, item.t, item.id) });
+          cb.onchange = () => toggle(l.id, item);
+          label.append(cb, `${l.name}（${l.items.length}）`);
+          li.append(label);
+          return li;
+        }),
+      );
+    };
+    fav.onclick = () => toggle(DEFAULT_ID, item);
+    box.querySelector<HTMLFormElement>('[data-new]')!.onsubmit = (e) => {
+      e.preventDefault();
+      const f = e.currentTarget as HTMLFormElement;
+      const n = (f.elements.namedItem('n') as HTMLInputElement).value;
+      if (!n.trim()) return;
+      createList(n, [item]);
+      f.reset();
+    };
+    window.addEventListener('saved-change', draw);
+    window.addEventListener('storage', draw);
+    draw();
+  }
+</script>

@@ -22,6 +22,7 @@ const PAGES: Record<string, string> = {
   品牌總覽: 'brands/index.html',
   業種分類: 'categories/index.html',
   近期異動: 'updates/index.html',
+  訂閱: 'subscribe/index.html',
 };
 // 業種分類詳情頁也要核對（品牌數要和分類總覽一致）
 const catDir = path.join(DIST, 'categories');
@@ -41,7 +42,7 @@ const REQUIRED: Record<string, string[]> = {
   'coverage.partial.pct': ['首頁', '資料說明'],
   'coverage.pending.pct': ['首頁', '資料說明'],
   'units.active': ['首頁', '集團', '資料說明', '近期異動'],
-  'events.total': ['近期異動'],
+  'events.total': ['近期異動', '訂閱'],
   'recon.ever': ['近期異動'],
   'brands.active': ['首頁', '資料說明', '品牌總覽', '業種分類'],
   'coverage.pct': ['首頁', '資料說明'],
@@ -161,6 +162,11 @@ if (fs.existsSync(cmpFile)) {
   rule('比較資料：商場數＝已收錄商場', d.malls.length, get('malls.listed'));
   rule('比較資料：同類型平均的母體加總＝已收錄商場', Object.values(d.typeAvg).reduce((n, t) => n + t.n, 0), get('malls.listed'));
 } else errors.push('找不到 compare-data.json');
+
+// 全站 RSS：項目數＝近期異動頁的正式事件數
+const rssFile = path.join(DIST, 'feeds/all.xml');
+if (fs.existsSync(rssFile)) rule('全站 RSS 項目數＝近期異動正式事件', (fs.readFileSync(rssFile, 'utf8').match(/<item>/g) ?? []).length, get('events.total'));
+else errors.push('找不到 feeds/all.xml');
 
 for (const [name, a, b] of rules) if (a === null || b === null || a !== b) errors.push(`${name}：${a ?? '缺'} ≠ ${b ?? '缺'}`);
 

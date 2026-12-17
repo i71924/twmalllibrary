@@ -22,9 +22,10 @@ const cos = companies
 const cities = [...new Set(active.map((m) => m.city))];
 ---
 
-<Base title={`${g.name}｜商場集團`} description={`${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場${pendingN === active.length ? '' : `、${units.toLocaleString()} 個櫃位`}。`}>
+<Base title={`${g.name}｜商場集團`} rss={`/feeds/group/${g.id}.xml`} description={`${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場${pendingN === active.length ? '' : `、${units.toLocaleString()} 個櫃位`}。`}>
   <nav class="mt-8 text-sm text-muted"><a href="/groups/" class="hover:text-brand">商場集團</a></nav>
   <h1 class="mt-2 text-3xl font-black">{g.name}</h1>
+  <p class="no-print"><a href={`/feeds/group/${g.id}.xml`} class="mt-1 inline-block rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">📡 訂閱這裡的異動（RSS）</a> <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a></p>
   {g.name_en && <p class="text-muted">{g.name_en}</p>}
   <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
     <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{active.length}</b><span class="text-xs text-muted">營業中商場</span></div>

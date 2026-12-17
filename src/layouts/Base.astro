@@ -7,8 +7,10 @@ interface Props {
   description?: string;
   /** 分享預覽圖路徑（例如 /og/<商場id>.png）；沒給用全站通用圖 */
   image?: string;
+  /** 這頁對應的 RSS（讓瀏覽器與閱讀器自動找到）；沒給用全站 RSS */
+  rss?: string;
 }
-const { title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png' } = Astro.props;
+const { title, description = '收錄全台百貨公司、購物中心、Outlet 的樓層與品牌資訊，每週更新。', image = '/og/site.png', rss = '/feeds/all.xml' } = Astro.props;
 const fullTitle = title === '首頁' ? '台灣商場一站查' : `${title}｜台灣商場一站查`;
 const nav = [
   { href: '/malls/', label: '商場' },
@@ -22,6 +24,8 @@ const nav = [
 ];
 // 手機選單另外列的功能
 const more = [
+  { href: '/saved/', label: '★ 我的收藏與清單' },
+  { href: '/subscribe/', label: '📡 訂閱異動（RSS）' },
   { href: '/brands/find/', label: '找品牌（進階篩選）' },
   { href: '/about/', label: '資料說明' },
   { href: '/report/', label: '回報錯誤' },
@@ -48,6 +52,7 @@ const path = Astro.url.pathname;
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${title === '首頁' ? '全站' : title}的櫃位異動`} href={rss} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,6 +78,7 @@ const path = Astro.url.pathname;
               </a>
             ))
           }
+          <a href="/saved/" title="我的收藏與清單" class:list={['whitespace-nowrap rounded-full px-3 py-1.5 transition hover:bg-brand-soft', path.startsWith('/saved/') && 'bg-brand-soft font-bold text-brand']}>★ 收藏</a>
         </nav>
         <!-- 手機：商場、品牌直接點，其他收在選單 -->
         <div class="ml-auto flex items-center gap-1 text-sm md:hidden">

@@ -1,0 +1,107 @@
+---
+// 異動訂閱說明（P1-11）：RSS 依商場、品牌、縣市、集團、業種。Email 訂閱需要寄信服務，目前沒有。
+import Base from '../layouts/Base.astro';
+import { db, isActive } from '../lib/data';
+import { FEED_DAYS, feedUrl, officialEvents, scopes } from '../lib/feeds';
+
+const ev = officialEvents();
+const all = scopes();
+const pick = (kind: string) => all.filter((s) => s.kind === kind).map((s) => ({ ...s, n: ev.filter(s.match).length }));
+const cities = pick('city');
+const groups = pick('group').filter((g) => db().malls.some((m) => isActive(m)) && g.n >= 0);
+const cats = pick('category').filter((c) => !c.id.includes('.'));
+---
+
+<Base title="訂閱櫃位異動（RSS）" description="用 RSS 閱讀器訂閱全台商場的櫃位異動：依商場、品牌、縣市、集團、業種，每週更新。">
+  <h1 class="mb-2 mt-8 text-3xl font-black">📡 訂閱櫃位異動</h1>
+  <p class="mb-4 text-muted">
+    每週檢查官網後，新進、撤櫃、館內移櫃、改名、快閃、整層異動會更新到 RSS。用 RSS 閱讀器（例如 Feedly、Inoreader、手機的 NetNewsWire）加入下面的網址，就會自動收到。
+    只推<b>正式異動</b>；資料補錄、官網下架等<a href="/updates/#pending" class="underline">待確認</a>的不推。每個 RSS 保留近 {FEED_DAYS} 天，內容和<a href="/updates/" class="underline">近期異動</a>頁相同。
+  </p>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-2 text-xl font-black">全站</h2>
+    <p class="text-sm">
+      <a href="/feeds/all.xml" class="font-bold text-brand underline">全站櫃位異動</a>
+      <span class="text-muted">・近 {FEED_DAYS} 天 <span data-stat="events.total">{ev.length}</span> 筆</span>
+      <button type="button" class="copy ml-2 rounded-full border border-line px-2 py-0.5 text-xs" data-url="/feeds/all.xml">複製網址</button>
+    </p>
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-1 text-xl font-black">我收藏的商場與品牌</h2>
+    <p class="mb-3 text-xs text-muted">從這台裝置的<a href="/saved/" class="underline">收藏與清單</a>列出。</p>
+    <ul id="mine" class="grid gap-1 text-sm sm:grid-cols-2"></ul>
+  </section>
+
+  <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+    <h2 class="mb-1 text-xl font-black">商場、品牌</h2>
+    <p class="mb-3 text-xs text-muted">每個商場頁、品牌頁都有「📡 訂閱異動」按鈕；也可以在這裡找。品牌以主品牌計（訂閱 NIKE 也會收到 NIKE KIDS）。</p>
+    <input id="q" type="search" placeholder="打商場或品牌名稱" class="mb-3 w-full rounded-2xl border border-line bg-paper px-4 py-2.5 outline-none focus:border-brand" />
+    <ul id="hits" class="grid gap-1 text-sm sm:grid-cols-2"></ul>
+  </section>
+
+  {[['縣市', cities], ['集團', groups], ['業種大類', cats]].map(([label, rows]) => (
+    <section class="mb-8 rounded-3xl border border-line bg-card p-5">
+      <h2 class="mb-1 text-xl font-black">{label}</h2>
+      <p class="mb-3 text-xs text-muted">括號是近 {FEED_DAYS} 天的正式異動筆數。{label === '業種大類' && '中類的 RSS 在各業種頁上。'}</p>
+      <ul class="grid grid-cols-2 gap-1 text-sm sm:grid-cols-3 lg:grid-cols-4">
+        {(rows as typeof cities).map((s) => (
+          <li><a href={feedUrl(s.kind, s.id)} class="text-brand hover:underline">{s.title}</a> <span class="text-xs text-muted">（{s.n}）</span></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="mb-8 rounded-3xl bg-paper p-5 text-sm">
+    <h2 class="mb-2 font-black">管理與隱私</h2>
+    <ul class="ml-4 list-disc space-y-1 text-muted">
+      <li>暫停或取消訂閱：在你的 RSS 閱讀器裡取消追蹤即可，本站不需要也不知道你訂了什麼。</li>
+      <li>RSS 是公開的靜態檔案，本站沒有訂閱者名單，不收集 Email 或個人資料。</li>
+      <li>收藏與清單只存在這台裝置的瀏覽器，不會上傳。</li>
+      <li>Email 通知與跨裝置同步需要帳號與寄信服務，目前還沒有提供。</li>
+    </ul>
+  </section>
+</Base>
+
+<script>
+  import { norm } from '../lib/search';
+  import { lists } from '../lib/saved';
+  const $ = (id: string) => document.getElementById(id)!;
+  const el = (tag: string, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+  const row = (label: string, url: string) => {
+    const li = el('li');
+    const a = el('a', 'text-brand hover:underline', label) as HTMLAnchorElement;
+    a.href = url;
+    const c = el('button', 'copy ml-2 rounded-full border border-line px-2 py-0.5 text-xs', '複製網址') as HTMLButtonElement;
+    c.type = 'button';
+    c.dataset.url = url;
+    li.append(a, c);
+    return li;
+  };
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button.copy');
+    if (!b) return;
+    const url = location.origin + b.dataset.url;
+    await navigator.clipboard?.writeText(url).catch(() => prompt('複製這個網址：', url));
+    b.textContent = '✓ 已複製';
+  });
+  const seen = new Set<string>();
+  const mine = lists().flatMap((l) => l.items).filter((i) => !seen.has(i.t + i.id) && seen.add(i.t + i.id));
+  $('mine').replaceChildren(...mine.map((i) => row(`${i.t === 'm' ? '🏬' : '🏷'} ${i.name}`, `/feeds/${i.t === 'm' ? 'mall' : 'brand'}/${encodeURIComponent(i.id)}.xml`)));
+  if (!mine.length) $('mine').append(el('li', 'text-muted', '還沒有收藏。'));
+
+  type Idx = { malls: [string, string, string[]][]; brands: [string, string, string[]][] };
+  let idx: Idx | null = null;
+  const q = $('q') as HTMLInputElement;
+  q.addEventListener('input', async () => {
+    idx ??= (await (await fetch('/search-index.json')).json()) as Idx;
+    const v = norm(q.value);
+    if (!v) return $('hits').replaceChildren();
+    const hit = (r: [string, string, string[]]) => [r[1], ...r[2]].some((x) => norm(x).includes(v));
+    $('hits').replaceChildren(
+      ...idx.malls.filter(hit).slice(0, 10).map((m) => row(`🏬 ${m[1]}`, `/feeds/mall/${encodeURIComponent(m[0])}.xml`)),
+      ...idx.brands.filter(hit).slice(0, 20).map((b) => row(`🏷 ${b[1]}`, `/feeds/brand/${encodeURIComponent(b[0])}.xml`)),
+    );
+  });
+</script>

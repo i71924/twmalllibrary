@@ -1,0 +1,148 @@
+---
+// 我的收藏與自訂清單（P1-11）：資料在這台裝置的瀏覽器（lib/saved.ts），這頁只負責顯示與管理。
+// 分享連結 ?name=&m=&b= 打開時顯示對方的清單，可以存成自己的清單。
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="我的收藏與清單" description="收藏商場與品牌、建立自訂清單（例如競品清單），可匯出 CSV、分享連結、訂閱異動。">
+  <h1 class="mb-2 mt-8 text-3xl font-black">★ 我的收藏與清單</h1>
+  <p class="mb-2 text-muted">在商場頁、品牌頁按「☆ 收藏」或「▾ 清單」就會出現在這裡。可以建立多個清單（例如競品清單、目標品牌清單），匯出 CSV 或用連結分享。</p>
+  <p class="mb-6 rounded-2xl bg-paper p-3 text-xs text-muted">🔒 收藏只存在<b>這台裝置的這個瀏覽器</b>，不需要登入，也不會傳到本站伺服器；換手機、換瀏覽器或清除瀏覽資料就看不到了。要帶到其他裝置，請用「分享連結」打開後按「存成我的清單」。</p>
+
+  <section id="shared" class="mb-8 rounded-3xl border-2 border-brand bg-card p-5" hidden>
+    <p class="text-xs font-bold text-brand">別人分享給你的清單</p>
+    <h2 id="sh-name" class="mb-2 text-xl font-black"></h2>
+    <ul id="sh-items" class="mb-3 grid gap-1 text-sm sm:grid-cols-2"></ul>
+    <p id="sh-miss" class="mb-2 text-xs text-muted" hidden></p>
+    <button type="button" id="sh-save" class="rounded-full bg-brand px-4 py-2 text-sm font-bold text-white">存成我的清單</button>
+  </section>
+
+  <div class="mb-4 flex flex-wrap items-center gap-2 no-print">
+    <form id="new" class="flex gap-2">
+      <input name="n" placeholder="新清單名稱，例：競品清單" class="rounded-2xl border border-line bg-card px-3 py-2 text-sm" />
+      <button class="rounded-2xl bg-brand px-3 text-sm font-bold text-white">＋ 新增清單</button>
+    </form>
+    <a href="/subscribe/" class="ml-auto text-sm text-brand underline">📡 訂閱收藏項目的異動</a>
+  </div>
+  <div id="lists" class="space-y-6"></div>
+  <p id="loading" class="text-sm text-muted">載入中…</p>
+</Base>
+
+<script>
+  import { downloadCsv } from '../lib/csv';
+  import { createList, deleteList, lists, removeItem, renameList, shareUrl, type Item, type List } from '../lib/saved';
+  // 搜尋索引：商場 [id, 名稱, 別名, 縣市, 行政區, 完整度, 說明, 集團]；品牌 [id, 名稱, 別名, 商場數, 縣市數, 業種, …]
+  type Idx = { malls: [string, string, string[], string, string, string, string, string][]; brands: [string, string, string[], number, number, string][] };
+  const $ = (id: string) => document.getElementById(id)!;
+  const el = (tag: string, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+  const idx = (await (await fetch('/search-index.json')).json()) as Idx;
+  const mallBy = new Map(idx.malls.map((m) => [m[0], m]));
+  const brandBy = new Map(idx.brands.map((b) => [b[0], b]));
+  const info = (i: Item) => {
+    if (i.t === 'm') {
+      const m = mallBy.get(i.id);
+      if (!m) return null;
+      // m[6]＝櫃位數或收錄狀態，m[7]＝商場品牌、集團、營運公司（搜尋用，可能重複）
+      const owner = [...new Set(m[7].split(' ').filter(Boolean))].join('・');
+      return m ? { name: m[1], sub: `${m[3]}${m[4]}・${m[6]}${owner ? '・' + owner : ''}`, href: `/malls/${i.id}/`, row: ['商場', m[1], `${m[3]}${m[4]}`, m[6], owner] } : null;
+    }
+    const b = brandBy.get(i.id);
+    return b ? { name: b[1], sub: `${b[3]} 個商場・${b[5] || '尚未分類'}`, href: `/brands/${i.id}/`, row: ['品牌', b[1], `${b[3]} 個商場`, b[5] || '尚未分類', ''] } : null;
+  };
+  const feed = (i: Item) => `/feeds/${i.t === 'm' ? 'mall' : 'brand'}/${encodeURIComponent(i.id)}.xml`;
+
+  // 分享的清單
+  const p = new URLSearchParams(location.search);
+  if (p.has('m') || p.has('b')) {
+    const want: Item[] = [
+      ...(p.get('m') ?? '').split(',').filter(Boolean).map((id) => ({ t: 'm' as const, id, name: mallBy.get(id)?.[1] ?? '' })),
+      ...(p.get('b') ?? '').split(',').filter(Boolean).map((id) => ({ t: 'b' as const, id, name: brandBy.get(id)?.[1] ?? '' })),
+    ];
+    const ok = want.filter((i) => i.name);
+    $('shared').hidden = false;
+    $('sh-name').textContent = `${p.get('name') || '分享的清單'}（${ok.length}）`;
+    $('sh-items').replaceChildren(
+      ...ok.map((i) => {
+        const li = el('li');
+        const a = el('a', 'text-brand hover:underline', `${i.t === 'm' ? '🏬' : '🏷'} ${i.name}`) as HTMLAnchorElement;
+        a.href = info(i)!.href;
+        li.append(a);
+        return li;
+      }),
+    );
+    if (ok.length < want.length) Object.assign($('sh-miss'), { hidden: false, textContent: `有 ${want.length - ok.length} 個項目本站已找不到（可能已合併或改名），沒有列出。` });
+    $('sh-save').onclick = () => {
+      createList(p.get('name') || '分享的清單', ok);
+      history.replaceState(null, '', '/saved/');
+      $('shared').hidden = true;
+    };
+  }
+
+  function card(l: List) {
+    const sec = el('section', 'rounded-3xl border border-line bg-card p-5');
+    const head = el('div', 'mb-3 flex flex-wrap items-center gap-2');
+    head.append(el('h2', 'text-xl font-black', `${l.name}`), el('span', 'text-sm text-muted', `${l.items.length} 項`));
+    const tools = el('div', 'ml-auto flex flex-wrap gap-1.5 no-print');
+    const btn = (label: string, fn: () => void) => {
+      const b = el('button', 'cursor-pointer rounded-full border border-line px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand', label) as HTMLButtonElement;
+      b.type = 'button';
+      b.onclick = fn;
+      tools.append(b);
+      return b;
+    };
+    btn('⬇ CSV', () =>
+      downloadCsv(
+        `清單_${l.name}`,
+        ['類型', '名稱', '地區／據點', '櫃位／業種', '集團', '網址'],
+        l.items.map((i) => [...(info(i)?.row ?? [i.t === 'm' ? '商場' : '品牌', i.name, '', '本站已找不到', '']), location.origin + (info(i)?.href ?? '')]),
+        new Date().toISOString().slice(0, 10),
+      ),
+    );
+    const share = btn('🔗 複製分享連結', async () => {
+      await navigator.clipboard?.writeText(shareUrl(l)).catch(() => prompt('複製這個連結：', shareUrl(l)));
+      share.textContent = '✓ 已複製';
+      setTimeout(() => (share.textContent = '🔗 複製分享連結'), 1500);
+    });
+    btn('改名', () => {
+      const n = prompt('新的清單名稱', l.name);
+      if (n) renameList(l.id, n);
+    });
+    if (l.id !== 'fav') btn('刪除清單', () => confirm(`確定刪除「${l.name}」？（只會刪這台裝置上的清單）`) && deleteList(l.id));
+    head.append(tools);
+    sec.append(head);
+    if (!l.items.length) {
+      sec.append(el('p', 'text-sm text-muted', '還沒有項目。到商場頁或品牌頁按「☆ 收藏」或「▾ 清單」加入。'));
+      return sec;
+    }
+    const ul = el('ul', 'grid gap-2 sm:grid-cols-2');
+    for (const i of l.items) {
+      const x = info(i);
+      const li = el('li', 'flex items-center gap-2 rounded-2xl border border-line p-3');
+      const a = el('a', 'min-w-0 flex-1 hover:text-brand') as HTMLAnchorElement;
+      a.href = x?.href ?? '#';
+      a.append(el('b', 'block break-words text-sm', `${i.t === 'm' ? '🏬' : '🏷'} ${x?.name ?? i.name}`), el('span', 'text-xs text-muted', x?.sub ?? '本站已找不到（可能已合併或改名）'));
+      const rss = el('a', 'shrink-0 text-xs text-muted hover:text-brand no-print', '📡') as HTMLAnchorElement;
+      rss.href = feed(i);
+      rss.title = '訂閱這裡的異動（RSS）';
+      const rm = el('button', 'shrink-0 cursor-pointer text-xs text-muted hover:text-brand no-print', '移除') as HTMLButtonElement;
+      rm.type = 'button';
+      rm.onclick = () => removeItem(l.id, i.t, i.id);
+      li.append(a, rss, rm);
+      ul.append(li);
+    }
+    sec.append(ul);
+    return sec;
+  }
+  const draw = () => $('lists').replaceChildren(...lists().map(card));
+  ($('new') as HTMLFormElement).onsubmit = (e) => {
+    e.preventDefault();
+    const f = e.currentTarget as HTMLFormElement;
+    const n = (f.elements.namedItem('n') as HTMLInputElement).value;
+    if (n.trim()) createList(n);
+    f.reset();
+  };
+  window.addEventListener('saved-change', draw);
+  window.addEventListener('storage', draw);
+  $('loading').remove();
+  draw();
+</script>

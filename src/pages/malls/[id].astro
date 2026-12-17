@@ -4,6 +4,7 @@ import MallArt from '../../components/MallArt.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
 import LeafletHead from '../../components/LeafletHead.astro';
 import Share from '../../components/Share.astro';
+import Follow from '../../components/Follow.astro';
 import ExportBar from '../../components/ExportBar.astro';
 import { COVERAGE_DEFAULT_NOTE, LEVEL_LABEL, MALL_STATUS, MALL_TYPE, PARTIAL_DEFAULT_NOTE, STALE_DAYS, LEASING_LABEL, PLAN_STALE_DAYS, catLabel, categoryMix, coverageOf, db, fmtDate, fmtExpected, floorCount, levelOf, ownerOf, planAgeDays, planStale, staleDays } from '../../lib/data';
 import type { Mall } from '../../lib/schema';
@@ -57,7 +58,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
 ];
 ---
 
-<Base title={mall.name} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
+<Base title={mall.name} rss={`/feeds/mall/${mall.id}.xml`} image={`/og/${mall.id}.png`} description={cov === 'pending' ? `${mall.name}的基本資料：地址 ${mall.address}。` : `${mall.name}的樓層介紹與 ${units.length} 個品牌櫃位，地址：${mall.address}。`}>
   {mall.geo && <LeafletHead slot="head" />}
   <article>
     <section class="-mx-4 mb-6 sm:mx-0 sm:mt-6">
@@ -139,6 +140,7 @@ const info: { k: string; v: string | null | undefined; href?: string; note?: str
         </div>
         <div class="mt-4 flex flex-wrap items-center justify-between gap-2">
           <Share title={mall.name} />
+          <Follow type="m" id={mall.id} name={mall.name} />
           <a href={`/report/?target=${encodeURIComponent(mall.name)}&page=${encodeURIComponent(`/malls/${mall.id}/`)}`} class="text-xs text-muted underline hover:text-brand">回報錯誤</a>
         </div>
         {mall.geo && (

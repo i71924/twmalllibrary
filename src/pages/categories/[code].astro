@@ -55,6 +55,7 @@ const subs = parent.children.map((ch) => ({
 ---
 
 <Base
+  rss={`/feeds/category/${code}.xml`}
   title={`${title}｜業種分類`}
   description={`全台商場的${title}品牌共 ${rows.length} 個，看看哪些商場的${title}最多。`}
 >
@@ -65,6 +66,7 @@ const subs = parent.children.map((ch) => ({
   <h1 class="mb-2 mt-2 flex items-center gap-2 text-3xl font-black">
     <span>{parent.icon}</span>{title}
   </h1>
+  <p class="mb-2 no-print"><a href={`/feeds/category/${code}.xml`} class="mt-1 inline-block rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">📡 訂閱這裡的異動（RSS）</a> <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a></p>
   <p class="mb-1 text-muted"><b><span data-stat={`cat.brands:${code}`}>{rows.length.toLocaleString()}</span> 個品牌</b>・{[...byMall.values()].reduce((n, m) => n + m.units, 0).toLocaleString()} 個營業中櫃位・分布在 {byMall.size} 個商場{multi.length > 0 && <>（其中 {multi.length} 個是{MULTIBRAND_LABEL}，另外列在下方）</>}</p>
   <p class="mb-5 text-xs text-muted">品牌數＝有營業中櫃位的主品牌；櫃位數＝這些品牌（含子品牌）的營業中櫃位。</p>
 
