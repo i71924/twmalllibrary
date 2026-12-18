@@ -294,6 +294,21 @@ export const MALL_TYPE: Record<Mall['type'], string> = {
   underground_mall: '地下街',
 };
 
+/** 商場類型的定義（/about/#types）。判斷順序就是陣列順序；改定義要同步 docs/MALL-TYPES.md */
+export const MALL_TYPE_DEF: { type: Mall['type']; def: string }[] = [
+  { type: 'underground_mall', def: '開在地下通道、捷運站或火車站地下層，由一個營運者統一招商，店舖沿著通道排列的商店街。' },
+  { type: 'arcade', def: '附設在車站、醫院、辦公大樓等設施裡，由一個營運者統一招商的小型店舖群，以餐飲和日常服務為主，沒有影城、百貨專櫃樓層這類主力設施。' },
+  { type: 'outlet', def: '以品牌過季、折扣商品為主的商場，名稱或官網自稱 Outlet。' },
+  { type: 'department_store', def: '由百貨公司經營，多數品牌以「專櫃」進駐，樓層依商品類別安排（例如化妝品與精品、女裝、男裝、童裝、美食街各在不同樓層），名稱或官網自稱「百貨」。' },
+  {
+    type: 'shopping_mall',
+    def: '依中華民國購物中心暨商業地產協會（TCSCRE）的定義：由單一開發主體整體規劃、依市場調查配置店家組合、由單一主體統一管理，可同時提供購物、餐飲、休閒、娛樂、文教與生活服務的複合型商業空間。多數店家是獨立店面，常有影城、大型餐飲、親子娛樂等主力設施；名稱常是購物中心、Mall、購物廣場。',
+  },
+];
+
+/** 購物中心定義的出處；「台灣第一家」也引用同一頁 */
+export const TCSCRE_PROFILE = { name: '中華民國購物中心暨商業地產協會（TCSCRE）｜台灣購物中心產業發展', url: 'https://www.tcscre.org/twscdevelopmentprofile' };
+
 export const MALL_STATUS: Record<Mall['status'], string> = {
   open: '營業中',
   planned: '籌備中',

@@ -2,6 +2,7 @@
 # 2026-12-17 依 git 紀錄回填：找出每個欄位是哪次提交寫入的，只採用當次有留下來源的
 # （M5 查證結果 m5-result.yaml、提交說明寫明的官網首頁或維基百科、擷取程式從官網取得的）。
 # 沒有紀錄的不寫，網站的資料品質頁會標「來源未記錄」。之後補資料時請一併寫在這裡。
+# 2026-12-18 重新查證：上面沒有紀錄的欄位，重新到商場官網、維基百科、新聞找原文，逐字比對相符的才寫入（note 為原文）。
 6plaza:
   hours:
     checked_on: '2026-12-10'
@@ -11,12 +12,20 @@
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「客戶服務 03-6208168 營」
+    url: https://www.6plaza.com.tw/
 att4fun:
   opened:
     checked_on: '2026-12-10'
     note: 原文：「俏江南延到11月開張 記者 林惠琴 報導 2011-10-20 儘管氣溫驟降」；卡優新聞網 2011-10-20 報導「ATT 4 FUN 開幕」；Tnet 2011 年大事記載 2011.10.20 正式開幕（原訂 10.01），該頁為動態頁 curl 讀不到，已列入需瀏覽器核對；8/29 為試營運
     url: https://www.cardu.com.tw/news/detail.php?14167=
 bellavita:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「在。BELLAVITA寶麗廣塲規劃超過5年時間，營業面積超過10,000坪以上，位於信義計畫區的時尚商圈、交通樞紐中心位置，其特地規劃」
+    url: https://www.bellavita.com.tw/cht/about.php
   hours:
     checked_on: '2026-12-10'
     note: 原文：「週日至週四11:00-21:30， 週五、週六及假日前夕 11:00-22:00」
@@ -38,7 +47,15 @@ beyond-plaza:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「21:30 週五、週六及例假日 11:00~22:00 02 8231 5555」
+    url: https://www.beyondbeyond.com.tw/official/
 breeze-academia-sinica:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「Trine & Zen (微風中研院店) 週一至週日 08:00am ~ 07:00pm 客服電話 02-2782-2238 聯絡」
+    url: https://www.breeze.com.tw/branches/011
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -48,6 +65,10 @@ breeze-center:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/001
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「復興南路 一段39號 郵遞區號 105 開業日期 2001年10月26日 開發商 黑松 三僑國際 所有者 微風廣場實業」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -57,15 +78,27 @@ breeze-east-coast:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/014
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「ZE 基隆市 仁愛區 仁二路236號 2024年2月1日 基隆東岸廣場 增改營運移轉(OT)開發案，為微風」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/014
 breeze-nanjing:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「原 層數 地上15層 地下2層 建築面積 營業面積為5,700坪 其他資訊 公共運輸 台北捷運 松山新店線 台北小巨」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%8D%97%E4%BA%AC
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/005
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「環亞購物廣場 勤美環亞購物廣場 momo百貨 開業日期 2013年9月1日 ，​13年前 ​( 2013-09-01 ) 管理」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%8D%97%E4%BA%AC
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -75,6 +108,10 @@ breeze-nanshan:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/012
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「市 信義區 松智路17號7F至B2 、46F至48F 2019年1月10日 位於 臺北南山廣場 內，商場部分由微風置地股份」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -84,6 +121,10 @@ breeze-ntuh:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/006
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「7號B1(鄰近 台北捷運 淡水信義線 台大醫院站 ) 2014年4月開業，同年6月改裝開業 原為 誠品台大醫院店 ，後由微」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -93,6 +134,10 @@ breeze-songgao:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/007
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「集團，由微風承接富邦人壽A10館商場之租約 [ 11 ] ；2014年10月24日開業，首年營業額目標為30億元。 微風松高之規模屬於」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -102,6 +147,10 @@ breeze-xinyi:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/009
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「泰人壽簽訂A3館租約 [ 10 ] ，投資金額約為16億元；2015年11月5日開業，首年營業額目標為53億元。 全館設有108個專櫃」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BE%AE%E9%A2%A8%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -127,11 +176,75 @@ chunplace:
     checked_on: '2026-12-10'
     note: 原文：「鄰而居。但春大直2020年9月開幕時，深受疫情」；2022/4 重新招商後「重新開幕」（整體換品牌，非拆除重建），此處填首次開幕；是否改填 2022-04 請董事長定義
     url: https://ctinews.com/news/items/Jpnq0dE1xM
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「正常營業時間 聯絡電話 TELEPHONE 02 8502 7209 公告資訊 關於我們」
+    url: https://www.chunplace.com.tw/
+citylink-nangang:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間:週日至週四 11:00~21:30、週五至週六 (例假日前夕) 11:00~22:00」
+    url: https://www.citylink.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 卡優新聞網 2014-12-19 報導「南港車站CITYLINK開幕」
+    url: https://www.cardu.com.tw/news/detail.php?ns_pk=24799&nt_pk=6
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「搜尋 搜尋 ｜電話｜ (02)2652-9000 ｜地址｜ 臺北市南港區忠孝東路七段369號 ｜營業」
+    url: https://www.citylink.tw/
+citylink-neihu:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間:週日至週四 11:00~21:30、週五至週六 (例假日前夕) 11:00~22:00」
+    url: https://www.citylink.tw/neihu/
+  opened:
+    checked_on: '2026-12-18'
+    note: '原文：「隨著文湖線正式通車而啟用 [ 2 ] : 229 。 2018年3月29日:聯開案大樓潤泰內湖車站大樓商場 潤泰集團 CITYL」'
+    url: https://zh.wikipedia.org/zh-tw/%E5%85%A7%E6%B9%96%E7%AB%99
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「｜電話｜ (02)7709-6100 ｜地址｜ 臺北市內湖區成功路四段188號 ｜營業時」
+    url: https://www.citylink.tw/neihu/
+citylink-sanchong:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間:週日至週四 11:00~21:30、週五至週六 (例假日前夕) 11:00~22:00」
+    url: https://www.citylink.tw/sanchong/
+  opened:
+    checked_on: '2026-12-18'
+    note: 2025-12-20 報導：「CITYLINK三重捷運站店20日開幕」
+    url: https://www.ctee.com.tw/news/20251220700505-430503
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「搜尋 搜尋 ｜電話｜ 02-2970-1222 ｜地址｜ 241新北市三重區捷運路60號1樓、62號2」
+    url: https://www.citylink.tw/sanchong/
+citylink-songshan:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間:週日至週四 11:00~21:30、週五至週六 (例假日前夕) 11:00~22:00」
+    url: https://www.citylink.tw/songshan/
+  opened:
+    checked_on: '2026-12-18'
+    note: 2012年12月於 臺北市 松山車站 開設首店
+    url: https://zh.wikipedia.org/zh-tw/CITYLINK_%28%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83%29
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「搜尋 搜尋 ｜電話｜ (02)2528-0666 ｜地址｜ 臺北市信義區松山路11號 ｜營業時間｜」
+    url: https://www.citylink.tw/songshan/
 citylink-songshan2:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間:週日至週四 11:00~21:30、週五至週六 (例假日前夕) 11:00~22:00」
+    url: https://www.citylink.tw/songshan2/
   opened:
     checked_on: '2026-12-10'
     note: 原文：「CITYLINK松山貳號店正式開幕 潤泰創新董事長簡滄圳架構人文與生活的新商圈概念 Wow!NEWS Wow!NEWS/ 發布： 2017/11/24」
     url: https://n.yam.com/Article/20171124910459
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「搜尋 搜尋 ｜電話｜ (02)2528-0666 ｜地址｜ 台北市松山區市民大道六段131號 ｜營」
+    url: https://www.citylink.tw/songshan2/
 cityplaza:
   opened:
     checked_on: '2026-12-10'
@@ -163,11 +276,19 @@ dayeh-takashimaya:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「絡資訊 11148 臺北市士林區忠誠路二段55號 (02)2831-2345 info@dayeh-takashimaya.com.」
+    url: https://www.dayeh-takashimaya.com.tw/
 dcc-square:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「營業時間 週一至週日 上午11:00 – 晚間21:30」
     url: https://dccsquare.com.tw/contact/
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「教室 會議室出租，會展籌辦與會展場地 02-2911-6268 分機21 —」
+    url: https://dccsquare.com.tw/
 dols:
   hours:
     checked_on: '2026-12-10'
@@ -177,12 +298,37 @@ dols:
     checked_on: '2026-12-10'
     note: 原文：「營運，經改裝轉型後於2011年7月重新開業。基」；2011-07 為民族店改裝轉型後以「大樂購物中心」重新開業（前身 1992 年大樂倉儲批發）；依任務書「改建後重新開業填重新開業」填 2011-07
     url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E6%A8%82%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「10:00~22:00 服務電話 07-3926900 企業信箱 mservice1@pr」
+    url: https://www.dols.com.tw/tw
+dream-mall:
+  hours:
+    checked_on: '2026-12-18'
+    note: '原文：「營業時間: 週一至週四 11:00~22:00 | 週五、假日前一天 11:00~22:30 週六及連續假日 10:30~22:30 | 週日及假日 10:30~22:00」'
+    url: https://www.dreammall.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「開業日期 2007年6月7日」（原本寫 2007-05，2026-12-18 更正）
+    url: https://zh.wikipedia.org/zh-tw/%E7%B5%B1%E4%B8%80%E5%A4%A2%E6%99%82%E4%BB%A3%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「806 高雄市 前鎮區 中華五路789號 Tel: (07) 813-5678 友站連結」'
+    url: https://www.dreammall.com.tw/
 dream-plaza:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「營業時間 週日~週四 11:00~21:30。週五、週六、假日前 11:00~22:00。」；官網屬任務書列為會擋的網站，本次以一般 curl 抓得到；與統一時代百貨 台北店同址（松高路11號），疑為同一館
     url: https://www.uni-ustyle.com.tw/zh-tw/about-us/38
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「/ 25.03972; 121.56528 開業日期 2025年7月25日 ，​16個月前 ​( 2025-07-25 ) [」
+    url: https://zh.wikipedia.org/zh-tw/Dream_Plaza
 edamall:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「積11,296坪，建築樓地板面積約58,000坪，營業面積約33,000坪。商場建築為現代古典風格建築 [ 4 ] ，室內空間由日本G」
+    url: https://zh.wikipedia.org/zh-tw/%E7%BE%A9%E5%A4%A7%E4%B8%96%E7%95%8C%E8%B3%BC%E7%89%A9%E5%BB%A3%E5%A0%B4
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
@@ -191,6 +337,10 @@ edamall:
     checked_on: '2026-12-10'
     note: 原文：「義大世界開幕 打造華人旅遊新地標， 102年營收目標百億元 2010.12.19」；義大世界整體於 2010/12/18 正式開幕（維基）；2010/6/19 試營運；此為園區整體報導，購物廣場是否同日未獨立查證
     url: https://www.ctee.com.tw/news/20101219700065-439901
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「客服電話 | 0800656080 、 07-6568100 0800656080」
+    url: https://www.edamall.com.tw/
 edora-park:
   hours:
     checked_on: '2026-12-10'
@@ -200,6 +350,10 @@ edora-park:
     checked_on: '2026-12-10'
     note: 原文：「2013 年 3 月 23 日 ：瀚星百貨在原址開幕」；2014/6/6 一至四樓改裝後「重新開幕」；此處填首次開幕 2013-03（前身漢神百貨景美店）
     url: https://edora-park.com/about-us/
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「市文山區景興路 188 號 (02) 8931-2088 [email protect」
+    url: https://edora-park.com/
 eskymall:
   hours:
     checked_on: '2026-12-10'
@@ -209,6 +363,38 @@ eskymall:
     checked_on: '2026-12-10'
     note: 原文：「義享時尚廣場則公佈將於2021年3月20日開市營運，A館全館將於2021年4月3日正式盛大開幕」；同 eskyland：2021/3/20 開市營運（試營運）、4/3 全館正式開幕；為事前預告
     url: https://www.e-united.com.tw/news/news_content/55
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「(週六至週日)10:30-22:00 客服電話:07-559-9888 追蹤我們」
+    url: https://www.esky-mall.com.tw/
+eslite-nanxi:
+  opened:
+    checked_on: '2026-12-18'
+    note: 2018年9月20日:誠品生活南西店試營運，9月30日開幕
+    url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
+eslite-parklane:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「Open Hours 週一至週四、週日 11:00-21:30 週五、週六 11:00-22:00 info. +8864-2328-100」
+    url: https://parklane.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「舊址，後由 勤美集團 接手整修，並與 誠品集團 共同招商，於2008年5月開業。商場主力核心店為 誠品書店 、UFC GYM、各式主題」
+    url: https://zh.wikipedia.org/zh-tw/%E5%8B%A4%E7%BE%8E%E8%AA%A0%E5%93%81%E7%B6%A0%E5%9C%92%E9%81%93
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「六 11:00-22:00 info. +8864-2328-1000 40360 台中市西區公益路68號 map」
+    url: https://parklane.com.tw/
+eslite-songyan:
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「幕。 2013年1月:30日公開發行 股票 上櫃。 2013年8月:誠品生活 松菸 店開幕，也是誠品首度跨足經營電影院及表演廳」
+    url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
+eslite-tainan:
+  opened:
+    checked_on: '2026-12-18'
+    note: 2025年5月28日:誠品書店進駐台南市南區鹽埕(位於 安平產業園區 旁)，第二代的誠品生活台南店試營運，6月14日開幕
+    url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
 everrich-kinmen:
   hours:
     checked_on: '2026-12-10'
@@ -227,6 +413,10 @@ far-eastern-garden-city:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.gardencity.com.tw/gc/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「國 台北市 信義區 忠孝東路四段505號 開業日期 2024年5月30日 ，​2年前 ​( 2024-05-30 ) (潮美食」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1Garden_City
 far-eastern-plaza-mall:
   hours:
     checked_on: '2026-10-24'
@@ -241,6 +431,10 @@ feds-banqiao-mega-city:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/54/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2012年(民國101年)1月，板橋新站店(Mega City)開業
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -250,6 +444,10 @@ feds-banqiao-zhongshan:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/50/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2000年(民國89年)2月，仁愛店結束營業；6月，板橋中山店遷至新板特區現址
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -259,6 +457,10 @@ feds-chiayi:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/37/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1991年(民國80年)2月，花蓮店開業，同時臺北天母電器專賣店結束營業；4月，遠揚新世界社區型專業超市結束營業；12月，嘉義店遷至垂楊路現址」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -268,6 +470,10 @@ feds-hsinchu-big-city:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/42/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2002年（民國91年）3月，…新竹店結束營業後於11月遷移至西大路現址
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -277,6 +483,10 @@ feds-hualien:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/52/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2009年 (民國98年) 10月，花蓮店遷移至和平路現址
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -286,6 +496,10 @@ feds-kaohsiung:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/51/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「商圈內的愛買選品中心／遠東百貨也在1996年時進行重建工程，2001年10月1日正式以「FE21'Mega大遠百(購物中心)」高雄店之名」
+    url: https://zh.wikipedia.org/zh-tw/%E4%B8%89%E5%A4%9A%E5%95%86%E5%9C%88
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -295,6 +509,10 @@ feds-taichung-top-city:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/53/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2011年（民國100年）…12月，臺中店(Top City)於臺中港路(今臺灣大道)重新開業
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -304,6 +522,10 @@ feds-tainan-chenggong:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/48/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「，裙樓部分產權由 遠東集團 買下改建為 遠東百貨 成功店，於1997年1月開幕。7樓以上飯店部分因產權複雜難以整合長期閒置。甚至一度將」
+    url: https://zh.wikipedia.org/zh-tw/%E9%A6%99%E6%A0%BC%E9%87%8C%E6%8B%89%E5%8F%B0%E5%8D%97%E9%81%A0%E6%9D%B1%E5%9C%8B%E9%9A%9B%E5%A4%A7%E9%A3%AF%E5%BA%97
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -313,6 +535,10 @@ feds-tainan-park:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/34/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 2002年（民國91年）…7月，改建為遠百娛樂城的臺南公園店開業
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -322,15 +548,27 @@ feds-taoyuan:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/40/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1999年（民國88年）…10月，桃園店遷至火車站前現址，為首間二代新概念店」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/40/MallInfo?tab=floor
 feds-xinyi-a13:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「[ 3 ] 建築總樓板面積約23,700坪，營業租賃面積約14,000餘坪，規劃為地上14層、地下3層，百貨主力核心店包括 MUVIE」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E7%99%BE%E4%BF%A1%E7%BE%A9A13
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.feds.com.tw/tw/55/MallInfo?tab=floor
+  opened:
+    checked_on: '2026-12-18'
+    note: "原文：「\uFEFF / 25.0364; 121.5678 開業日期 2020年1月19日 ，​6年前 ​( 2020-01-19 ) 所有」"
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E7%99%BE%E4%BF%A1%E7%BE%A9A13
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -356,11 +594,19 @@ focus-tainan:
     checked_on: '2026-12-10'
     note: 原文：「FOCUS時尚流行館（FOCUS SQUARE） 於2000年12月22日開幕」
     url: https://www.focusquare.com.tw/about.php
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「我們 FOCUS時尚流行館 Phone 06-211-3888 Address 700台南市中西區中山路166」
+    url: https://www.focusquare.com.tw/
 focus13:
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
     url: https://www.focus13.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 2026-05-08 報導：「3億打造海景商場今開幕」（2025-12-24 起試營運）
+    url: https://www.ettoday.net/news/20260508/3162695.htm
   phone:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
@@ -373,11 +619,23 @@ g11:
     checked_on: '2026-12-10'
     note: 原文：「桃園新商場「桃知道」今正式開幕 記者李春台 2024-09-23」
     url: https://tyenews.com/2024/09/711038/
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「聯繫我們 客服專線:03-3469900 信箱:service@」
+    url: https://www.g11.com.tw/
 globalmall-a8:
+  hours:
+    checked_on: '2026-12-18'
+    note: '原文：「營業時間: 2F 享樂生活 週一~週日 / 07:00 ~ 22:00 (部分餐廳依現場公告) 1F 品味生活 週一~週日 / 11:00 ~ 22:00 B1 豐富生活 週一~週日」'
+    url: https://www.twglobalmall.com/branch/3/4
   opened:
     checked_on: '2026-12-10'
     note: 原文：「環球購物林口A8店開幕 首年營收拚9億 更新： 2016年03月25日 環球林口A8店正式揭幕」
     url: https://www.epochtimes.com.tw/n161705/%E7%92%B0%E7%90%83%E8%B3%BC%E7%89%A9%E6%9E%97%E5%8F%A3A8%E5%BA%97%E9%96%8B%E5%B9%95-%E9%A6%96%E5%B9%B4%E7%87%9F%E6%94%B6%E6%8B%9A9%E5%84%84.html
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「桃園A8 03-328-7599 桃園市龜山區復興一路8號」
+    url: https://www.twglobalmall.com/branch_list/
 globalmall-a9:
   hours:
     checked_on: '2026-12-10'
@@ -402,6 +660,10 @@ globalmall-nangang:
     note: 原文：「於2016年7月開幕，是Global Mall全臺第7家開幕店」；中央社 2016/7/26 亦報導南港店開幕
     url: https://www.twglobalmall.com/branch/8/9
 globalmall-pingtung:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「] ，商場樓板面積約7,000坪 [ 3 ] ，營業面積約5,000坪 [ 4 ] ，主力核心店有 國賓影城 、 宜得利家居 、」
+    url: https://zh.wikipedia.org/zh-tw/%E7%92%B0%E7%90%83%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83%E5%B1%8F%E6%9D%B1%E5%BA%97
   hours:
     checked_on: '2026-12-10'
     note: 原文：「週一至週五 / 11：00 ~ 22：00 週六、週日、國定假日 / 10：30 ~ 22：00」；已排除「國賓影城每日 10：00 ~ 清晨」；curl 抓回的頁面標題為「分店簡介｜屏東市」
@@ -425,6 +687,14 @@ globalmall-zuoying:
     note: 原文：「本店---Global Mall新左營車站於2013年4月開幕，是繼Global Mall板橋車站後第2家與台鐵合作的車站型購物商場」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜新左營車站」
     url: https://www.twglobalmall.com/branch/7/8
 gloria-outlets:
+  hours:
+    checked_on: '2026-12-18'
+    note: '原文：「gotop 週一至週五/補班日 11:00~21:00 週六至週日/例假日 11:00~22:00 桃園市中壢區春德路189號 客服專線: (03」'
+    url: https://www.gloriaoutlets.com/chi/
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「25.014028; 121.213111 開業日期 2015年12月18日 ，​10年前 ​( 2015-12-18 ) 開」
+    url: https://zh.wikipedia.org/zh-tw/%E8%8F%AF%E6%B3%B0%E5%90%8D%E5%93%81%E5%9F%8E
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -434,6 +704,10 @@ hanshin-arena:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B/tw
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「博愛二路777號 郵遞區號 81358 開業日期 2008年7月10日 開發商 漢神購物中心股份有限公司 管理者 漢」
+    url: https://zh.wikipedia.org/zh-tw/%E6%BC%A2%E7%A5%9E%E5%B7%A8%E8%9B%8B%E8%B3%BC%E7%89%A9%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
@@ -443,6 +717,10 @@ hanshin-department-store:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8/tw
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「臺灣 高雄市 前金區 成功一路266-1號 開業日期 1995年12月12日 所有者 漢神名店百貨股份有限公司 代表人物」
+    url: https://zh.wikipedia.org/zh-tw/%E6%BC%A2%E7%A5%9E%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -452,6 +730,10 @@ hanshin-intercontinental:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.hanshin.com.tw/%E6%BC%A2%E7%A5%9E%E6%B4%B2%E9%9A%9B/tw
+  opened:
+    checked_on: '2026-12-18'
+    note: 20.6861 動土 2021年10月22日 啟用 2026年4月10日 擁有者 午資開發(政府BOT與ROT方) 、 漢
+    url: https://zh.wikipedia.org/zh-tw/%E6%BC%A2%E7%A5%9E%E6%B4%B2%E9%9A%9B%E8%B3%BC%E7%89%A9%E5%BB%A3%E5%A0%B4
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -465,6 +747,10 @@ hayashi:
     checked_on: '2026-12-10'
     note: 原文：「2014年06月14日 18:25 快訊／台南「林百貨」今重新開幕 昭和遊行向歷史致敬」；林百貨 1932 年 12 月首次開幕（官網載 1932年12月5日），2014/6/14 古蹟修復後重新開幕；依任務書「改建後重新開業填重新開業」填 2014-06，請董事長確認定義
     url: https://travel.ettoday.net/article/367837.htm
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「地 址 臺南市中西區忠義路二段63號 電 話 (06) 221-3000 follow us ©」
+    url: https://www.hayashi.com.tw/
 honhui:
   hours:
     checked_on: '2026-12-10'
@@ -478,6 +764,10 @@ honhui:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
 ifg-hsinchu:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「進口休閒鞋 --> 營業時間／平日11:00~22:00 例假日10:30~22:00 (主題餐廳與娛樂大店以現場公告為準) -->」
+    url: https://hsinchu.fg-retail.com.tw/floor.html
   opened:
     checked_on: '2026-12-10'
     note: 原文：「iFG遠雄廣場台中店、新竹店於7月24日正式開幕」；報導日期 2026 年 7 月 24 日
@@ -507,6 +797,10 @@ ifg-xizhi:
     checked_on: '2026-12-10'
     note: 原文：「遠雄汐止購物中心10/23開幕，多達200個品牌進駐 人氣( 0 ) 2015/10/20」；2015/10/20 報導預告 10/23 開幕
     url: https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=11c6d4c2-b78f-46a8-94c5-c12285257d98
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「00-553-558 02 2697 3888 02 2697 3999 新北市汐止區新台五路一段93-99號」
+    url: https://www.fg-retail.com.tw/
 iplaza:
   hours:
     checked_on: '2026-12-10'
@@ -516,6 +810,10 @@ iplaza:
     checked_on: '2026-12-10'
     note: 原文：「樓商店 徐匯廣場於2012年3月2日開業，為」；僅維基，未找到非維基佐證
     url: https://zh.wikipedia.org/wiki/%E5%BE%90%E5%8C%AF%E5%BB%A3%E5%A0%B4
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「(02)7717-1688 iplaza.ad@gmail.com」
+    url: https://www.iplaza.com.tw/
 jcpark-taoyuan:
   hours:
     checked_on: '2026-12-10'
@@ -538,6 +836,10 @@ jcpark-xinzhuang:
     checked_on: '2026-12-10'
     note: 原文：「能。 新莊幸福館於2015/12正式營運，為「」
     url: https://www.jcpark.com.tw/about.php?sn=1
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「com.tw (02)2279-6566 (02)2279-5966 Mon-Sun 11am-10pm Goog」
+    url: https://www.jcpark.com.tw/
 jcpark-zhongli:
   hours:
     checked_on: '2026-12-10'
@@ -552,15 +854,27 @@ jcpark-zhongli:
     note: 原文：「區中正路51號(桃園客運總站旁) 電話： (02)2279-6566」；桃園市政府頁面；為連鎖品牌共用電話
     url: https://typass.tycg.gov.tw/store/view/93bfe3f1-e67c-4180-a22e-8f34359adc4c?index=true
 jindong:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「物商場坐落於宜蘭市東門商圈，於民國111年開幕，總營業面積約2,400坪，為社區型購物商場新指標。 以「在地生活」為核心，導入時」
+    url: https://jindong-shoppingmall.com.tw/about
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
+    url: https://jindong-shoppingmall.com.tw/
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「地址 宜蘭縣宜蘭市宜興路一段159號 商場管理部 (03)935-1528 / 0960-008-567 專櫃電話」
     url: https://jindong-shoppingmall.com.tw/
 jingguan:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「週一至週五 / 11:00-22:00 週六至週日 / 10:30-22:00」
     url: https://www.jingguan.com.tw/service_time.php
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「00 週六至週日 / 10:30-22:00 02-8522-9968 新北市新莊區五工路66號 jingguan201」
+    url: https://www.jingguan.com.tw/
 jmall:
   hours:
     checked_on: '2026-12-10'
@@ -570,11 +884,23 @@ jmall:
     checked_on: '2026-12-10'
     note: 原文：「於2011年9月3日以「J-Mall食尚廣場」為名開業」；僅維基
     url: https://zh.wikipedia.org/wiki/JMall
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「紹 ・ 聯絡我們 ・ 人才招募 TEL:04-2463-6098 FAX:04-2463-9813 地址:40」
+    url: https://j-mall.tw/
 kssogo-taichung:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「、 金典酒店 、 勤美誠品綠園道 及 草悟道 ，營業面積約12,000坪，開業初期曾是 臺中市 最大的日系品牌百貨公司，當時年營業額」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BB%A3%E4%B8%89%E5%B4%87%E5%85%89%E7%99%BE%E8%B2%A8
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.kssogo.com.tw/floor.php
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「股票代號 非上市 統一編號 12798207 成立 1995年11月11日開幕 代表人物 董事長 :原島榮一 總部 中華」
+    url: https://zh.wikipedia.org/zh-tw/%E5%BB%A3%E4%B8%89%E5%B4%87%E5%85%89%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -588,11 +914,19 @@ kw2:
     checked_on: '2026-12-10'
     note: 原文：「2018 年3月31日「棧貳庫KW2」高雄港區土地開發公司自有商場品牌開幕」
     url: https://www.kpld.com.tw/warehouse/3
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「每次 20元(零時跨日重新累計) 停車場服務專線 (07)531-8489 ​ ​ 【專櫃招商洽詢專線 】 大港倉／」；官網標示為停車場服務專線
+    url: https://www.kw2.com.tw/
 lalaport-nangang:
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.mitsui-shopping-park.com.tw/lalaport/nangang/tw/shopguide.html
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「台灣三井不動產 起造 2019年5月23日 啟用 2025年3月20日 ，​20個月前 ​( 2025-03-20 )」
+    url: https://zh.wikipedia.org/zh-tw/LaLaport%E5%8D%97%E6%B8%AF
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -602,10 +936,53 @@ lalaport-taichung:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.mitsui-shopping-park.com.tw/lalaport/taichung/tw/shopguide.html
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「營運 [ 5 ] ，北館於2023年4月27日試營運，全館於2023年5月16日開幕。 樓層簡介 [ 編輯 ] 北館」
+    url: https://zh.wikipedia.org/zh-tw/LaLaport%E5%8F%B0%E4%B8%AD
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.mitsui-shopping-park.com.tw/lalaport/taichung/tw/shopguide.html
+landmark-bade:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間 週一至週日 11:00 ~ 22:00 ADD. 桃園市八德區介壽路一段72」
+    url: https://bade.landmarkplaza.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「介壽路一段728號 郵遞區號 33450 開業日期 2017年1月12日 ，​9年前 ​( 2017-01-12 ) 管理」
+    url: https://zh.wikipedia.org/zh-tw/%E7%BD%AE%E5%9C%B0%E7%94%9F%E6%B4%BB%E5%BB%A3%E5%A0%B4_%E5%85%AB%E5%BE%B7
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「03-363-7528 TEL. 03-363-7666 MAIL. service1@li」
+    url: https://bade.landmarkplaza.com.tw/
+landmark-taoyuan:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間 ｜置地廣場桃園、青淘市集:週一至週日 11:00-19:00｜新光影城:週一至週四11:00-21:00、週五至週日 11:00-22:00、例假日及假日前一天11:00-22:00｜Xpark:週一至週五、週日 10:00-18:00、週六及國定假日 10:00- 20:00 ADD. 桃園市中壢區春德路101號」
+    url: https://taoyuan.landmarkplaza.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 2020-08-07 報導：「置地廣場．桃園」於8月7日盛大開幕
+    url: https://www.moneyweekly.com.tw/_Article?AID=48300
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「03-363-7528 TEL. 03-287-5126 隱私權政策」
+    url: https://taoyuan.landmarkplaza.com.tw/
+landmark-xiaokuaixi:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間 週日-週四 11:00-21:30、週五-週六及國定假日前一日 11:00-22:00 ADD. 桃園市桃園區春日路513號」
+    url: https://xiaokuaixi.landmarkplaza.com.tw/
+  opened:
+    checked_on: '2026-12-18'
+    note: 2026-10-28 報導：「置地生活廣場小檜溪」10月29日開幕
+    url: https://www.marieclaire.com.tw/lifestyle/whats-hot/96767
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「園市桃園區春日路513號 TEL. 03-331-3039 隱私權政策」
+    url: https://xiaokuaixi.landmarkplaza.com.tw/
 lihpao-outlet:
   hours:
     checked_on: '2026-12-10'
@@ -615,6 +992,10 @@ lihpao-outlet:
     checked_on: '2026-12-10'
     note: 原文：「麗寶Outlet Mall 2017年1月15日正式開幕」
     url: https://news.tnn.tw/news/2017/01/news-111804
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「才招募 | 行事曆 | 麗寶樂園 聯絡電話:04-3702-2888轉分機9 421台中市后里區福容路201號 麗」
+    url: https://www.lihpaooutlet.com.tw/
 liveyoung:
   phone:
     checked_on: '2026-12-07'
@@ -624,11 +1005,19 @@ lunaplaza:
     checked_on: '2026-12-10'
     name: 商場官網首頁
     url: https://www.lunaplaza.com.tw/
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「TEL:03-9328800 │ FAX:03-9323300」（原本誤填傳真號碼，2026-12-18 更正）
+    url: https://www.lunaplaza.com.tw/
 m-square:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「營業時間：11:00-22:00」；2026-12-10 以瀏覽器核對，程式抓取讀不到原文（http 空回應、https 憑證不符）；quote 只有 16 字，未達任務書 20～80 字；原文不足 20 字，董事長 2026/12/10 決定保留
     url: http://www.m-square.com.tw/about.php
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「407台中市西屯區國安一路168號 04-2462-9995｜ 隱私權政策 Copyright© 2016 米平」
+    url: http://www.m-square.com.tw/
 metrowalk:
   hours:
     checked_on: '2026-12-10'
@@ -638,6 +1027,10 @@ metrowalk:
     checked_on: '2026-12-10'
     note: 原文：「2001年： 大江國際購物中心 於3月開幕」；僅維基（中壢區條目）
     url: https://zh.wikipedia.org/zh-hant/%E4%B8%AD%E5%A3%A2%E5%8D%80
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「service@metrowalk.com.tw 客服專線:03-4680999轉9(請於營業時間洽詢) 營業時間:平日/AM11:00-P」
+    url: https://www.metrowalk.com.tw/newweb/home.aspx
 mingyao:
   hours:
     checked_on: '2026-12-10'
@@ -647,6 +1040,10 @@ mingyao:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「Department Store 認識明曜 / 電話(02)2777-1266 免付費服務電話:0800211606 ／ 客服 se」
+    url: https://www.mingyao.com.tw/
 miramar:
   hours:
     checked_on: '2026-12-10'
@@ -660,6 +1057,14 @@ miramar:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
 mitsui-outlet-linkou:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「營業時間 週一~週四 11:00~21:30 週五(包含例假日前一日)11:00~22:00 週六~週日(包含例假日)10:30~22:00 如遇特殊情況調整營業時間，請參考店內或官網」
+    url: https://www.mitsui-shopping-park.com.tw/mop/linkou/tw/index.html
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「期):新北市林口區文化二路一段123號 開業日期 一期:2016年1月27日 ，​10年前 ​( 2016-01-27 ) 二期」
+    url: https://zh.wikipedia.org/zh-tw/MITSUI_OUTLET_PARK_%E6%9E%97%E5%8F%A3
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
@@ -669,6 +1074,10 @@ mitsui-outlet-taichung-port:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.mitsui-shopping-park.com.tw/mop/taichungport/tw/shopguide.html
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「灣台中市梧棲區 台灣大道 十段168號 開業日期 一期:2018年12月12日 ，​8年前 ​( 2018-12-12 ) 開幕 二」
+    url: https://zh.wikipedia.org/zh-tw/MITSUI_OUTLET_PARK_%E5%8F%B0%E4%B8%AD%E6%B8%AF
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -678,6 +1087,10 @@ mitsui-outlet-tainan:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.mitsui-shopping-park.com.tw/mop/tainan/tw/shopguide.html
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「市 歸仁區 沙崙里歸仁大道101號 開業日期 一期商場:2022年2月25日 ，​4年前 ​( 2022-02-25 ) 二期商」
+    url: https://zh.wikipedia.org/zh-tw/MITSUI_OUTLET_PARK_%E5%8F%B0%E5%8D%97
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -705,6 +1118,11 @@ mofan-kaohsiung-station:
     checked_on: '2026-12-10'
     note: 原文：「：00 聯絡電話：07-236-0898 Fa」；同上
     url: https://www.mofan.co.com/mall-detail/KHHC2023/
+mofan-sanduo:
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「，墨凡・高雄駅一番街全區啟用，正式開幕。 [ 9 ] 2024年12月28日，位於 高雄捷運 R8 三多商圈站 地下商業空間的 墨」
+    url: https://zh.wikipedia.org/zh-tw/%E5%A2%A8%E5%87%A1%E5%95%86%E5%A0%B4
 newparadiso:
   hours:
     checked_on: '2026-12-10'
@@ -714,7 +1132,15 @@ newparadiso:
     checked_on: '2026-12-10'
     note: 原文：「2018年12月26日展開試營運，並於12月29日正式開幕」
     url: https://zh.wikipedia.org/wiki/%E6%96%B0%E5%A4%A9%E5%A0%82%E6%A8%82%E5%9C%92_(%E5%95%86%E5%A0%B4)
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「是迫不急待想來使用場地呢，請熱烈跟我們聯繫哦 👧聯絡方式:03-8421155 Mofy棉花小兔【愛的公益路跑】」
+    url: https://newparadiso.com.tw/
 niceplaza:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「板面積約11,700坪(39,000 m 2 )，營業面積約7,600坪(25,000 m 2 )，規模屬於中型 購物中心 ，主力核」
+    url: https://zh.wikipedia.org/zh-tw/%E8%80%90%E6%96%AF%E5%BB%A3%E5%A0%B4
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
@@ -723,7 +1149,15 @@ niceplaza:
     checked_on: '2026-12-10'
     note: 原文：「2006年10月18日 耐斯集團旗下耐斯廣場（Ｎｉｃｅ Ｐｌａｚａ）預定１０月２９日將正式開幕」；2006/10/18 事前預告 10/29 正式開幕
     url: https://www.unlistedstock.com.tw/news/detail/33200599
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「連絡資訊 ▸ 連絡電話:(05)276-7888 ▸ 免費專線:0809-001234」
+    url: https://www.niceplaza.com.tw/
 noke:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「7層 地下3層 建築面積 11,000坪 營業面積 6,500坪 其他資訊 停車場 NOKE忠泰樂生活停車場 公」
+    url: https://zh.wikipedia.org/zh-tw/NOKE%E5%BF%A0%E6%B3%B0%E6%A8%82%E7%94%9F%E6%B4%BB
   hours:
     checked_on: '2026-12-10'
     note: 原文：「週日至週四11:00 ～ 21:30 週五至週六(含例假日前一日)11:00 ～ 22:00」；餐廳營業時間以各店公告為準
@@ -732,6 +1166,10 @@ noke:
     checked_on: '2026-12-10'
     note: 原文：「NOKE 忠泰樂生活 6/9正式開幕 四家主力店壓軸同步登場 十分好 十分好/編輯部 發布： 2023/06/09」
     url: https://n.yam.com/Article/20230609340483
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「台北市中山區樂群三路200號 02-8501-5999 週日至週四11:00 ~ 21:30 週五至週六(」
+    url: https://noke.jutretail.com.tw/
 pacific-fengyuan:
   hours:
     checked_on: '2026-12-10'
@@ -741,6 +1179,10 @@ pacific-fengyuan:
     checked_on: '2026-12-10'
     note: 原文：「1991年11月，太平洋百貨 豐原店 開業。」；地方媒體 lai-media 亦寫 1991年11月正式開幕；僅一則佐證
     url: https://zh.wikipedia.org/wiki/%E5%A4%AA%E5%B9%B3%E6%B4%8B%E7%99%BE%E8%B2%A8
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「最美麗的記憶。 Tel : 04-2529-1111 免付費服務專線: 0800-311-168 42043台中」'
+    url: https://www.pacific-mall.com.tw/about.php
 parklanes:
   hours:
     checked_on: '2026-12-10'
@@ -750,6 +1192,10 @@ parklanes:
     checked_on: '2026-12-10'
     note: 原文：「金典綠園道 18日開幕 台中第2家新百貨商場 2012.01.10」；報導日期 2012.01.10 預告 18 日開幕
     url: https://www.ctee.com.tw/news/20120110700088-439901
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「00-19:30 聯絡我們 04-2319-8000 403 臺灣臺中市西區健行路 1049 號 營業行」
+    url: https://parklanes.com.tw/
 pier3:
   hours:
     checked_on: '2026-12-10'
@@ -767,6 +1213,10 @@ qsquare:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「. All Rights Reserved. 專線 (02) 2182-8888 │ 客服 0800-880-058 │ 地址 台北市大同區」
+    url: https://www.qsquare.com.tw/
 qsquare-bitan:
   hours:
     checked_on: '2026-12-10'
@@ -780,6 +1230,10 @@ qsquare-bitan:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
 s-outlet:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「ALL ，中部最佳都會型商場 日曜天地，台中營業面積約2000坪共計四層樓，進駐約150個OUTLET品牌以精品包袋、進口品」
+    url: https://www.s-outlet.com.tw/about.php
   hours:
     checked_on: '2026-12-10'
     note: 原文：「66 營業時間： 11:00–22:00 官方」；台中觀旅局頁面未分平日假日；cosme.net.tw（非可用來源）寫假日 10:30 起，未採用
@@ -788,11 +1242,19 @@ s-outlet:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「:00 假日: 10:30 ~ 22:00 電話: 04-36112366 / 地址: 台中市中區自由路二段94號(維春商業開發股份有」'
+    url: https://www.s-outlet.com.tw/
 sanzaru:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「本館營業時間 週日至週四 11:00~21:30 週五、週六 及 例假日前一日 11:00~22:00」；官網「交通及營業時間」分頁（p1_about.php?nid=4）
     url: https://www.sanzaru.com.tw/p1_about.php?nid=4
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「Tel:02-2252-5299 Fax:02-2250-5299」（原本誤填傳真號碼，2026-12-18 更正）
+    url: https://www.sanzaru.com.tw/
 shine-square:
   hours:
     checked_on: '2026-12-10'
@@ -814,6 +1276,10 @@ shinshin:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「Customer Service 客服專線 (02)2521-2211 Online Shopping」
+    url: https://www.shinshinltd.com.tw/
 showtime-chiayi:
   hours:
     checked_on: '2026-12-10'
@@ -867,6 +1333,10 @@ skm-chiayi:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/8
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「潮鼎沸的垂楊商圈，始終是嘉義市民追求流行及時尚的朝聖地區， 2008年6月正式開幕之後，更為整個商圈注入活力及話題！ 以長期經營理念和」
+    url: https://www.skm.com.tw/branch/8/1331
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -876,6 +1346,10 @@ skm-diamond-towers:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/13
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「上一層~地上四層 4,338坪(一、二館合計) 2023年10月7日 2023年10月7日試營運，業務上稱台北忠孝店，」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -885,6 +1359,10 @@ skm-kaohsiung-sanduo:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/11
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1993年，發行新光三越 簽帳卡 ；12月，臺北站前店、高雄三多店開業」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -894,6 +1372,10 @@ skm-kaohsiung-zuoying:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/12
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「招標 案， ING安泰人壽 以新臺幣116億元得標。 2010年4月，高雄左營店開業。 2011年3月， 電子發票 試辦。」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   parking:
     checked_on: '2026-12-16'
     name: 見停車備註
@@ -903,10 +1385,18 @@ skm-kaohsiung-zuoying:
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/12
 skm-park-outlets:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「) 」，其中商場總樓地板面積約32,900坪，營業租賃面積為18,000坪 [ 3 ] ，主力核心店包含國賓影城、健身工廠、大魯閣棒壘」
+    url: https://zh.wikipedia.org/zh-tw/SKM_Park_Outlets_%E9%AB%98%E9%9B%84%E8%8D%89%E8%A1%99
   hours:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
     url: https://www.skmpark.com/BrandView/BrandIndex?LangCode=zhtw
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「於臺灣 高雄市 前鎮區 的大型 Outlet 購物中心 ，於2022年8月11日開幕(1月26日試營運)，由 新光三越百貨股份有限公司」
+    url: https://zh.wikipedia.org/zh-tw/SKM_Park_Outlets_%E9%AB%98%E9%9B%84%E8%8D%89%E8%A1%99
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -916,6 +1406,10 @@ skm-taichung:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/7
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1月，與 台新銀行 發行百貨聯名卡「新光三越信用卡」。 2000年10月，臺中中港店、新竹中華店開業；同月，派拉蒙環球影城臺中店成為」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -925,6 +1419,10 @@ skm-tainan-place:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/10
+  opened:
+    checked_on: '2026-12-18'
+    note: 2002年1月，信義新天地A8館開業。6月，臺南新天地開業
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -934,6 +1432,10 @@ skm-tainan-xiaobeimen:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/15
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「8月29日，台南小北門店試營運，9月26日開幕」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -952,6 +1454,10 @@ skm-taipei-main-station:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/16
+  opened:
+    checked_on: '2026-12-18'
+    note: 2026年4月，取得 台灣鐵路公司 台北車站 商場 ROT 案最優申請人資格；7月3日完成簽約 [ 3 ] ，7月25日正式營運
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -961,6 +1467,10 @@ skm-taipei-nanxi:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/3
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「集團 與 三越百貨 合資成立新光三越百貨股份有限公司。 1991年10月，新光三越全台灣第一間店於 臺北市 中山區 臺北捷運 中山站」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   parking:
     checked_on: '2026-12-16'
     name: 見停車備註
@@ -974,6 +1484,10 @@ skm-taipei-station-front:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/2
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1993年，發行新光三越 簽帳卡 ；12月，臺北站前店、高雄三多店開業」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -983,6 +1497,10 @@ skm-taipei-tianmu:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/4
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「成立法雅客股份有限公司；12月，信義新天地A9館開業。 2004年12月，臺北天母店開業。 2005年9月，信義新天地A4館開業」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -992,6 +1510,10 @@ skm-taipei-xinyi:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/1
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「越文教基金會。 1996年10月，臺南中山店開業。 1997年11月8日，信義店開業(後更名為信義新天地A11館)。 199」
+    url: https://zh.wikipedia.org/zh-tw/%E6%96%B0%E5%85%89%E4%B8%89%E8%B6%8A%E7%99%BE%E8%B2%A8
   parking:
     checked_on: '2026-12-16'
     name: 見停車備註
@@ -1005,6 +1527,10 @@ skm-taoyuan:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.skm.com.tw/brand_list/6
+  opened:
+    checked_on: '2026-12-18'
+    note: 2008-08 報導：6月7日，全台4間衣蝶百貨正式改換新光三越新裝上場（桃園站前店前身為衣蝶桃園店）
+    url: https://www.gvm.com.tw/article/12628
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -1014,6 +1540,10 @@ sogo-hsinchu:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/hcbc/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「2012年4月:轉投資設立的 Big City遠東巨城購物中心 開業；設立於巨城購物中心內的遠東SOGO百貨 新竹Big City館 開業」（本筆為 Big City 館，新竹市中央路239號）
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
@@ -1023,6 +1553,10 @@ sogo-kaohsiung:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/ks/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1996年1月:太平洋百貨 成都騾馬市店 開業；9月，太平洋SOGO百貨 高雄店 開業」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -1032,11 +1566,23 @@ sogo-taipei-fuxing:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/tp2/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「OGO復興館明開幕 台北百貨密度再創新高 . 大紀元日報. 2006-12-28 [ 2021-09-20 ] . (原始內容 存檔」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/tp2/floors
 sogo-taipei-zhongxiao:
+  hours:
+    checked_on: '2026-12-18'
+    note: 原文：「ss Hours 百貨 週日~週四 / 11:00~21:30 | 週五、週六及例假日前一天 / 11:00~22:00 B1早餐城 、Aunt Stella/B2 超市食品」
+    url: https://info.sogo.com.tw/tp1
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「1987年11月11日:太平洋SOGO百貨 臺北忠孝館 開業」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
@@ -1046,11 +1592,23 @@ sogo-tianmu:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/tm/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「01館結束營業，此為太平洋崇光百貨首間關閉的台灣分店。 2009年5月22日:太平洋SOGO百貨 臺北天母店 開業；12月，太平洋」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「台北市士林區中山北路六段77號 TEL 02-2776-5555 (代表號) 免付費服務專線: 0800」'
+    url: https://info.sogo.com.tw/tm
 sogo-zhongli:
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://info.sogo.com.tw/zl/floors
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「洋百貨 上海淮海店 及太平洋百貨 重慶大都會店 開業。 1998年9月:太平洋SOGO百貨 中壢店 開業。 1999年9月:太」
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
   phone:
     checked_on: '2026-11-29'
     name: 商場官網（擷取程式）
@@ -1064,7 +1622,15 @@ ss-plaza:
     checked_on: '2026-12-10'
     note: 原文：「苗栗尚順育樂世界開幕慶送百萬奧迪汽車 記者許素蘭／苗栗報導 2016-10-08」；報導日期 2016-10-08（開幕慶）
     url: https://www.nownews.com/news/2264712
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「800-375111 消費者保護專線:1950 服務專線:037-539999(團體業務洽詢專線 037-686999) 飯店總機:03」
+    url: https://www.ss-plaza.com.tw/
 syntrend:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「區 的資訊專門 購物中心 ，規模屬於中型購物中心(營業面積約6,641坪)，該商場為公共 停車場 的附屬事業，地下第二層至地下六層為」
+    url: https://zh.wikipedia.org/zh-tw/%E4%B8%89%E5%89%B5%E7%94%9F%E6%B4%BB%E5%9C%92%E5%8D%80
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
@@ -1073,6 +1639,10 @@ syntrend:
     checked_on: '2026-12-10'
     note: 原文：「三創生活園區今開幕 柯文哲缺席 鉅亨網新聞中心 2015-05-15」
     url: https://news.cnyes.com/news/id/535209
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「正區市民大道三段2號 TEL:0809-093-300 | 02-7701-0268 營業時間: 週日至週四11:00-21:30，週五至週」'
+    url: https://www.syntrend.com.tw/
 taimall:
   hours:
     checked_on: '2026-12-10'
@@ -1082,11 +1652,19 @@ taimall:
     checked_on: '2026-12-10'
     note: 原文：「於1999年7月4日開幕，為台灣第一家大型購物中心」
     url: https://taimall.com.tw/about.php
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「場地出租相關 店家合作提案 聯絡我們 服務電話 (03)311-1234 地址 338 桃園市蘆竹區南崁路一段112號 營業」
+    url: https://www.taimall.com.tw/
 tainan-nanfang:
   hours:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.tsrd.com.tw/nanfang-floor/brand-search
+  opened:
+    checked_on: '2026-12-18'
+    note: 2014年12月30日「 南紡夢時代購物中心 」試營運 [ 6 ] ，2015年2月11日正式開幕
+    url: https://zh.wikipedia.org/zh-tw/%E5%8D%97%E7%B4%A1%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
   phone:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
@@ -1096,6 +1674,10 @@ taipei-mall:
     checked_on: '2026-12-10'
     note: 原文：「。 2000年3月29日：台北地下街開幕，安」；僅維基；站前地下街為另一處（2004-03）
     url: https://zh.wikipedia.org/wiki/%E5%8F%B0%E5%8C%97%E5%9C%B0%E4%B8%8B%E8%A1%97
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「中文(繁體) 02-25594566 welcometcm@gmail.com」
+    url: http://www.taipeimall.com.tw/zh-TW
 taipei101:
   hours:
     checked_on: '2026-12-10'
@@ -1105,7 +1687,15 @@ taipei101:
     checked_on: '2026-12-10'
     note: 原文：「2003年11月14日總統陳水扁、台北市長馬英九主持下開幕」
     url: https://time.udn.com/udntime/story/122835/6736426
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「0-22:00 台北市信義區市府路45號 服務專線:02-8101-8800 觀景台 周一至周日及國定假日」
+    url: https://www.taipei-101.com.tw/
 talee:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「(包括停車場)，百貨樓地板面積約7,700坪，營業租賃面積約5,800坪 [ 5 ] ，開業初期全棟皆以精品業種為主，有60個精品品」
+    url: https://zh.wikipedia.org/zh-tw/%E5%A4%A7%E7%AB%8B%E7%99%BE%E8%B2%A8
   hours:
     checked_on: '2026-12-10'
     name: 商場官網首頁
@@ -1114,6 +1704,10 @@ talee:
     checked_on: '2026-12-10'
     note: 原文：「2006年大統集團斥資50億元重建為精品百貨，於2008年11月開業」；重建後重新開業（原大立百貨 1984 年開幕）；依任務書填重新開業；僅維基
     url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E7%AB%8B%E7%99%BE%E8%B2%A8
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「1:00 - 21:30 服務電話 07-2613060 企業信箱 service.s2@p」
+    url: https://www.talee.com.tw/tw
 tigercity:
   hours:
     checked_on: '2026-12-10'
@@ -1123,6 +1717,10 @@ tigercity:
     checked_on: '2026-12-10'
     note: 原文：「設計。老虎城購物中心於2002年1月開業，商場」；僅維基
     url: https://zh.wikipedia.org/wiki/%E8%80%81%E8%99%8E%E5%9F%8E%E8%B3%BC%E7%89%A9%E4%B8%AD%E5%BF%83
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「11:00–22:00 407台中市河南路三段120號 · 04-3606-8888 schedule 營業時間 11:00–22:00」
+    url: https://www.tigercity.com.tw/
 tonlin:
   hours:
     checked_on: '2026-12-10'
@@ -1132,11 +1730,19 @@ tonlin:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: 原文：「其他連結 桃園市桃園區中正路61號 03-3362626 service@ty.tonlin.com.tw」
+    url: https://www.tonlin.com.tw/
 uni-ustyle-taipei:
   hours:
     checked_on: '2026-12-10'
     note: 原文：「營業時間 週日~週四 11:00~21:30。週五、週六、假日前 11:00~22:00。」；同 dream-plaza；官網屬任務書列為會擋的網站，本次以一般 curl 抓得到
     url: https://www.uni-ustyle.com.tw/zh-tw/about-us/38
+  opened:
+    checked_on: '2026-12-18'
+    note: 原文：「市府轉運站 共構) 前身 統一阪急百貨 開業日期 2010年10月7日 管理者 統一百華股份有限公司 所有者 統一企業」
+    url: https://zh.wikipedia.org/zh-tw/%E7%B5%B1%E4%B8%80%E6%99%82%E4%BB%A3%E7%99%BE%E8%B2%A8%E5%8F%B0%E5%8C%97%E5%BA%97
 wemall:
   hours:
     checked_on: '2026-12-10'
@@ -1146,7 +1752,15 @@ wemall:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: '2026-12-18'
+    note: '原文：「五至週六 11:00 - 22:00 電話:(02)8262-3999 信箱: wemall@asehome.com」'
+    url: https://wemallsite.wixsite.com/asewemall
 yuloncity:
+  floor_area_ping:
+    checked_on: '2026-12-18'
+    note: 原文：「所 層數 地上7層~地下3層 建築面積 總營業面積達3.3萬坪 其他資訊 停車場 裕隆城停車場 B1F:機車停車場」
+    url: https://zh.wikipedia.org/zh-tw/%E8%A3%95%E9%9A%86%E5%9F%8E
   hours:
     checked_on: '2026-12-10'
     note: 原文：「營業時間 週日～週四 11:00~21:30 週五、週六 11:00~22:00」

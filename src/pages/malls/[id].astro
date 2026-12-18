@@ -71,7 +71,7 @@ const ld = [mallLd(Astro.site, mall), breadcrumb(Astro.site, [['全台商場', '
       <div class="relative overflow-hidden sm:rounded-3xl">
         <MallArt id={mall.id} type={mall.type} class="h-44 w-full sm:h-56" />
         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent p-5 pt-10 text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.6)]">
-          <p class="text-sm">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・{MALL_TYPE[mall.type]}・{mall.city}{mall.district}</p>
+          <p class="text-sm">{mall.status !== 'open' && `【${MALL_STATUS[mall.status]}】`}{group?.name}・<a href="/about/#types" class="underline decoration-white/50 underline-offset-2 hover:decoration-white">{MALL_TYPE[mall.type]}</a>・{mall.city}{mall.district}</p>
           <h1 class="text-2xl font-black sm:text-4xl">{mall.name}</h1>
         </div>
       </div>
@@ -117,6 +117,20 @@ const ld = [mallLd(Astro.site, mall), breadcrumb(Astro.site, [['全台商場', '
         </section>
       )
     }
+    {
+      mall.firsts.length > 0 && (
+        <section class="mb-6 rounded-2xl border border-line bg-card p-4 text-sm">
+          {mall.firsts.map((f) => (
+            <p>
+              <b class="text-ink">🏅 台灣第一家{f.title}</b>
+              {f.note && <span class="text-muted">（{f.note}）</span>}
+              <span class="mt-0.5 block text-xs"><SourceItem s={f.source} /></span>
+            </p>
+          ))}
+        </section>
+      )
+    }
+    {mall.type_note && <p class="mb-6 rounded-2xl border border-line bg-card p-4 text-sm text-muted"><b class="text-ink">商場類型（{MALL_TYPE[mall.type]}）：</b>{mall.type_note} <a href="/about/#types" class="underline">判定方式</a></p>}
     {mall.entity_note && <p class="mb-6 rounded-2xl border border-line bg-card p-4 text-sm text-muted"><b class="text-ink">商場範圍：</b>{mall.entity_note} <a href="/about/#entity" class="underline">判定方式</a></p>}
 
     <section class="mb-8 grid gap-4 lg:grid-cols-3">

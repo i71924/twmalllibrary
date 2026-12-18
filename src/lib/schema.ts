@@ -105,6 +105,12 @@ export const Mall = z.object({
   parking_note: z.string().nullable().default(null),
   // 實體關係說明（園區與館、多棟合併的理由），見 docs/ENTITY.md
   entity_note: z.string().nullable().default(null),
+  // 商場類型的判定說明：自稱和營運型態不一致、或容易有爭議時寫（見 /about/#types、docs/MALL-TYPES.md）
+  type_note: z.string().nullable().default(null),
+  // 「台灣第一家」：產業協會等公開來源認定的第一家（例如「都會型購物中心」），title 只寫「第一家」後面的類別
+  firsts: z
+    .array(z.object({ title: z.string(), note: z.string().nullable().default(null), source: FieldSource }))
+    .default([]),
   // 籌備中商場的開幕資訊（P0-5）。查不到的欄位留 null，網站顯示「未公布」，不要猜。
   plan: z
     .object({

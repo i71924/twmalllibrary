@@ -2,8 +2,9 @@
 // 資料說明：收錄標準、名詞定義、統計口徑、已知限制、引用授權、回報與聯絡。
 // 所有數字都從 siteStats()／coverageOf() 計算，與首頁、商場列表、集團頁同一口徑。
 import Base from '../layouts/Base.astro';
-import { COVERAGE_DEFAULT_NOTE, MALL_TYPE, PARTIAL_DEFAULT_NOTE, PARTIAL_MIN, brandChanges, coverageOf, masterRows, db, isActive, lastChecked, levelOf, openUnits, siteStats } from '../lib/data';
+import { COVERAGE_DEFAULT_NOTE, MALL_TYPE, MALL_TYPE_DEF, TCSCRE_PROFILE, PARTIAL_DEFAULT_NOTE, PARTIAL_MIN, brandChanges, coverageOf, masterRows, db, isActive, lastChecked, levelOf, openUnits, siteStats } from '../lib/data';
 import { fmtPct, pctText } from '../lib/format';
+import SourceItem from '../components/SourceItem.astro';
 
 const { malls } = db();
 const s = siteStats();
@@ -19,6 +20,8 @@ const changes = brandChanges();
 const kidCount = db().brands.filter((b) => b.parent).length;
 const partial = malls.filter((m) => isActive(m) && levelOf(m) === 'partial').sort((a, b) => openUnits(a).length - openUnits(b).length);
 const entities = malls.filter((m) => m.entity_note);
+const typeNotes = malls.filter((m) => m.type_note && m.status !== 'closed').sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+const firsts = malls.flatMap((m) => m.firsts.map((f) => ({ m, f })));
 const unclassified = masterRows().filter((r) => !r.category).length;
 ---
 
@@ -31,7 +34,7 @@ const unclassified = masterRows().filter((r) => !r.category).length;
     </p>
 
     <nav class="flex flex-wrap gap-2 text-sm">
-      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#levels', '收錄完整度'], ['#entity', '商場怎麼算'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#api', '資料與 API'], ['/privacy/', '隱私'], ['#contact', '回報與聯絡']].map(([h, t]) => (
+      {[['#numbers', '目前收錄'], ['#coverage', '收錄範圍'], ['#levels', '收錄完整度'], ['#entity', '商場怎麼算'], ['#types', '商場類型'], ['#terms', '名詞定義'], ['#update', '更新方式'], ['#limits', '已知限制'], ['#license', '引用授權'], ['#api', '資料與 API'], ['/privacy/', '隱私'], ['#contact', '回報與聯絡']].map(([h, t]) => (
         <a href={h} class="rounded-full border border-line bg-card px-3 py-1 hover:border-brand">{t}</a>
       ))}
     </nav>
@@ -118,6 +121,46 @@ const unclassified = masterRows().filter((r) => !r.category).length;
           <li class="rounded-xl bg-paper px-3 py-2"><a href={`/malls/${m.id}/`} class="font-bold hover:text-brand">{m.name}</a><span class="text-muted">：{m.entity_note}</span></li>
         ))}
       </ul>
+    </section>
+
+    <section id="types" class={card}>
+      <h2 class="mb-2 text-lg font-black">商場類型怎麼分</h2>
+      <p class="mb-3 text-sm">每個商場只歸一類。類型表示商場對外的經營型態，不代表規模或等級。台灣的百貨公司和購物中心彼此競爭、經營方式也愈來愈像（產業界稱為「百貨公司購物中心化」「購物中心百貨化」），所以有些商場的歸類會有不同看法，下面寫明本站的判斷方式。</p>
+      <dl class="space-y-3 text-sm">
+        {MALL_TYPE_DEF.map((d) => (
+          <div><dt class="font-bold">{MALL_TYPE[d.type]}</dt><dd class="text-muted">{d.def}</dd></div>
+        ))}
+      </dl>
+      <h3 class="mb-2 mt-5 font-bold">判斷順序</h3>
+      <ol class="list-decimal space-y-1 pl-5 text-sm">
+        <li>先看位置：開在地下通道的是地下街；附設在車站、醫院、辦公大樓裡的小型店舖群是商店街。</li>
+        <li>以過季、折扣商品為主的是 Outlet。</li>
+        <li>其他依營運者對外的自稱（商場名稱、官網介紹）：自稱百貨的是百貨公司；自稱購物中心、Mall、購物廣場的是購物中心。</li>
+        <li>名稱看不出來（例如只叫「廣場」「生活」或英文名）時，看多數品牌是專櫃（百貨公司）還是獨立店面（購物中心），並在商場頁寫明理由。</li>
+        <li>多棟商場以主要館棟判斷。其他單位（例如產業協會、媒體）的歸類和本站不同時，也寫在商場頁。</li>
+      </ol>
+      <p class="mt-3 text-xs text-muted">購物中心定義出處：<SourceItem s={{ ...TCSCRE_PROFILE, checked_on: '2026-12-18' }} /></p>
+      {typeNotes.length > 0 && (
+        <>
+          <h3 class="mb-2 mt-5 font-bold">逐案說明</h3>
+          <ul class="grid gap-1.5 text-sm">
+            {typeNotes.map((m) => (
+              <li class="rounded-xl bg-paper px-3 py-2"><a href={`/malls/${m.id}/`} class="font-bold hover:text-brand">{m.name}</a><span class="text-muted">（{MALL_TYPE[m.type]}）：{m.type_note}</span></li>
+            ))}
+          </ul>
+        </>
+      )}
+      {firsts.length > 0 && (
+        <>
+          <h3 class="mb-2 mt-5 font-bold">台灣第一家</h3>
+          <p class="mb-2 text-sm text-muted">產業協會整理的台灣購物中心發展里程碑中，本站有收錄的商場：</p>
+          <ul class="grid gap-1.5 text-sm">
+            {firsts.map(({ m, f }) => (
+              <li class="rounded-xl bg-paper px-3 py-2">🏅 第一家<b>{f.title}</b>：<a href={`/malls/${m.id}/`} class="font-bold hover:text-brand">{m.name}</a>{f.note && <span class="text-muted">（{f.note}）</span>}<span class="block text-xs"><SourceItem s={f.source} /></span></li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
 
     <section id="brand-master" class={card}>
