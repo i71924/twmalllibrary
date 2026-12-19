@@ -1,0 +1,17 @@
+id: big-city
+name: 遠東巨城購物中心股份有限公司
+short_name: 遠東巨城
+tax_id: "53113432"
+conglomerate: far-eastern
+aliases:
+  - Big City
+  - 巨城
+sources:
+  - url: https://www.febigcity.com/bigcity/About/Contact
+    name: Big City 遠東巨城購物中心官網（隱私權聲明）
+    checked_on: 2026-12-19
+    note: 原文：「Big City APP (以下簡稱本網站或APP) 係由「遠東巨城購物中心股份有限公司」(以下稱本公司) 所經營」
+  - url: https://company.g0v.ronny.tw/api/show/53113432
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 董事 5 席中 3 席代表太平洋崇光百貨股份有限公司（遠東SOGO），依「過半法人代表」規則歸遠東集團

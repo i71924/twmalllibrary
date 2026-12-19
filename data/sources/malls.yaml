@@ -51,6 +51,32 @@ beyond-plaza:
     checked_on: '2026-12-18'
     note: 原文：「21:30 週五、週六及例假日 11:00~22:00 02 8231 5555」
     url: https://www.beyondbeyond.com.tw/official/
+big-city:
+  address:
+    url: https://www.febigcity.com/bigcity/About/Traffic
+    name: Big City 遠東巨城購物中心官網（交通資訊）
+    checked_on: 2026-12-19
+    note: 原文：「地址：30041台灣新竹市東區中央路229號」
+  phone:
+    url: https://www.febigcity.com/bigcity/About/Traffic
+    name: Big City 遠東巨城購物中心官網（交通資訊）
+    checked_on: 2026-12-19
+    note: 原文：「服務電話：(03)623-8000」
+  hours:
+    url: https://www.febigcity.com/bigcity/About/Traffic
+    name: Big City 遠東巨城購物中心官網（交通資訊）
+    checked_on: 2026-12-19
+    note: 原文：「B1 - 8F 遠東巨城購物中心 週日 - 週四 11:00 - 21:30 週五 / 例假日前一天 11:00 - 22:00」「B3 愛買 10:30 - 22:30」
+  parking:
+    url: https://www.febigcity.com/bigcity/About/Parking
+    name: Big City 遠東巨城購物中心官網（停車辦法）
+    checked_on: 2026-12-19
+    note: 原文：「週一 ~ 週五：30元 / 每小時；週六 ~ 週日 & 例假日：60元 / 每小時」「機車停車全日免費」
+  opened:
+    url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E6%9D%B1SOGO%E7%99%BE%E8%B2%A8
+    name: 維基百科：遠東SOGO百貨
+    checked_on: 2026-12-18
+    note: 原文：「2012年4月:轉投資設立的 Big City遠東巨城購物中心 開業」
 breeze-academia-sinica:
   hours:
     checked_on: '2026-12-18'
@@ -258,6 +284,12 @@ cityplaza:
   phone:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
+d-one:
+  address:
+    url: https://news.tvbs.com.tw/life/4052352
+    name: TVBS 新聞（2026-11-18）
+    checked_on: 2026-12-19
+    note: 原文：「地點 台中市烏日區高鐵一路與高鐵二路口（烏日區高鐵特區）」
 dadun:
   opened:
     checked_on: '2026-12-10'

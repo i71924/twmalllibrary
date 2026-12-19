@@ -45,6 +45,7 @@ const SITES: Record<string, () => Promise<{ default: Site }>> = {
   hayashi: () => import('./indie/hayashi.ts'),
   '6plaza': () => import('./indie/6plaza.ts'),
   'ss-plaza': () => import('./indie/ss-plaza.ts'),
+  bigcity: () => import('./indie/bigcity.ts'),
   g11: () => import('./indie/g11.ts'),
   jingguan: () => import('./indie/jingguan.ts'),
   newparadiso: () => import('./indie/newparadiso.ts'),

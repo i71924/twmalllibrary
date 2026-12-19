@@ -1,0 +1,16 @@
+id: diyida
+name: 第一大國際開發股份有限公司
+short_name: 第一大國際開發
+tax_id: "90838541"
+conglomerate: null
+aliases:
+  - D-ONE
+sources:
+  - url: https://www.diyida.com.tw/
+    name: D-ONE 第一大天地官網
+    checked_on: 2026-12-19
+    note: 原文：「第一大國際開發股份有限公司是本開發案的主導專案公司，將借重廣三 SOGO 在臺中百貨業的深厚經驗，協助開發案的推展」
+  - url: https://company.g0v.ronny.tw/api/show/90838541
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 董監事中法人代表為桂亞國際、廣三崇光國際開發各 1 席，沒有單一法人過半，集團留空
