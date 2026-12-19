@@ -1,0 +1,14 @@
+id: 蓋世威國際
+name: 英屬百慕達商蓋世威國際有限公司台灣分公司
+short_name: 蓋世威國際
+tax_id: "86119702"
+conglomerate: null
+aliases: []
+registry:
+  status: 未提供（g0v 查無登記現況）
+  checked_on: 2026-12-19
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/86119702
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：英屬百慕達商蓋世威國際有限公司

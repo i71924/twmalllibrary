@@ -1,0 +1,14 @@
+id: 希思黎化妝品
+name: 香港商希思黎化妝品有限公司台灣分公司
+short_name: 希思黎化妝品
+tax_id: "28419414"
+conglomerate: null
+aliases: []
+registry:
+  status: 核准登記
+  checked_on: 2026-12-19
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/28419414
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：香港商希思黎化妝品有限公司

@@ -32,7 +32,7 @@ export const Conglomerate = z.object({
   sources: z.array(Source).default([]),
 });
 
-/** 營運公司（商場的經營者，依公司登記）：data/companies/<id>.yaml */
+/** 公司（商場營運公司、品牌的台灣經營公司，依公司登記；同一統編只一筆）：data/companies/<id>.yaml */
 export const Company = z.object({
   id: z.string(),
   name: z.string(), // 公司登記的完整名稱
@@ -42,6 +42,8 @@ export const Company = z.object({
   aliases: z.array(z.string()).default([]),
   website: z.string().url().optional(),
   note: z.string().optional(),
+  // 公司登記現況（經濟部商工登記，經 g0v 公司資料 API 查得），例如「核准設立」
+  registry: z.object({ status: z.string(), checked_on: date }).optional(),
   sources: z.array(Source).default([]),
 });
 
@@ -141,9 +143,14 @@ export const Brand = z.object({
   aliases: z.array(z.string()).default([]),
   category: z.string().nullable().default(null),
   tags: z.array(z.string()).default([]),
-  agent: z.string().nullable().default(null),
-  operation: z.enum(['direct', 'agency', 'franchise']).nullable().default(null),
-  parent_company: z.string().nullable().default(null),
+  agent: z.string().nullable().default(null), // 舊欄位（未使用），台灣經營公司改記在 company
+  // 台灣經營公司（2026-12-18 起）：在台灣實際經營、開發票的法人，指向 data/companies（有統一編號）。
+  // operation：subsidiary 外國品牌在台子公司／分公司、distributor 代理商、franchise 加盟或授權總部、own 台灣本土品牌自營。
+  company: z.string().nullable().default(null),
+  operation: z.enum(['subsidiary', 'distributor', 'franchise', 'own']).nullable().default(null),
+  parent_company: z.string().nullable().default(null), // 舊欄位（未使用），品牌擁有者改記在 owner
+  owner: z.object({ name: z.string(), country: z.string().nullable().default(null) }).nullable().default(null),
+  company_sources: z.array(FieldSource).default([]),
   website: z.string().url().nullable().default(null),
   // 主品牌（P0-1）：子品牌／產品線（例如 CHANEL BEAUTY、NIKE KIDS）指向主品牌 id。
   // 全站品牌數、排行、比較重疊率、招商清單都以主品牌計；只能一層（主品牌本身不能再有 parent）。

@@ -1,0 +1,14 @@
+id: 利惠國際
+name: 美商利惠國際有限公司台灣分公司
+short_name: 利惠國際
+tax_id: "12423068"
+conglomerate: null
+aliases: []
+registry:
+  status: 核准登記
+  checked_on: 2026-12-19
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/12423068
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：美商利惠國際有限公司

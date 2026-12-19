@@ -42,6 +42,12 @@ function build() {
   for (const c of companies)
     if (c.conglomerate && !conglomerateById.has(c.conglomerate)) throw new Error(`公司 ${c.id} 指向不存在的集團 ${c.conglomerate}`);
   for (const m of malls) if (m.company && !companyById.has(m.company)) throw new Error(`${m.id} 指向不存在的營運公司 ${m.company}`);
+  for (const b of brands) if (b.company && !companyById.has(b.company)) throw new Error(`品牌 ${b.id} 指向不存在的台灣經營公司 ${b.company}`);
+  const taxSeen = new Map<string, string>();
+  for (const c of companies) {
+    if (c.tax_id && taxSeen.has(c.tax_id)) throw new Error(`公司 ${c.id} 與 ${taxSeen.get(c.tax_id)} 統編重複（同一統編只能一筆）`);
+    if (c.tax_id) taxSeen.set(c.tax_id, c.id);
+  }
   // 商場基本資料欄位的來源（P2-17）
   const fieldSources = new Map<string, Record<string, FieldSource>>();
   const fsFile = path.join(DATA, 'sources/malls.yaml');

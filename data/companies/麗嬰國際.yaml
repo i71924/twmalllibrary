@@ -1,0 +1,14 @@
+id: 麗嬰國際
+name: 麗嬰國際股份有限公司
+short_name: 麗嬰國際
+tax_id: "12121768"
+conglomerate: null
+aliases: []
+registry:
+  status: 核准設立
+  checked_on: 2026-12-19
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/12121768
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：麗嬰國際股份有限公司

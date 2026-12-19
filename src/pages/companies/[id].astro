@@ -1,5 +1,5 @@
 ---
-// 營運公司頁：公司登記資料（統一編號）、所屬集團、營運的商場
+// 公司頁：公司登記資料（統一編號）、所屬集團、營運的商場、在台經營的品牌
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
 import { db } from '../../lib/data';
@@ -9,13 +9,21 @@ export function getStaticPaths() {
   return db().companies.map((c) => ({ params: { id: c.id }, props: { c } }));
 }
 const { c } = Astro.props as { c: Company };
-const { malls, conglomerateById } = db();
+const { malls, conglomerateById, brands, masterLocations } = db();
 const g = c.conglomerate ? conglomerateById.get(c.conglomerate) : null;
 const own = malls.filter((m) => m.company === c.id);
+// 在台經營的品牌（主品牌；營業中櫃位多的在前）
+const OPERATION: Record<string, string> = { subsidiary: '在台子公司／分公司', distributor: '代理', franchise: '加盟／授權總部', own: '自有品牌' };
+const ownBrands = brands
+  .filter((b) => b.company === c.id && !b.parent)
+  .map((b) => { const ls = masterLocations.get(b.id) ?? []; return { b, units: ls.length, malls: new Set(ls.map((l) => l.mall.id)).size }; })
+  .sort((x, y) => y.units - x.units);
+const brandUnits = ownBrands.reduce((n, r) => n + r.units, 0);
+const role = own.length && ownBrands.length ? '商場營運・品牌經營' : ownBrands.length ? '品牌台灣經營公司' : '營運公司';
 import SourceItem from '../../components/SourceItem.astro';
 ---
 
-<Base title={`${c.name}｜營運公司`} description={`${c.name}${c.tax_id ? `（統一編號 ${c.tax_id}）` : ''}營運的 ${own.length} 個商場。`}>
+<Base title={`${c.name}｜${role}`} description={`${c.name}${c.tax_id ? `（統一編號 ${c.tax_id}）` : ''}${own.length ? `營運的 ${own.length} 個商場` : ''}${own.length && ownBrands.length ? '、' : ''}${ownBrands.length ? `在台經營 ${ownBrands.length} 個品牌` : ''}。`}>
   <nav class="mt-8 text-sm text-muted">
     <a href="/groups/" class="hover:text-brand">商場集團</a>
     {g && <> › <a href={`/groups/${g.id}/`} class="hover:text-brand">{g.name}</a></>}
@@ -23,8 +31,9 @@ import SourceItem from '../../components/SourceItem.astro';
   <h1 class="mt-2 text-3xl font-black">{c.name}</h1>
   <dl class="mt-4 grid gap-3 rounded-3xl border border-line bg-card p-5 sm:grid-cols-3">
     <div><dt class="text-xs text-muted">統一編號</dt><dd>{c.tax_id ?? '資料補充中'}</dd></div>
-    <div><dt class="text-xs text-muted">所屬集團</dt><dd>{g ? <a href={`/groups/${g.id}/`} class="text-brand">{g.name}</a> : '獨立經營'}</dd></div>
-    <div><dt class="text-xs text-muted">營運商場</dt><dd>{own.length} 個</dd></div>
+    <div><dt class="text-xs text-muted">所屬集團</dt><dd>{g ? <a href={`/groups/${g.id}/`} class="text-brand">{g.name}</a> : own.length ? '獨立經營' : '未登錄'}</dd></div>
+    {own.length > 0 && <div><dt class="text-xs text-muted">營運商場</dt><dd>{own.length} 個</dd></div>}
+    {ownBrands.length > 0 && <div><dt class="text-xs text-muted">在台經營品牌</dt><dd>{ownBrands.length} 個・{brandUnits} 個櫃位</dd></div>}
   </dl>
   {c.note && <p class="mt-3 text-sm text-muted">{c.note}</p>}
   {c.tax_id && (
@@ -34,8 +43,22 @@ import SourceItem from '../../components/SourceItem.astro';
       查詢。
     </p>
   )}
-  <h2 class="mb-3 mt-8 text-xl font-black">經營的商場</h2>
-  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{own.map((m) => <MallCard mall={m} />)}</div>
+  {own.length > 0 && <>
+    <h2 class="mb-3 mt-8 text-xl font-black">經營的商場</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{own.map((m) => <MallCard mall={m} />)}</div>
+  </>}
+  {ownBrands.length > 0 && <>
+    <h2 class="mb-1 mt-8 text-xl font-black">在台經營的品牌</h2>
+    <p class="mb-3 text-xs text-muted">依本站收錄的營業中櫃位（含子品牌）計算；品牌與公司的對應附有來源，見各品牌頁。</p>
+    <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      {ownBrands.map(({ b, units, malls: n }) => (
+        <li><a href={`/brands/${b.id}/`} class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 hover:border-brand">
+          <span class="min-w-0"><b class="block">{b.name}</b><span class="text-xs text-muted">{b.operation ? OPERATION[b.operation] : '經營方式未確認'}</span></span>
+          <span class="shrink-0 text-right text-sm"><b class="text-brand">{units}</b> 櫃<span class="block text-xs text-muted">{n} 個商場</span></span>
+        </a></li>
+      ))}
+    </ul>
+  </>}
   {
     c.sources.length > 0 && (
       <section class="mt-10 text-xs text-muted">

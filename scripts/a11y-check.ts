@@ -13,6 +13,8 @@ const PAGES = [
   '/malls/skm-taipei-xinyi/',
   '/brands/',
   '/brands/nike/',
+  '/brands/levis/', // 有台灣經營公司區塊
+  '/companies/%E9%BB%9B%E5%AE%89%E8%8A%AC%E5%9C%8B%E9%9A%9B/', // 品牌經營公司頁（黛安芬國際）
   '/brands/find/',
   '/categories/',
   '/categories/fashion.luxury/',

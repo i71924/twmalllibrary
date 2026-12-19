@@ -1,0 +1,14 @@
+id: 台灣萊雅
+name: 台灣萊雅股份有限公司
+short_name: 台灣萊雅
+tax_id: "23991432"
+conglomerate: null
+aliases: []
+registry:
+  status: 核准設立
+  checked_on: 2026-12-19
+sources:
+  - url: https://company.g0v.ronny.tw/api/show/23991432
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：台灣萊雅股份有限公司

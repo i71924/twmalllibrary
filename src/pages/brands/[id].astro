@@ -4,6 +4,7 @@ import Follow from '../../components/Follow.astro';
 import ExportBar from '../../components/ExportBar.astro';
 import Base from '../../layouts/Base.astro';
 import BrandAvatar from '../../components/BrandAvatar.astro';
+import SourceItem from '../../components/SourceItem.astro';
 import { CITY_ORDER, MULTIBRAND_LABEL, brandHistory, catLabel as fullCat, db, isMultibrand, type Location } from '../../lib/data';
 import type { Brand } from '../../lib/schema';
 
@@ -11,7 +12,7 @@ export function getStaticPaths() {
   return db().brands.map((brand) => ({ params: { id: brand.id }, props: { brand } }));
 }
 const { brand } = Astro.props as { brand: Brand };
-const { locationsByBrand, masterLocations, childrenOf, brandById, categoryName, agents } = db();
+const { locationsByBrand, masterLocations, childrenOf, brandById, categoryName, agents, companyById } = db();
 // 主品牌頁含子品牌的櫃位（NIKE 頁也列出 NIKE KIDS）；子品牌頁只列自己的，並連回主品牌
 const parent = brand.parent ? brandById.get(brand.parent) : null;
 const kids = (childrenOf.get(brand.id) ?? []).map((id) => brandById.get(id)!);
@@ -36,6 +37,10 @@ const cities = [...byCity.keys()].sort((a, b) => CITY_ORDER.indexOf(a) - CITY_OR
 const mallCount = new Set(locations.map((l) => l.mall.id)).size;
 const cat = brand.category ? categoryName.get(brand.category) : null;
 const agent = agents.find((a) => a.id === brand.agent);
+// 台灣經營公司：子品牌沒有自己的資料時沿用主品牌（標明「主品牌」）
+const coSrc = brand.company ? brand : parent?.company ? parent : null;
+const co = coSrc?.company ? companyById.get(coSrc.company) : null;
+const OPERATION: Record<string, string> = { subsidiary: '品牌在台子公司／分公司', distributor: '台灣代理商', franchise: '加盟／授權總部', own: '台灣品牌自營' };
 const hist = brandHistory(brand.id);
 const cityCount = cities.map((c) => ({ c, n: byCity.get(c)!.length }));
 const exportRows = cities.flatMap((c) =>
@@ -80,6 +85,7 @@ const ld = [
           )}
           {multi && <span class="rounded-full bg-paper px-3 py-1 font-bold" title="販售多個品牌的店，不是單一品牌">🛍 {MULTIBRAND_LABEL}</span>}
           {agent && <a href={`/agents/${agent.id}/`} class="rounded-full bg-paper px-3 py-1">代理商：{agent.name}</a>}
+          {co && <a href={`/companies/${co.id}/`} class="rounded-full bg-paper px-3 py-1 hover:text-brand">🏢 台灣經營：{co.short_name ?? co.name}</a>}
           {brand.review === 'pending' && <span class="rounded-full bg-paper px-3 py-1 text-muted">品牌資料待審核</span>}
         </div>
         <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -133,6 +139,25 @@ const ld = [
         <ExportBar class="mt-3" filename={`${brand.name}_展店據點`} header={['縣市', '行政區', '商場', '樓層', '地址', '首次收錄']} rows={exportRows} />
       )}
     </section>
+
+    {co && coSrc && (
+      <section class="mt-10 rounded-3xl border border-line bg-card p-5" id="company">
+        <h2 class="mb-3 text-xl font-black">台灣經營公司</h2>
+        <dl class="grid gap-3 text-sm sm:grid-cols-3">
+          <div><dt class="text-xs text-muted">公司</dt><dd><a href={`/companies/${co.id}/`} class="font-bold text-brand hover:underline">{co.name}</a>{coSrc !== brand && <span class="text-xs text-muted">（主品牌 {coSrc.name} 的資料）</span>}</dd></div>
+          <div><dt class="text-xs text-muted">統一編號</dt><dd>{co.tax_id ?? '資料補充中'}</dd></div>
+          <div><dt class="text-xs text-muted">經營方式</dt><dd>{coSrc.operation ? OPERATION[coSrc.operation] : '未確認'}</dd></div>
+          {coSrc.owner && <div class="sm:col-span-3"><dt class="text-xs text-muted">品牌擁有者</dt><dd>{coSrc.owner.name}{coSrc.owner.country && `（${coSrc.owner.country}）`}</dd></div>}
+        </dl>
+        {coSrc.company_sources.length > 0 && (
+          <div class="mt-3 text-xs text-muted">
+            <b>資料來源</b>
+            <ul class="mt-1 space-y-1">{coSrc.company_sources.map((s) => <li><SourceItem s={s} official={[coSrc.website]} /></li>)}</ul>
+          </div>
+        )}
+        <p class="mt-2 text-xs text-muted">台灣經營公司指在台灣實際經營、開立發票的公司，不一定是品牌擁有者；加盟品牌各店可能由不同加盟主經營。</p>
+      </section>
+    )}
 
     <section class="mt-10 grid gap-4 lg:grid-cols-2">
       <div class="rounded-3xl border border-line bg-card p-5">
