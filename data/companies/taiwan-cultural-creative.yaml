@@ -1,0 +1,15 @@
+id: taiwan-cultural-creative
+name: 台灣文創發展股份有限公司
+short_name: 台灣文創發展
+tax_id: "28687500"
+conglomerate: null
+aliases: []
+sources:
+  - url: https://www.huashan1914.com/appplace
+    name: 華山1914文化創意產業園區官網（場地租借辦法）
+    checked_on: 2026-12-19
+    note: 原文：「由台灣文創發展股份有限公司所經營之華山1914文化創意產業園區（以下稱本園區）」
+  - url: https://company.g0v.ronny.tw/api/show/28687500
+    name: 經濟部商工登記（g0v 公司資料）
+    checked_on: 2026-12-19
+    note: 登記名稱：台灣文創發展股份有限公司

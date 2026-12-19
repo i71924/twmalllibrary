@@ -890,6 +890,22 @@ honhui:
   phone:
     checked_on: '2026-12-07'
     name: 全站查核報告（2026-12-06，使用者提供）
+huashan1914:
+  address:
+    url: https://www.huashan1914.com/appplace
+    name: 華山1914官網（場地租借辦法頁尾「園區服務聯繫」）
+    checked_on: 2026-12-19
+    note: 原文：「園區地址： 10058台北市中正區八德路一段一號」
+  phone:
+    url: https://www.huashan1914.com/appplace
+    name: 華山1914官網（場地租借辦法頁尾「園區服務聯繫」）
+    checked_on: 2026-12-19
+    note: 原文：「聯絡電話： (02)2358-1914」
+  hours:
+    url: https://www.huashan1914.com/appplace
+    name: 華山1914官網（場地租借辦法頁尾「園區服務聯繫」）
+    checked_on: 2026-12-19
+    note: 原文：「開放時間：戶外空間24小時開放，其他依各活動／店家公告」
 ifg-hsinchu:
   hours:
     checked_on: '2026-12-18'
@@ -1880,6 +1896,17 @@ uni-ustyle-taipei:
     name: 商場官網
     url: https://www.uni-ustyle.com.tw/zh-tw/about-us/32
     note: 原文：「地址台北市信義區忠孝東路五段8號 電話02-2729-9699」
+vieshow-xinyi:
+  address:
+    url: https://www.vscinemas.com.tw/brand/theaterList.aspx?A=1
+    name: 威秀影城官網（影城據點）
+    checked_on: 2026-12-19
+    note: 原文：「影城地址：台北市信義區松壽路20號」（官網擋程式讀取，以瀏覽器開啟核對）
+  phone:
+    url: https://www.vscinemas.com.tw/brand/theaterList.aspx?A=1
+    name: 威秀影城官網（影城據點）
+    checked_on: 2026-12-19
+    note: 原文：「服務專線：(02) 8780-5566」（同上）
 wemall:
   hours:
     checked_on: '2026-12-10'

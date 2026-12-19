@@ -49,6 +49,8 @@ export const JOBS: Record<string, Job> = {
       'www.sanzaru.com.tw',
       'mld.com.tw',
       'media.huashan1914.com',
+      'www.asehome.com',
+      'www.grove.com.tw',
       'www.iplaza.com.tw',
       'www.jcpark.com.tw',
       'www.lihpaooutlet.com.tw',

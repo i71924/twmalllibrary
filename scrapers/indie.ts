@@ -50,6 +50,8 @@ const SITES: Record<string, () => Promise<{ default: Site }>> = {
   sanzaru: () => import('./indie/sanzaru.ts'),
   mld: () => import('./indie/mld.ts'),
   huashan: () => import('./indie/huashan.ts'),
+  asehome: () => import('./indie/asehome.ts'),
+  grove: () => import('./indie/grove.ts'),
   g11: () => import('./indie/g11.ts'),
   jingguan: () => import('./indie/jingguan.ts'),
   newparadiso: () => import('./indie/newparadiso.ts'),
