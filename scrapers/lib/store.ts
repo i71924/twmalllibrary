@@ -259,7 +259,8 @@ export function floorId(raw: string): string | null {
   return null;
 }
 
-const floorOrder = (f: string) => (f === 'GF' ? 0.5 : f === 'LB' ? 0 : /^M\d/.test(f) ? parseInt(f.slice(1)) - 0.5 : f === 'RF' ? 999 : /^B(\d+)/.test(f) ? -parseInt(f.slice(1)) : parseInt(f));
+// NA＝官網沒寫樓層（MLD 台鋁），排最後
+const floorOrder = (f: string) => (f === 'NA' ? 1000 : f === 'GF' ? 0.5 : f === 'LB' ? 0 : /^M\d/.test(f) ? parseInt(f.slice(1)) - 0.5 : f === 'RF' ? 999 : /^B(\d+)/.test(f) ? -parseInt(f.slice(1)) : parseInt(f));
 
 export type FlatShop = { floor: string; name: string; unit_no?: string | null; source_category?: string | null; building?: string };
 
@@ -272,7 +273,7 @@ export function saveShops(
   sourceUrl: string,
   shops: FlatShop[],
   idx: BrandIndex,
-  opts: { buildings?: Record<string, string>; themes?: Record<string, string> } = {},
+  opts: { buildings?: Record<string, string>; themes?: Record<string, string>; labels?: Record<string, string> } = {},
 ) {
   const file = path.join(DATA, 'malls', `${mallId}.yaml`);
   const prev = Mall.parse(readYaml(file));
@@ -294,7 +295,7 @@ export function saveShops(
     name: names[id] ?? id,
     floors: [...fl.entries()]
       .sort((a, b) => floorOrder(a[0]) - floorOrder(b[0]))
-      .map(([fid, m]) => ({ id: fid, label: fid, theme: opts.themes?.[fid] ?? null, shops: [...m.values()] })),
+      .map(([fid, m]) => ({ id: fid, label: opts.labels?.[fid] ?? fid, theme: opts.themes?.[fid] ?? null, shops: [...m.values()] })),
   }));
   const n = buildings.reduce((k, b) => k + b.floors.reduce((j, f) => j + f.shops.length, 0), 0);
   if (!n) throw new Error(`${prev.name}：沒有擷取到任何櫃位`);
