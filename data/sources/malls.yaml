@@ -60,6 +60,11 @@ breeze-academia-sinica:
     checked_on: '2026-10-24'
     name: 商場官網（擷取程式）
     url: https://www.breeze.com.tw/branches/011
+  opened:
+    checked_on: 2026-12-19
+    name: 中央社
+    url: https://www.cna.com.tw/news/afe/201810240302.aspx
+    note: 原文：「微風看好中研院龐大的學者消費市場，26日將攜手11個餐飲品牌正式進駐中研院」
 breeze-center:
   hours:
     checked_on: '2026-10-24'
@@ -258,6 +263,16 @@ dadun:
     checked_on: '2026-12-10'
     note: 原文：「2016年1月，大墩食衣生活廣場試營運，4月30日正式開幕」；2016/1 試營運；中時 2016/04/30 報導「大墩食衣廣場4月30日盛大開幕」，原家樂福大墩店改裝
     url: https://zh.wikipedia.org/wiki/%E5%A4%A7%E5%A2%A9%E9%A3%9F%E8%A1%A3%E7%94%9F%E6%B4%BB%E5%BB%A3%E5%A0%B4
+  phone:
+    checked_on: 2026-12-19
+    name: 大墩食衣生活廣場官網
+    url: http://dadun11.com.tw/service.php
+    note: 原文：「TEL:04-2320-2290」（官網頁尾；官網擋自動讀取，依補查截圖核對）
+  hours:
+    checked_on: 2026-12-19
+    name: 大墩食衣生活廣場官網
+    url: http://dadun11.com.tw/service.php
+    note: 原文：「B1F特力屋 及 1F特力和樂HOLA 週一至週四11:00-21:30 週五至週六10:00-22:00 B1F商店街 及 2F餐廳 週一至週日11:00-21:00」（官網擋自動讀取，依補查截圖核對）
 daliart:
   hours:
     checked_on: '2026-12-10'
@@ -280,6 +295,11 @@ dayeh-takashimaya:
     checked_on: '2026-12-18'
     note: 原文：「絡資訊 11148 臺北市士林區忠誠路二段55號 (02)2831-2345 info@dayeh-takashimaya.com.」
     url: https://www.dayeh-takashimaya.com.tw/
+  floor_area_ping:
+    checked_on: 2026-12-19
+    name: 工商時報
+    url: https://www.ctee.com.tw/news/20220125700224-430503
+    note: 原文：「大葉高島屋百貨1994年開業，由台灣大葉集團與日本高島屋合作成立，營業面積12,000坪」
 dcc-square:
   hours:
     checked_on: '2026-12-10'
@@ -324,6 +344,11 @@ dream-plaza:
     checked_on: '2026-12-18'
     note: 原文：「/ 25.03972; 121.56528 開業日期 2025年7月25日 ，​16個月前 ​( 2025-07-25 ) [」
     url: https://zh.wikipedia.org/zh-tw/Dream_Plaza
+  phone:
+    checked_on: 2026-12-19
+    name: 商場官網
+    url: https://www.uni-ustyle.com.tw/zh-tw/about-us/38
+    note: 原文：「地址台北市信義區松高路11號 電話02-2729-9699」
 edamall:
   floor_area_ping:
     checked_on: '2026-12-18'
@@ -372,6 +397,16 @@ eslite-nanxi:
     checked_on: '2026-12-18'
     note: 2018年9月20日:誠品生活南西店試營運，9月30日開幕
     url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
+  hours:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/TravelEvent/202512040005
+    note: 原文：「週日-週四Sun. ~ Thu., 11:00-22:00 11:00-22:00, 週五-週六Fri. ~ Sat., 11:00-22:30 11:00-00:00midnight, 週一-週日Mon. ~ Sun., 07:00-23」（官網擋自動讀取，依補查截圖核對）
+  phone:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/TravelEvent/202512040005
+    note: 原文：「電話 phone /+886-2-2581-3358」（官網擋自動讀取，依補查截圖核對）
 eslite-parklane:
   hours:
     checked_on: '2026-12-18'
@@ -390,11 +425,31 @@ eslite-songyan:
     checked_on: '2026-12-18'
     note: 原文：「幕。 2013年1月:30日公開發行 股票 上櫃。 2013年8月:誠品生活 松菸 店開幕，也是誠品首度跨足經營電影院及表演廳」
     url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
+  hours:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/TravelEvent/202512040004
+    note: 原文：「11:00~22:00 24 Hours 10:00-24:00 11:00~19:00（Closed on Sunday and Monday） Mon.~Fri.11:00-22:00／Sat.~Sun.10:00-22:00」（官網擋自動讀取，依補查截圖核對）
+  phone:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/TravelEvent/202512040004
+    note: 原文：「電話 phone /+886-2-6636-5888」（官網擋自動讀取，依補查截圖核對）
 eslite-tainan:
   opened:
     checked_on: '2026-12-18'
     note: 2025年5月28日:誠品書店進駐台南市南區鹽埕(位於 安平產業園區 旁)，第二代的誠品生活台南店試營運，6月14日開幕
     url: https://zh.wikipedia.org/zh-tw/%E8%AA%A0%E5%93%81%E6%9B%B8%E5%BA%97
+  hours:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/tw/tc/news/202607060004
+    note: 原文：「誠品生活台南丨台南市南區中華西路一段76號 營業時間丨11:00 - 21:30」（官網擋自動讀取，依補查截圖核對）
+  phone:
+    checked_on: 2026-12-19
+    name: 誠品官網
+    url: https://meet.eslite.com/tw/tc/news/202605260008
+    note: 原文：「誠品生活台南 台南市南區中華西路一段76號 06-2918999」（官網擋自動讀取，依補查截圖核對）
 everrich-kinmen:
   hours:
     checked_on: '2026-12-10'
@@ -567,7 +622,7 @@ feds-xinyi-a13:
     url: https://www.feds.com.tw/tw/55/MallInfo?tab=floor
   opened:
     checked_on: '2026-12-18'
-    note: "原文：「\uFEFF / 25.0364; 121.5678 開業日期 2020年1月19日 ，​6年前 ​( 2020-01-19 ) 所有」"
+    note: "原文：「﻿ / 25.0364; 121.5678 開業日期 2020年1月19日 ，​6年前 ​( 2020-01-19 ) 所有」"
     url: https://zh.wikipedia.org/zh-tw/%E9%81%A0%E7%99%BE%E4%BF%A1%E7%BE%A9A13
   phone:
     checked_on: '2026-10-24'
@@ -645,6 +700,11 @@ globalmall-a9:
     checked_on: '2026-12-10'
     note: 原文：「環球A9店開幕 餐飲名店齊聚 2017.05.25」；報導日期 2017.05.25；維基/搜尋摘要為 2017/5/25 開幕
     url: https://www.ctee.com.tw/news/20170525700096-439901
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/4/5
+    note: 原文：「聯絡電話：02-2606-9668」
 globalmall-banqiao:
   hours:
     checked_on: '2026-12-10'
@@ -654,11 +714,26 @@ globalmall-banqiao:
     checked_on: '2026-12-10'
     note: 原文：「於2010年4月開幕，是繼Global Mall新北中和後第2家開幕店，也是全台第二家位於車站內開設的百貨商場」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜板橋車站」
     url: https://www.twglobalmall.com/branch/6/7
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/6/7
+    note: 原文：「聯絡電話：02-8969-9888」
 globalmall-nangang:
   opened:
     checked_on: '2026-12-10'
     note: 原文：「於2016年7月開幕，是Global Mall全臺第7家開幕店」；中央社 2016/7/26 亦報導南港店開幕
     url: https://www.twglobalmall.com/branch/8/9
+  hours:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/8/9
+    note: 原文：「B2 在地精選 週一至週日/ 10：00~22：00 B1 美味市集 週一至週日/ 10：00~22：00（07：30起部份專門店提供早餐服務） B1 美食街/小飯館 週一至週日/ 11：00~22：00 B1A 趣遊樂園 Kids Par」
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/8/9
+    note: 原文：「聯絡電話：02-2789-3289」
 globalmall-pingtung:
   floor_area_ping:
     checked_on: '2026-12-18'
@@ -672,6 +747,11 @@ globalmall-pingtung:
     checked_on: '2026-12-10'
     name: 中文維基百科條目資訊框
     note: 當時未記錄條目網址
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/2/3
+    note: 原文：「聯絡電話：08-766-3899」
 globalmall-zhonghe:
   hours:
     checked_on: '2026-12-10'
@@ -681,11 +761,26 @@ globalmall-zhonghe:
     checked_on: '2026-12-10'
     note: 原文：「於2005年12月開幕，是Global Mall第1家開幕店」；官網分店簡介；中國時報/華視 2005-12-23 亦報導購物中心開幕
     url: https://www.twglobalmall.com/branch/1/2
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/1/2
+    note: 原文：「聯絡電話：02-7731-7999」
 globalmall-zuoying:
   opened:
     checked_on: '2026-12-10'
     note: 原文：「本店---Global Mall新左營車站於2013年4月開幕，是繼Global Mall板橋車站後第2家與台鐵合作的車站型購物商場」；環球分店簡介頁，curl 抓回的頁面標題為「分店簡介｜新左營車站」
     url: https://www.twglobalmall.com/branch/7/8
+  hours:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/7/8
+    note: 原文：「2F 饗食天地 週日~週四/ 10：00~21：30 ( 2F部分專門店7:30起、餐廳/零售11:00起提供服務，其餘依現場公告。） 3F 享樂天地、4F 聚樂天地 週日~週四/ 11：00~21：30 2F 饗食天地 週五~週六及國定假」
+  phone:
+    checked_on: 2026-12-19
+    name: 環球購物中心官網
+    url: https://www.twglobalmall.com/branch/7/8
+    note: 原文：「聯絡電話：07-585-9999」
 gloria-outlets:
   hours:
     checked_on: '2026-12-18'
@@ -1109,6 +1204,11 @@ mofan-formosa:
     checked_on: '2026-12-10'
     note: 原文：「墨凡・美麗島商場盛大開幕 引爆2022夏戀高捷動漫魔力 發布日期： 2022-07-16」；高雄捷運公司公告
     url: https://www.krtc.com.tw/Information/news_more?id=f1bec256cada4c90b5f438f4020a21e5
+  hours:
+    checked_on: 2026-12-19
+    name: 商場官網
+    url: https://www.mofan.co.com/mall-detail/KHMLT2021/
+    note: 原文：「墨凡美麗島商場 每日8am-10pm（櫃位營業時間依實際營運狀況而定)」
 mofan-kaohsiung-station:
   hours:
     checked_on: '2026-12-10'
@@ -1743,6 +1843,11 @@ uni-ustyle-taipei:
     checked_on: '2026-12-18'
     note: 原文：「市府轉運站 共構) 前身 統一阪急百貨 開業日期 2010年10月7日 管理者 統一百華股份有限公司 所有者 統一企業」
     url: https://zh.wikipedia.org/zh-tw/%E7%B5%B1%E4%B8%80%E6%99%82%E4%BB%A3%E7%99%BE%E8%B2%A8%E5%8F%B0%E5%8C%97%E5%BA%97
+  phone:
+    checked_on: 2026-12-19
+    name: 商場官網
+    url: https://www.uni-ustyle.com.tw/zh-tw/about-us/32
+    note: 原文：「地址台北市信義區忠孝東路五段8號 電話02-2729-9699」
 wemall:
   hours:
     checked_on: '2026-12-10'
