@@ -2,11 +2,16 @@ id: 斐樂
 name: 斐樂股份有限公司
 short_name: 斐樂
 tax_id: "89389341"
-conglomerate: null
+conglomerate: tainan-enterprises
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 台南生活(開曼)股份有限公司
+      tax_id: null
+      seats: 6
+      of: 6
 sources:
   - url: https://company.g0v.ronny.tw/api/show/89389341
     name: 經濟部商工登記（g0v 公司資料）

@@ -2,11 +2,16 @@ id: 黛安芬國際
 name: 黛安芬國際股份有限公司
 short_name: 黛安芬國際
 tax_id: "43460094"
-conglomerate: null
+conglomerate: triumph
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 瑞士商Triumph Universa AG
+      tax_id: null
+      seats: 2
+      of: 4
 sources:
   - url: https://company.g0v.ronny.tw/api/show/43460094
     name: 經濟部商工登記（g0v 公司資料）

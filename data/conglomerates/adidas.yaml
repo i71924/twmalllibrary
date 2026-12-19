@@ -1,0 +1,11 @@
+id: adidas
+name: adidas 集團
+name_en: adidas Group
+country: 德國
+aliases:
+- 愛迪達
+sources:
+- url: https://company.g0v.ronny.tw/api/show/97165344
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣阿迪達斯董監事 2/2 席由荷蘭商 adidas International B.V. 代表

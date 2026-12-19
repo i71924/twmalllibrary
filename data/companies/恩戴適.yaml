@@ -2,11 +2,16 @@ id: 恩戴適
 name: 恩戴適股份有限公司
 short_name: 恩戴適
 tax_id: "24563704"
-conglomerate: null
+conglomerate: owndays
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 新加坡商 OWNDAYS SINGAPORE PTE LTD.
+      tax_id: null
+      seats: 4
+      of: 4
 sources:
   - url: https://company.g0v.ronny.tw/api/show/24563704
     name: 經濟部商工登記（g0v 公司資料）

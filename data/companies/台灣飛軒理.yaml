@@ -2,11 +2,16 @@ id: 台灣飛軒理
 name: 台灣飛軒理股份有限公司
 short_name: 台灣飛軒理
 tax_id: "83073231"
-conglomerate: null
+conglomerate: versuni
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 荷蘭商 Versuni Holding B.V.
+      tax_id: null
+      seats: 2
+      of: 2
 sources:
   - url: https://company.g0v.ronny.tw/api/show/83073231
     name: 經濟部商工登記（g0v 公司資料）

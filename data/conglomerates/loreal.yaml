@@ -1,0 +1,13 @@
+id: loreal
+name: 萊雅集團
+name_en: L'Oréal Group
+country: 法國
+aliases:
+- 萊雅
+- L'Oréal
+- LOreal
+sources:
+- url: https://company.g0v.ronny.tw/api/show/23991432
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣萊雅董監事 4/4 席由法商羅依公司（L'Oreal S.A.）代表

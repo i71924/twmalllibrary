@@ -1,0 +1,12 @@
+id: vf
+name: 威富集團
+name_en: VF Corporation
+country: 美國
+aliases:
+- 威富
+- VF
+sources:
+- url: https://company.g0v.ronny.tw/api/show/27544863
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣威富品牌董監事 3/3 席由瑞士商 VF International Holding GmbH 代表

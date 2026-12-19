@@ -7,6 +7,7 @@ aliases: []
 registry:
   status: 核准登記
   checked_on: 2026-12-19
+  parents: []
 sources:
   - url: https://company.g0v.ronny.tw/api/show/28419414
     name: 經濟部商工登記（g0v 公司資料）

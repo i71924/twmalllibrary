@@ -2,11 +2,16 @@ id: 台灣威富品牌
 name: 台灣威富品牌有限公司
 short_name: 台灣威富品牌
 tax_id: "27544863"
-conglomerate: null
+conglomerate: vf
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 瑞士商 VF International Holding GmbH
+      tax_id: null
+      seats: 3
+      of: 3
 sources:
   - url: https://company.g0v.ronny.tw/api/show/27544863
     name: 經濟部商工登記（g0v 公司資料）

@@ -2,11 +2,16 @@ id: 台灣阿迪達斯
 name: 台灣阿迪達斯股份有限公司
 short_name: 台灣阿迪達斯
 tax_id: "97165344"
-conglomerate: null
+conglomerate: adidas
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 荷蘭商 adidas International B.V.
+      tax_id: null
+      seats: 2
+      of: 2
 sources:
   - url: https://company.g0v.ronny.tw/api/show/97165344
     name: 經濟部商工登記（g0v 公司資料）

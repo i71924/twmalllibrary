@@ -1,0 +1,13 @@
+id: versuni
+name: Versuni（飛利浦家電）
+name_en: Versuni
+country: 荷蘭
+aliases:
+- 飛軒理
+- Philips Domestic Appliances
+note: PHILIPS 家電由 Versuni 經營（品牌授權），飛利浦公司本身不在此集團。
+sources:
+- url: https://company.g0v.ronny.tw/api/show/83073231
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣飛軒理董監事 2/2 席由荷蘭商 Versuni Holding B.V. 代表

@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import { SCOPE, coverageOf, db, isActive, openUnits, ownerOf, siteStats } from '../../lib/data';
 
-const { malls, conglomerates, companies } = db();
+const { malls, conglomerates, companies, brands, masterLocations } = db();
 const allRows = conglomerates
   .map((g) => {
     const ms = malls.filter((m) => ownerOf(m).conglomerate?.id === g.id);
@@ -22,6 +22,16 @@ const allRows = conglomerates
 const rows = allRows
   .filter((r) => r.malls > 0)
   .sort((a, b) => b.malls - a.malls || b.units - a.units);
+// 品牌集團：沒有商場、但旗下台灣公司經營品牌的集團（萊雅、迅銷…）
+const brandRows = allRows
+  .filter((r) => r.malls === 0 && r.other === 0)
+  .map((r) => {
+    const cos = new Set(companies.filter((c) => c.conglomerate === r.g.id).map((c) => c.id));
+    const bs = brands.filter((b) => b.company && cos.has(b.company) && !b.parent);
+    return { g: r.g, brands: bs.length, units: bs.reduce((n, b) => n + (masterLocations.get(b.id)?.length ?? 0), 0), names: bs.map((b) => b.name) };
+  })
+  .filter((r) => r.brands > 0)
+  .sort((a, b) => b.units - a.units);
 // 集團內／外對照：兩者相加＝全站營業中商場與櫃位
 const stats = siteStats();
 const active = malls.filter(isActive);
@@ -79,4 +89,21 @@ const onlyPlanned = allRows.filter((r) => r.malls === 0 && r.other > 0);
       ))
     }
   </ul>
+
+  {brandRows.length > 0 && (
+    <section class="mt-12" aria-labelledby="brand-groups-h">
+      <h2 id="brand-groups-h" class="text-xl font-black">品牌集團</h2>
+      <p class="mb-3 text-sm text-muted">沒有經營商場、但旗下台灣公司經營品牌的集團（{brandRows.length} 個）。依品牌台灣經營公司的商工登記：董監事過半由集團法人代表才算進集團。只列已查證台灣經營公司的品牌。</p>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {brandRows.map((r) => (
+          <li><a href={`/groups/${r.g.id}/`} class="block rounded-3xl border border-line bg-card p-5 transition hover:border-brand">
+            <b class="block text-lg">{r.g.name}</b>
+            <span class="text-xs text-muted">{r.g.name_en}{r.g.country && `・${r.g.country}`}</span>
+            <span class="mt-2 block text-sm">{r.names.join('、')}</span>
+            <span class="mt-1 block text-xs text-muted">{r.brands} 個品牌・{r.units.toLocaleString()} 個櫃位</span>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
 </Base>

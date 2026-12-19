@@ -26,6 +26,7 @@ export const Conglomerate = z.object({
   id: z.string(),
   name: z.string(),
   name_en: z.string().optional(),
+  country: z.string().optional(), // 外國集團的國別（品牌端集團，例如萊雅集團：法國）
   aliases: z.array(z.string()).default([]), // 簡稱、英文、俗稱，搜尋用
   website: z.string().url().optional(),
   note: z.string().optional(),
@@ -43,7 +44,14 @@ export const Company = z.object({
   website: z.string().url().optional(),
   note: z.string().optional(),
   // 公司登記現況（經濟部商工登記，經 g0v 公司資料 API 查得），例如「核准設立」
-  registry: z.object({ status: z.string(), checked_on: date }).optional(),
+  registry: z
+    .object({
+      status: z.string(),
+      checked_on: date,
+      // 董監事所代表的法人（只記法人，不記個人姓名）：seats＝代表席次，of＝董監事總席次
+      parents: z.array(z.object({ name: z.string(), tax_id: z.string().nullable().default(null), seats: z.number(), of: z.number() })).default([]),
+    })
+    .optional(),
   sources: z.array(Source).default([]),
 });
 

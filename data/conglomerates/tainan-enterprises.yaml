@@ -1,0 +1,18 @@
+id: tainan-enterprises
+name: 台南企業集團
+name_en: Tainan Enterprises
+aliases:
+- 台南企業
+- 臺南企業
+- 台南-KY
+- 台南生活
+note: 台南企業（臺南企業股份有限公司，統編 68919702）→ 台南生活(開曼)（台南-KY）→ 斐樂（FILA 台灣）。
+sources:
+- url: https://company.g0v.ronny.tw/api/show/89389341
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 斐樂董監事 6/6 席由台南生活(開曼)股份有限公司（台南-KY，5906）代表
+- url: https://wantrich.chinatimes.com/news/20251201900540-420101
+  name: 旺得富理財網
+  checked_on: '2026-12-19'
+  note: 原文：「台南-KY旗下子公司FILA斐樂，與台南-KY母公司台南企業」

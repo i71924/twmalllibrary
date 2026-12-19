@@ -1,0 +1,14 @@
+id: procter-gamble
+name: 寶僑集團
+name_en: Procter & Gamble
+country: 美國
+aliases:
+- 寶僑
+- P&G
+- 寶潔
+sources:
+- url: https://company.g0v.ronny.tw/api/show/54645014
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣寶潔董監事 4/4 席由寶僑家品股份有限公司代表；寶僑家品 4/4 席由瑞士商 Procter & Gamble International S.A.R.L.
+    代表

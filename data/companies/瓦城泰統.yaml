@@ -7,6 +7,11 @@ aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 哲泰股份有限公司
+      tax_id: "70576359"
+      seats: 2
+      of: 7
 sources:
   - url: https://company.g0v.ronny.tw/api/show/70843031
     name: 經濟部商工登記（g0v 公司資料）

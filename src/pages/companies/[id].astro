@@ -9,7 +9,7 @@ export function getStaticPaths() {
   return db().companies.map((c) => ({ params: { id: c.id }, props: { c } }));
 }
 const { c } = Astro.props as { c: Company };
-const { malls, conglomerateById, brands, masterLocations } = db();
+const { malls, conglomerateById, brands, masterLocations, companies } = db();
 const g = c.conglomerate ? conglomerateById.get(c.conglomerate) : null;
 const own = malls.filter((m) => m.company === c.id);
 // 在台經營的品牌（主品牌；營業中櫃位多的在前）
@@ -19,13 +19,16 @@ const ownBrands = brands
   .map((b) => { const ls = masterLocations.get(b.id) ?? []; return { b, units: ls.length, malls: new Set(ls.map((l) => l.mall.id)).size }; })
   .sort((x, y) => y.units - x.units);
 const brandUnits = ownBrands.reduce((n, r) => n + r.units, 0);
+// 董監事所代表的法人（商工登記）；本站有建檔的連到公司頁
+const coByTax = new Map(companies.filter((x) => x.tax_id).map((x) => [x.tax_id!, x]));
+const parents = (c.registry?.parents ?? []).map((p) => ({ ...p, page: p.tax_id ? coByTax.get(p.tax_id) : undefined }));
 const role = own.length && ownBrands.length ? '商場營運・品牌經營' : ownBrands.length ? '品牌台灣經營公司' : '營運公司';
 import SourceItem from '../../components/SourceItem.astro';
 ---
 
 <Base title={`${c.name}｜${role}`} description={`${c.name}${c.tax_id ? `（統一編號 ${c.tax_id}）` : ''}${own.length ? `營運的 ${own.length} 個商場` : ''}${own.length && ownBrands.length ? '、' : ''}${ownBrands.length ? `在台經營 ${ownBrands.length} 個品牌` : ''}。`}>
   <nav class="mt-8 text-sm text-muted">
-    <a href="/groups/" class="hover:text-brand">商場集團</a>
+    <a href="/groups/" class="hover:text-brand">集團</a>
     {g && <> › <a href={`/groups/${g.id}/`} class="hover:text-brand">{g.name}</a></>}
   </nav>
   <h1 class="mt-2 text-3xl font-black">{c.name}</h1>
@@ -36,6 +39,21 @@ import SourceItem from '../../components/SourceItem.astro';
     {ownBrands.length > 0 && <div><dt class="text-xs text-muted">在台經營品牌</dt><dd>{ownBrands.length} 個・{brandUnits} 個櫃位</dd></div>}
   </dl>
   {c.note && <p class="mt-3 text-sm text-muted">{c.note}</p>}
+  {parents.length > 0 && (
+    <section class="mt-4 rounded-3xl border border-line bg-card p-5">
+      <h2 class="mb-2 font-black">法人股東（董監事代表）</h2>
+      <ul class="space-y-1 text-sm">
+        {parents.map((p) => (
+          <li>
+            {p.page ? <a href={`/companies/${p.page.id}/`} class="font-bold text-brand hover:underline">{p.name}</a> : <b>{p.name}</b>}
+            {p.tax_id && <span class="text-xs text-muted">（統編 {p.tax_id}）</span>}
+            <span class="text-xs text-muted">：董監事 {p.seats}／{p.of} 席{p.seats * 2 >= p.of && '・過半或半數，視為母公司'}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-2 text-xs text-muted">依經濟部商工登記的董監事名單（查閱 {c.registry!.checked_on}）；只列法人，不列個人。席次不等於持股比例。</p>
+    </section>
+  )}
   {c.tax_id && (
     <p class="mt-2 text-xs text-muted">
       公司登記資料可在

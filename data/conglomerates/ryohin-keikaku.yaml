@@ -1,0 +1,12 @@
+id: ryohin-keikaku
+name: 良品計畫
+name_en: Ryohin Keikaku
+country: 日本
+aliases:
+- 良品計画
+- 無印良品
+sources:
+- url: https://company.g0v.ronny.tw/api/show/80518858
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣無印良品董監事 3/3 席由日商株式會社良品計画代表

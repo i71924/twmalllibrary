@@ -1,0 +1,12 @@
+id: toridoll
+name: 東利多集團
+name_en: TORIDOLL Holdings
+country: 日本
+aliases:
+- 東利多
+- トリドール
+sources:
+- url: https://company.g0v.ronny.tw/api/show/53919541
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣東利多董監事 4/4 席由香港商東利多控股有限公司（TORIDOLL HOLDING LIMITED）代表

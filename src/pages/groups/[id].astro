@@ -1,5 +1,5 @@
 ---
-// 集團頁：旗下營運公司（附統一編號）與各公司營運的商場
+// 集團頁：旗下營運公司（附統一編號）與各公司營運的商場；品牌端：旗下公司在台經營的品牌
 import Base from '../../layouts/Base.astro';
 import MallCard from '../../components/MallCard.astro';
 import { MALL_STATUS, coverageOf, db, isActive, openUnits, ownerOf } from '../../lib/data';
@@ -9,34 +9,58 @@ export function getStaticPaths() {
   return db().conglomerates.map((g) => ({ params: { id: g.id }, props: { g } }));
 }
 const { g } = Astro.props as { g: Conglomerate };
-const { malls, companies } = db();
+const { malls, companies, brands, masterLocations } = db();
 const own = malls.filter((m) => ownerOf(m).conglomerate?.id === g.id);
 const active = own.filter(isActive);
 const inactive = own.filter((m) => !isActive(m));
 const pendingN = active.filter((m) => coverageOf(m) === 'pending').length;
 const units = active.reduce((n, m) => n + openUnits(m).length, 0);
 const cos = companies
-  .filter((c) => c.conglomerate === g.id)
+  .filter((c) => c.conglomerate === g.id && own.some((m) => m.company === c.id))
   .map((c) => ({ c, malls: own.filter((m) => m.company === c.id) }))
   .sort((a, b) => b.malls.length - a.malls.length);
 const cities = [...new Set(active.map((m) => m.city))];
+// 品牌端：集團旗下公司在台經營的主品牌
+const brandCos = companies
+  .filter((c) => c.conglomerate === g.id)
+  .map((c) => ({
+    c,
+    brands: brands
+      .filter((b) => b.company === c.id && !b.parent)
+      .map((b) => { const ls = masterLocations.get(b.id) ?? []; return { b, units: ls.length, malls: new Set(ls.map((l) => l.mall.id)).size }; })
+      .sort((x, y) => y.units - x.units),
+  }))
+  .filter((x) => x.brands.length > 0);
+const brandN = brandCos.reduce((n, x) => n + x.brands.length, 0);
+const brandUnits = brandCos.reduce((n, x) => n + x.brands.reduce((m, r) => m + r.units, 0), 0);
+const hasMalls = own.length > 0;
 import SourceItem from '../../components/SourceItem.astro';
 ---
 
-<Base title={`${g.name}｜商場集團`} rss={`/feeds/group/${g.id}.xml`} description={`${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場${pendingN === active.length ? '' : `、${units.toLocaleString()} 個櫃位`}。`}>
-  <nav class="mt-8 text-sm text-muted"><a href="/groups/" class="hover:text-brand">商場集團</a></nav>
+<Base title={`${g.name}｜${hasMalls ? '商場集團' : '品牌集團'}`} rss={hasMalls ? `/feeds/group/${g.id}.xml` : undefined} description={hasMalls ? `${g.name}旗下 ${cos.length} 家營運公司、${active.length} 個商場${pendingN === active.length ? '' : `、${units.toLocaleString()} 個櫃位`}${brandN ? `；在台經營 ${brandN} 個品牌` : ''}。` : `${g.name}旗下 ${brandCos.length} 家台灣公司，在台經營 ${brandN} 個品牌、${brandUnits.toLocaleString()} 個櫃位。`}>
+  <nav class="mt-8 text-sm text-muted"><a href="/groups/" class="hover:text-brand">集團</a></nav>
   <h1 class="mt-2 text-3xl font-black">{g.name}</h1>
-  <p class="no-print"><a href={`/feeds/group/${g.id}.xml`} class="mt-1 inline-block rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">📡 訂閱這裡的異動（RSS）</a> <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a></p>
-  {g.name_en && <p class="text-muted">{g.name_en}</p>}
-  <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{active.length}</b><span class="text-xs text-muted">營業中商場</span></div>
-    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cos.length}</b><span class="text-xs text-muted">營運公司</span></div>
-    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{pendingN === active.length ? '—' : units.toLocaleString()}</b><span class="text-xs text-muted">{pendingN === active.length ? '櫃位尚未收錄' : '櫃位'}</span></div>
-    <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cities.length}</b><span class="text-xs text-muted">縣市</span></div>
-  </div>
-  <p class="mt-2 text-xs text-muted">
-    商場數只算營業中（含整修中）的商場{inactive.length > 0 && `；另有${inactive.map((m) => `${MALL_STATUS[m.status]}的${m.name}`).join('、')}不計入，但仍列在下方`}。{pendingN > 0 && `櫃位數不含 ${pendingN} 個櫃位尚未收錄的商場。`}
-  </p>
+  {hasMalls && <p class="no-print"><a href={`/feeds/group/${g.id}.xml`} class="mt-1 inline-block rounded-full border border-line bg-card px-3 py-1 text-xs font-bold hover:border-brand hover:text-brand">📡 訂閱這裡的異動（RSS）</a> <a href="/subscribe/" class="text-xs text-muted underline">怎麼訂閱？</a></p>}
+  {(g.name_en || g.country) && <p class="text-muted">{g.name_en}{g.country && `・${g.country}`}</p>}
+  {hasMalls ? (
+    <>
+      <div class="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{active.length}</b><span class="text-xs text-muted">營業中商場</span></div>
+        <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cos.length}</b><span class="text-xs text-muted">營運公司</span></div>
+        <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{pendingN === active.length ? '—' : units.toLocaleString()}</b><span class="text-xs text-muted">{pendingN === active.length ? '櫃位尚未收錄' : '櫃位'}</span></div>
+        <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{cities.length}</b><span class="text-xs text-muted">縣市</span></div>
+      </div>
+      <p class="mt-2 text-xs text-muted">
+        商場數只算營業中（含整修中）的商場{inactive.length > 0 && `；另有${inactive.map((m) => `${MALL_STATUS[m.status]}的${m.name}`).join('、')}不計入，但仍列在下方`}。{pendingN > 0 && `櫃位數不含 ${pendingN} 個櫃位尚未收錄的商場。`}
+      </p>
+    </>
+  ) : (
+    <div class="mt-4 grid grid-cols-3 gap-2 sm:max-w-md">
+      <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{brandCos.length}</b><span class="text-xs text-muted">台灣公司</span></div>
+      <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{brandN}</b><span class="text-xs text-muted">品牌</span></div>
+      <div class="rounded-2xl border border-line bg-card p-3 text-center"><b class="block text-2xl font-black">{brandUnits.toLocaleString()}</b><span class="text-xs text-muted">營業中櫃位</span></div>
+    </div>
+  )}
   {g.note && <p class="mt-4 text-sm text-muted">{g.note}</p>}
   <p class="mt-2 text-sm">
     {g.website && <a href={g.website} target="_blank" rel="noopener" class="text-brand">集團官網 ↗</a>}
@@ -57,6 +81,26 @@ import SourceItem from '../../components/SourceItem.astro';
       </section>
     ))
   }
+
+  {brandCos.length > 0 && (
+    <section class="mt-10">
+      <h2 class="text-xl font-black">在台經營的品牌</h2>
+      <p class="mb-3 text-xs text-muted">品牌的台灣經營公司董監事過半由集團法人代表，才算進集團（依經濟部商工登記，見資料來源）。只列本站已查證台灣經營公司的品牌，不是集團的全部品牌。</p>
+      {brandCos.map(({ c, brands: bs }) => (
+        <div class="mb-4">
+          <h3 class="mb-2 font-bold"><a href={`/companies/${c.id}/`} class="hover:text-brand">{c.name}</a>{c.tax_id && <span class="ml-2 text-xs font-normal text-muted">統一編號 {c.tax_id}</span>}</h3>
+          <ul class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {bs.map(({ b, units: n, malls: mn }) => (
+              <li><a href={`/brands/${b.id}/`} class="flex items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4 hover:border-brand">
+                <b class="min-w-0">{b.name}</b>
+                <span class="shrink-0 text-right text-sm"><b class="text-brand">{n}</b> 櫃<span class="block text-xs text-muted">{mn} 個商場</span></span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+  )}
 
   {
     g.sources.length > 0 && (

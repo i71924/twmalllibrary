@@ -2,11 +2,16 @@ id: 台灣無印良品
 name: 台灣無印良品股份有限公司
 short_name: 台灣無印良品
 tax_id: "80518858"
-conglomerate: null
+conglomerate: ryohin-keikaku
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 日商株式會社良品計画
+      tax_id: null
+      seats: 3
+      of: 3
 sources:
   - url: https://company.g0v.ronny.tw/api/show/80518858
     name: 經濟部商工登記（g0v 公司資料）

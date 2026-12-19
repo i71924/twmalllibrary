@@ -23,6 +23,7 @@ const PAGES = [
   '/area/?lat=25.03699&lng=121.56589&r=1',
   '/updates/',
   '/groups/',
+  '/groups/loreal/', // 品牌集團（沒有商場）
   '/saved/',
   '/subscribe/',
   '/about/',

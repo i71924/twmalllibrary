@@ -1,0 +1,12 @@
+id: fast-retailing
+name: 迅銷集團
+name_en: Fast Retailing
+country: 日本
+aliases:
+- 迅銷
+- Fast Retailing
+sources:
+- url: https://company.g0v.ronny.tw/api/show/25117554
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 台灣優衣庫董監事 2/2 席由日商 Fast Retailing Co., Ltd. 代表

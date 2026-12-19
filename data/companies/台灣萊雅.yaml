@@ -2,11 +2,16 @@ id: 台灣萊雅
 name: 台灣萊雅股份有限公司
 short_name: 台灣萊雅
 tax_id: "23991432"
-conglomerate: null
+conglomerate: loreal
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 法商羅依公司 (L'Oreal S.A.)
+      tax_id: null
+      seats: 4
+      of: 4
 sources:
   - url: https://company.g0v.ronny.tw/api/show/23991432
     name: 經濟部商工登記（g0v 公司資料）

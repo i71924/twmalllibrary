@@ -2,11 +2,16 @@ id: 台灣優衣庫
 name: 台灣優衣庫有限公司
 short_name: 台灣優衣庫
 tax_id: "25117554"
-conglomerate: null
+conglomerate: fast-retailing
 aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 日商Fast Retailing Co., Ltd.
+      tax_id: null
+      seats: 2
+      of: 2
 sources:
   - url: https://company.g0v.ronny.tw/api/show/25117554
     name: 經濟部商工登記（g0v 公司資料）

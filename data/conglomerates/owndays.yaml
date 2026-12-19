@@ -1,0 +1,10 @@
+id: owndays
+name: OWNDAYS 集團
+name_en: OWNDAYS
+aliases:
+- 恩戴適
+sources:
+- url: https://company.g0v.ronny.tw/api/show/24563704
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 恩戴適董監事 4/4 席由新加坡商 OWNDAYS SINGAPORE PTE LTD. 代表

@@ -6,7 +6,7 @@ aliases:
   - "統一企業"
   - "Uni-President"
 website: https://www.uni-president.com.tw/
-note: "統一時代百貨（台北、高雄）、夢時代購物中心、DREAM PLAZA。"
+note: "統一時代百貨（台北、高雄）、夢時代購物中心、DREAM PLAZA；品牌端有星巴克（悠旅生活事業）。"
 sources:
   - url: "https://www.cna.com.tw/news/afe/202507230269.aspx"
     checked_on: '2026-12-04'
@@ -14,3 +14,6 @@ sources:
   - url: "https://company.g0v.ronny.tw/api/show/75537308"
     checked_on: '2026-12-04'
     note: "統一時代股份有限公司，代表人羅智先（統一集團董事長）"
+  - url: "https://company.g0v.ronny.tw/api/show/16097091"
+    checked_on: '2026-12-19'
+    note: "悠旅生活事業（星巴克台灣）董監事 7/8 席由統一超商股份有限公司代表、1/8 席由統一企業代表"

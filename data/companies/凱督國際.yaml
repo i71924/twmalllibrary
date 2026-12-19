@@ -7,6 +7,15 @@ aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 準程國際股份有限公司
+      tax_id: "80132756"
+      seats: 1
+      of: 9
+    - name: 晨軒國際股份有限公司
+      tax_id: "80122645"
+      seats: 1
+      of: 9
 sources:
   - url: https://company.g0v.ronny.tw/api/show/16832064
     name: 經濟部商工登記（g0v 公司資料）

@@ -7,6 +7,11 @@ aliases: []
 registry:
   status: 核准設立
   checked_on: 2026-12-19
+  parents:
+    - name: 串連達股份有限公司
+      tax_id: "83411129"
+      seats: 4
+      of: 4
 sources:
   - url: https://company.g0v.ronny.tw/api/show/31147850
     name: 經濟部商工登記（g0v 公司資料）

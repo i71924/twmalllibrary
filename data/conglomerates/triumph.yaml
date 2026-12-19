@@ -1,0 +1,11 @@
+id: triumph
+name: 黛安芬集團
+name_en: Triumph International
+country: 瑞士
+aliases:
+- Triumph
+sources:
+- url: https://company.g0v.ronny.tw/api/show/43460094
+  name: 經濟部商工登記（g0v 公司資料）
+  checked_on: '2026-12-19'
+  note: 黛安芬國際董監事 2/4 席由瑞士商 Triumph Universa AG 代表（法人代表席次最多）
